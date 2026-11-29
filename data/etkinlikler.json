@@ -345,7 +345,7 @@
     "gastroenteroloji"
    ],
    "not": "İlk duyuruda 14 Ekim 2026 idi; resmi sayfada tarih 8 Aralık 2026 olarak güncellendi. Canlı izleme için site üyeliği gerekir.",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "asm30-konstipasyon-2026",
@@ -919,7 +919,7 @@
     "diyabet"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir. Daha önce 16 Kasım olarak duyurulmuştu; resmi sayfada tarih 10 Aralık 2026 olarak güncellendi.",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "tahud-tv-diyabet-gunu-2026",
@@ -1252,7 +1252,7 @@
     "yaşlı sağlığı"
    ],
    "not": "Konuşmacı Prof. Dr. Dilşad Sindel, moderatör Dr. Bilge Mehmetzade. Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "tahud-tv-kalp-yetersizligi-2026",
@@ -1279,7 +1279,7 @@
     "kalp yetersizliği"
    ],
    "not": "Konuşmacılar Prof. Dr. Ahmet Çelik, Prof. Dr. Simten Malha. İzlemek için tahudtv.com.tr kaydı gerekir.",
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "uhsk-2026",
@@ -1376,7 +1376,7 @@
    "bicim": "cevrimici",
    "duzenleyen": "Türkiye Aile Hekimleri Uzmanlık Derneği (TAHUD)",
    "ucret": "ucretsiz",
-   "url": "https://tahud.org.tr/tahud-tv/birinci-basamakta-hemoroidal-hastaliklara-yaklasim-9-aralik-2026-1930",
+   "url": "https://tahud.org.tr/tahud-tv/9-aralik-2026-1930-birinci-basamakta-hemoroidal-hastaliklara-yaklasim",
    "kaynak": null,
    "tarihler": {
     "bildiri": null,
@@ -1387,7 +1387,7 @@
     "gastroenteroloji"
    ],
    "not": "Konuşmacı Uzm. Dr. Ender Ergüder, oturum başkanı Prof. Dr. Güzin Zeren Öztürk. İzlemek için tahudtv.com.tr kaydı gerekir.",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "tahud-tv-migren-2026",
@@ -1403,7 +1403,7 @@
    "bicim": "cevrimici",
    "duzenleyen": "Türkiye Aile Hekimleri Uzmanlık Derneği (TAHUD)",
    "ucret": "ucretsiz",
-   "url": "https://tahud.org.tr/tahud-tv/migrende-atak-tedavisi-23-aralik-2026-1930",
+   "url": "https://tahud.org.tr/tahud-tv/23-aralik-2026-1930-migrende-atak-tedavisi",
    "kaynak": null,
    "tarihler": {
     "bildiri": null,
@@ -1415,7 +1415,7 @@
     "migren"
    ],
    "not": "Konuşmacı Uzm. Dr. Gökçen Hatipoğlu. İzlemek için tahudtv.com.tr kaydı gerekir.",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "daahk-2027",
@@ -1682,7 +1682,7 @@
     "enfeksiyon"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "guz-okulu-21",
@@ -1800,7 +1800,7 @@
    "bicim": "cevrimici",
    "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
    "ucret": null,
-   "url": "https://istahedakademi.com/yaklasan-egitimler/",
+   "url": "https://istahedakademi.com/event/cocugum-yemiyor-gelismiyor/",
    "kaynak": null,
    "tarihler": {
     "bildiri": null,
@@ -1811,7 +1811,7 @@
     "çocuk sağlığı"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "asm30-nsaii-2026",
@@ -1827,7 +1827,7 @@
    "bicim": "cevrimici",
    "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
    "ucret": null,
-   "url": "https://istahedakademi.com/yaklasan-egitimler/",
+   "url": "https://istahedakademi.com/event/soguk-alginligi-grip-ve-akut-agrilarin-semptomatik-tedavisi-nsaii-seciminde-hizli-emilim-ve-formulasyonun-onemi/",
    "kaynak": null,
    "tarihler": {
     "bildiri": null,
@@ -1839,7 +1839,7 @@
     "ağrı"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "asm30-kas-iskelet-agri-2026",
@@ -1855,7 +1855,7 @@
    "bicim": "cevrimici",
    "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
    "ucret": null,
-   "url": "https://istahedakademi.com/yaklasan-egitimler/",
+   "url": "https://istahedakademi.com/event/agriyi-kesmek-yetmez-akut-kas-iskelet-agrisinda-fonksiyonel-iyilesmeye-giden-yol/",
    "kaynak": null,
    "tarihler": {
     "bildiri": null,
@@ -1867,7 +1867,7 @@
     "kas-iskelet"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-11-29"
   },
   {
    "id": "asm30-serviks-hpv-2027",
@@ -1883,7 +1883,7 @@
    "bicim": "cevrimici",
    "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
    "ucret": null,
-   "url": "https://istahedakademi.com/yaklasan-egitimler/",
+   "url": "https://istahedakademi.com/event/kanseri-asmak-serviks-kanseri-ve-hpv-birinci-basamagin-yeri/",
    "kaynak": null,
    "tarihler": {
     "bildiri": null,
@@ -1895,7 +1895,89 @@
     "HPV"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-11-29"
+  },
+  {
+   "id": "asm30-engelliler-gunu-2026",
+   "ad": "ASM'de 30 Dakika: 3 Aralık Dünya Engelliler Günü Özel",
+   "tur": "webinar",
+   "duzey": 4,
+   "kapsam": "ulusal",
+   "baslangic": "2026-12-03",
+   "bitis": "2026-12-03",
+   "saat": "12.15–13.00",
+   "sehir": null,
+   "yer": null,
+   "bicim": "cevrimici",
+   "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
+   "ucret": null,
+   "url": "https://istahedakademi.com/event/3-aralik-dunya-engelliler-gunu-ozel/",
+   "kaynak": null,
+   "tarihler": {
+    "bildiri": null,
+    "erken_kayit": null,
+    "burs": null
+   },
+   "konu": [
+    "engellilik"
+   ],
+   "not": "Konuşmacı adı etkinlik sayfasında belirtilmemiş. Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
+   "dogrulama": "2026-11-29"
+  },
+  {
+   "id": "asm30-beslenme-yonlendirme-2026",
+   "ad": "ASM'de 30 Dakika: İlk Kapıda Fark Et! Birinci Basamakta Beslenme ve Doğru Yönlendirme",
+   "tur": "webinar",
+   "duzey": 4,
+   "kapsam": "ulusal",
+   "baslangic": "2026-12-16",
+   "bitis": "2026-12-16",
+   "saat": "12.15–13.00",
+   "sehir": null,
+   "yer": null,
+   "bicim": "cevrimici",
+   "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
+   "ucret": null,
+   "url": "https://istahedakademi.com/event/ilk-kapida-fark-et-birinci-basamakta-beslenme-ve-dogru-yonlendirme/",
+   "kaynak": null,
+   "tarihler": {
+    "bildiri": null,
+    "erken_kayit": null,
+    "burs": null
+   },
+   "konu": [
+    "beslenme"
+   ],
+   "not": "Konuşmacı adı etkinlik sayfasında belirtilmemiş. Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
+   "dogrulama": "2026-11-29"
+  },
+  {
+   "id": "asm30-okul-cagi-usye-2026",
+   "ad": "ASM'de 30 Dakika: Okul Çağı Çocuğunda ÜSYE: Tanıdan Tedaviye Akılcı Yaklaşım",
+   "tur": "webinar",
+   "duzey": 4,
+   "kapsam": "ulusal",
+   "baslangic": "2026-12-22",
+   "bitis": "2026-12-22",
+   "saat": "12.15–13.00",
+   "sehir": null,
+   "yer": null,
+   "bicim": "cevrimici",
+   "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
+   "ucret": null,
+   "url": "https://istahedakademi.com/event/okul-cagi-cocugunda-usye-tanidan-tedaviye-akilci-yaklasim/",
+   "kaynak": null,
+   "tarihler": {
+    "bildiri": null,
+    "erken_kayit": null,
+    "burs": null
+   },
+   "konu": [
+    "çocuk sağlığı",
+    "enfeksiyon"
+   ],
+   "not": "Konuşmacı adı etkinlik sayfasında belirtilmemiş. Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
+   "dogrulama": "2026-11-29"
   }
  ]
 }
