@@ -4,6 +4,219 @@
  },
  "issues": [
   {
+   "id": "2026-11-29",
+   "title": "Hafta 48",
+   "range": "23 – 29 Kasım 2026",
+   "date": "2026-11-29",
+   "items": [
+    {
+     "id": "kb-dusurme-risk-spektrumu-ipd",
+     "pmid": "43084787",
+     "doi": "10.1056/NEJMoa2607848",
+     "journal": "N Engl J Med",
+     "date": "2026-11-26",
+     "title_en": "Blood-Pressure-Lowering Treatment across the Cardiovascular Risk Spectrum.",
+     "title": "Kan basıncını düşürmenin göreli yararı düşük ve yüksek kardiyovasküler riskte aynı; mutlak yarar ise yüksek riskte belirgin olarak daha büyük",
+     "design": "Bireysel hasta verisi meta-analizi · 51 RKÇ · n=357.440 · ortanca izlem 4,2 yıl",
+     "tags": [
+      "hipertansiyon",
+      "kardiyovasküler risk",
+      "koruyucu sağlık"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 2,
+      "etki": 2
+     },
+     "effect": "Pratiği değiştirebilir",
+     "what": "Sistolik kan basıncındaki her 5 mmHg düşüş, majör kardiyovasküler olayları yaklaşık %10 azalttı (HR 0,90; %95 GA 0,88–0,92) ve bu göreli etki en düşük risk diliminden (5 yıllık risk <%4) en yükseğe (>%27) kadar değişmedi. Mutlak risk azalması yüksek riskte 5 yılda 2,6 puan, düşük riskte 0,4 puan oldu; bir olayı önlemek için tedavi edilmesi gereken kişi sayısı 38'e karşı 255 idi. Hipotansiyon gibi hemodinamik yan olaylar, böbrek olayları ve düşmeler tedaviyle bir miktar arttı.",
+     "practice": "Tedavi kararında yalnızca kan basıncı değerine değil, toplam kardiyovasküler riske bakmak gerekir. Yüksek riskli hastada kan basıncını düşürmenin getirisi çok büyüktür; düşük riskli hastada mutlak yarar küçük olduğundan yan etki ve hasta tercihi ortak karar vermede daha fazla ağırlık taşır.",
+     "limits": "Çalışmalar farklı ilaç sınıfları ve hedeflerle yapıldı; risk diliminin hesaplanma yöntemi birinci basamaktaki risk skorlarıyla birebir aynı olmayabilir; yaşlı ve kırılgan hastalarda düşme riski ayrıca tartılmalı.",
+     "rel": [
+      "esc-ht-2024",
+      "thur-2025",
+      "hsgm-ht-2025",
+      "kvr-kilavuz-2025"
+     ]
+    },
+    {
+     "id": "psa-tarama-sd-ma-2026",
+     "pmid": "43071965",
+     "doi": "10.7326/ANNALS-26-02921",
+     "journal": "Ann Intern Med",
+     "date": "2026-11-24",
+     "title_en": "Screening for Prostate Cancer: A Systematic Review and Meta-Analysis.",
+     "title": "55–69 yaşta 2–4 yılda bir PSA taraması 1000 erkekte 20 yılda en az 2 prostat kanseri ölümünü önlüyor, karşılığında en az 20 aşırı tanı getiriyor",
+     "design": "Sistematik derleme ve meta-analiz · 13 RKÇ (n=792.034) + 3 kohort · Kanada Halk Sağlığı Ajansı destekli",
+     "tags": [
+      "kanser taraması",
+      "erkek sağlığı",
+      "ortak karar verme"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Dikkat gerektirir",
+     "what": "55–69 yaşta başlayıp 2–4 yılda bir tekrarlanan PSA taramasına davet edilen her 1000 erkekte 20 yılda en az 2 prostat kanseri ölümü ve en az 6 metastatik kanser daha az görüldü (orta kesinlik). Buna karşılık en az 20 aşırı tanı ve en az 150 yanlış pozitif sonuç oldu. Tek seferlik davetin ya da 70–74 yaşta başlamanın önemli bir yarar veya zarar getirmeyebileceği, 50–54 yaş içinse kanıtın belirsiz olduğu bildirildi.",
+     "practice": "55–69 yaş erkeğe PSA taraması önerilecekse yarar ve zarar sayılarla anlatılmalı ve karar hastayla birlikte verilmelidir. 70 yaş üstünde rutin tarama başlatmanın gerekçesi zayıftır. Ulusal tarama standartlarında prostat taraması yer almaz; uygulama kişisel karar düzeyindedir.",
+     "limits": "Mutlak sayılar alt sınır olarak verildi; denemeler arasında tarama aralığı ve biyopsi eşikleri farklı; MR öncelikli güncel yaklaşımlar aşırı tanı oranını değiştirebilir.",
+     "rel": [
+      "uspstf",
+      "kanser-tarama",
+      "periyodik-muayene"
+     ]
+    },
+    {
+     "id": "akciger-nodul-izlem-yogunlugu-krkc",
+     "pmid": "43071962",
+     "doi": "10.7326/ANNALS-25-05646",
+     "journal": "Ann Intern Med",
+     "date": "2026-11-24",
+     "title_en": "Less- Versus More-Intensive Surveillance of Small Pulmonary Nodules: A Cluster Randomized Trial.",
+     "title": "15 mm ve altı akciğer nodüllerinde daha seyrek görüntülemeyle izlem, kanser sıklığını değiştirmedi ama tanıdaki tümör boyutu konusunda kesin güvence vermedi",
+     "design": "Küme randomize çalışma · 24 küme · n=34.686 · Fleischner/Lung-RADS'a göre daha az ya da daha yoğun izlem",
+     "tags": [
+      "akciğer nodülü",
+      "kanser taraması",
+      "görüntüleme"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Dikkat gerektirir",
+     "what": "Akciğer kanseri tanısı daha az yoğun izlem kolunda %1,5, daha yoğun kolda %1,4 oldu. Tanı anında 20 mm'den büyük kanser oranı %36,3'e karşı %27,7 idi; düzeltilmiş fark 7 puan (%95 GA −2,0 ile 15,9) bulundu. Önceden belirlenen 5 puanlık eşik nedeniyle daha seyrek izlemin 'daha kötü değil' olduğu gösterilemedi.",
+     "practice": "Tesadüfen saptanan küçük nodüllerde izlemi kendi kendine seyreltmek için yeterli kanıt yok. Raporda önerilen kontrol BT aralıklarına uyulması ve hastanın izlemden düşmemesinin takibi birinci basamakta önemlidir.",
+     "limits": "Kollardaki izleme uyum farklıydı; çalışma ikincil sonlanımlar için güçsüz kalmış olabilir; sonuç sağlık sistemine özgü olabilir.",
+     "rel": [
+      "kanser-tarama"
+     ]
+    },
+    {
+     "id": "ev-kb-tele-titrasyon-tek-hap",
+     "pmid": "43084300",
+     "doi": "10.1001/jamanetworkopen.2026.45941",
+     "journal": "JAMA Netw Open",
+     "date": "2026-11-02",
+     "title_en": "Home Blood Pressure Telemonitoring With Single-Pill Combination Titration vs Usual Care.",
+     "title": "Evde kan basıncı ölçümü, uzaktan doz ayarı ve tek tablet kombinasyon, olağan bakıma göre ofis sistolik basıncını yaklaşık 4 mmHg daha fazla düşürdü",
+     "design": "Açık etiketli RKÇ · Çin · n=364 · evde ölçüm + telemedikal doz ayarı + ücretsiz tek tablet kombinasyon vs olağan bakım",
+     "tags": [
+      "hipertansiyon",
+      "evde ölçüm",
+      "birinci basamak"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 0,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Dikkat gerektirir",
+     "what": "Ofis sistolik kan basıncı müdahale kolunda 9,7 mmHg, olağan bakımda 5,8 mmHg düştü (fark −3,9 mmHg; %95 GA −7,5 ile −0,3); diyastolik farkı −3,1 mmHg oldu. Kan basıncı kontrolüne ulaşma %73,3'e karşı %67,4 ile anlamlı farklı değildi. Yan etki nedeniyle ilacı bırakma müdahale kolunda daha sıktı (%8,3'e karşı %0,5).",
+     "practice": "Evde ölçümle düzenli doz ayarı ve tek tablet kombinasyon, aile hekimliği izleminde uygulanabilir bir modeldir. Doz artırırken yan etkileri yakından sormak ve hastaya kimi arayacağını söylemek gerekir.",
+     "limits": "Tek ülke, orta büyüklükte örneklem; ilaç ücretsiz verildi; sonuç ara sonlanım (kan basıncı); izlem kısa.",
+     "rel": [
+      "hsgm-ht-2025",
+      "thur-2025",
+      "esc-ht-2024",
+      "vital-bulgular-asc"
+     ]
+    },
+    {
+     "id": "mifepriston-acil-kontrasepsiyon-cochrane",
+     "pmid": "43081835",
+     "doi": "10.1002/14651858.CD016275.pub2",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-11-25",
+     "title_en": "Mifepristone for emergency contraception.",
+     "title": "Düşük ve orta doz mifepriston acil kontrasepsiyonda levonorgestrelden daha az gebelikle ilişkili; başlıca yan etkisi adetin gecikmesi",
+     "design": "Cochrane sistematik derlemesi · 87 RKÇ · yaklaşık 36.000 kadın · çalışmaların 79'u Çin'den",
+     "tags": [
+      "kadın sağlığı",
+      "aile planlaması",
+      "acil kontrasepsiyon"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Dikkat gerektirir",
+     "what": "Orta doz mifepriston (25–50 mg) levonorgestrele göre gebeliği azalttı (RR 0,67; %95 GA 0,49–0,91; orta kesinlik) ve yan etkiler daha az bildirildi (RR 0,55). Düşük doz (<25 mg) da levonorgestrelden daha etkiliydi (RR 0,73; %95 GA 0,59–0,90; yüksek kesinlik). Adetin gecikmesi mifepristonla daha sıktı (RR 1,29–1,52). Bakırlı RİA ile karşılaştırmada kanıt kesinliği çok düşüktü.",
+     "practice": "Danışmanlıkta acil kontrasepsiyonun yöntemleri ve zamanlaması anlatılırken bakırlı RİA'nın en etkili seçenek olduğu bilgisi korunur. Mifepristonun acil kontrasepsiyon amacıyla ülkemizde ruhsatı ve erişimi ayrıca kontrol edilmelidir.",
+     "limits": "Çalışmaların büyük kısmı tek ülkeden; dozlar ve kullanım zamanı farklı; bakırlı RİA ile doğrudan karşılaştırma zayıf.",
+     "rel": [
+      "dsb-rehberi-2026"
+     ]
+    },
+    {
+     "id": "mfgm-mama-bilissel-gelisim-rkc",
+     "pmid": "43056116",
+     "doi": "10.1001/jamanetworkopen.2026.44537",
+     "journal": "JAMA Netw Open",
+     "date": "2026-11-02",
+     "title_en": "Milk Fat Globule Membrane–Enriched Infant Formula and Neurodevelopment.",
+     "title": "Süt yağ globül membranı eklenmiş bebek maması 12. ayda bilişsel puanı artırmadı",
+     "design": "Çift kör RKÇ · Avustralya · n=416 · emzirilen bebeklerden oluşan referans grubu · üretici firma katkılı",
+     "tags": [
+      "pediatri",
+      "beslenme",
+      "mama"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 0,
+      "bb": 1,
+      "etki": 0
+     },
+     "effect": "Bilgi amaçlı",
+     "what": "12. ayda bilişsel puanda gruplar arasında fark yoktu (fark 0,68; %95 GA −1,94 ile 3,31). İkincil sonlanımda 85'in altında bilişsel puan oranı zenginleştirilmiş mamayla daha düşük bulundu (%4,8'e karşı %11,5; düzeltilmiş RR 0,42). 24. aydaki dil puanı artışı bakım verenin eğitimine göre düzeltilince anlamlılığını yitirdi.",
+     "practice": "Mamanın 'zekâyı artırır' gibi tanıtım iddialarına karşı aileye anne sütünün ilk seçenek olduğu ve bu katkının birincil sonuçta yarar göstermediği söylenebilir.",
+     "limits": "Birincil sonlanım olumsuz; olumlu bulgular ikincil analizlerde; üretici firma katılımı var.",
+     "rel": [
+      "emzirme-rehberi",
+      "bce-izlem-2018"
+     ]
+    },
+    {
+     "id": "pediatrik-ileri-bakim-planlamasi-cochrane",
+     "pmid": "43081808",
+     "doi": "10.1002/14651858.CD016106.pub2",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-11-25",
+     "title_en": "Advance care planning for children and adolescents with life-limiting conditions.",
+     "title": "Yaşamı sınırlayan hastalığı olan çocuklarda ileri bakım planlamasının etkisine dair kanıt henüz yetersiz",
+     "design": "Cochrane sistematik derlemesi · 5 RKÇ · 350 hasta–aile çifti",
+     "tags": [
+      "palyatif bakım",
+      "ileri bakım planlaması",
+      "pediatri"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 0
+     },
+     "effect": "Bilgi amaçlı",
+     "what": "Yaşam kalitesi, ailede depresyon, iletişim ve karar çatışması sonuçlarında ileri bakım planlamasının etkisi düşük ya da çok düşük kesinlikte kaldı; net bir yarar ya da zarar gösterilemedi.",
+     "practice": "Evde sağlık ve palyatif izlemdeki çocuk ve aileleriyle bakım hedeflerini konuşmak etik olarak değerlidir; ancak belirli bir programın sonuçları iyileştirdiğini söylemek için kanıt yok.",
+     "limits": "Az sayıda ve küçük çalışma; sonlanım ölçütleri farklı; çoğu yüksek gelirli ülkeden.",
+     "rel": [
+      "esh-palyatif-yonetmelik"
+     ]
+    }
+   ]
+  },
+  {
    "id": "2026-11-22",
    "title": "Hafta 47",
    "range": "16 – 22 Kasım 2026",
