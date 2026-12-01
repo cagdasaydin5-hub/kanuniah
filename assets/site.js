@@ -469,7 +469,12 @@
     var r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
     b.innerHTML = "<b>" + T[k][0] + "</b>" + T[k][1];
     var x = r.left - wr.left + r.width / 2; x = Math.max(115, Math.min(wr.width - 115, x));
-    b.style.left = x + "px"; b.style.top = (r.top - wr.top - 8) + "px"; b.hidden = false;
+    b.style.left = x + "px"; b.hidden = false;
+    /* üstte yer yoksa (balon başlık çubuğunun altına girecekse) yapının altına aç */
+    var ust = r.top - wr.top - 8, h = b.offsetHeight, bar = document.querySelector("header");
+    var barAlt = bar ? bar.getBoundingClientRect().bottom : 0;
+    if (r.top - 8 - h < barAlt + 8) { b.classList.add("alt"); b.style.top = (r.bottom - wr.top + 8) + "px"; }
+    else { b.classList.remove("alt"); b.style.top = ust + "px"; }
   }
   function hide() { b.hidden = true; }
   w.querySelectorAll(".hz").forEach(function (z) {

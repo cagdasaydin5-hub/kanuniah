@@ -553,3 +553,9 @@ h3,details.tool summary b{font-family:var(--sans);font-weight:600;letter-spacing
 /* siluet her genişlikte kenardan kenara; çok geniş ekranda yükseklik sınırlı, üstten kırpılır */
 .siluet{width:100vw;margin-inline:calc(50% - 50vw)}
 .siluet svg{height:min(calc(100vw * 150 / 680),320px)}
+/* koordinat Google Haritalar bağlantısı */
+a.koordinat{text-decoration:none}
+a.koordinat:hover,a.koordinat:focus-visible{text-decoration:underline;text-underline-offset:3px}
+/* balon yapının altına açıldığında ok yukarıyı gösterir */
+.siluet .balon.alt{transform:translate(-50%,0)}
+.siluet .balon.alt:after{bottom:auto;top:-6px;border-top:0;border-bottom:6px solid #7CC0EA}

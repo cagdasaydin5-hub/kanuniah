@@ -118,7 +118,7 @@ PAGES["index.html"] = head("Trabzon Kanuni EAH Aile Hekimliği",
   <section class="hero">
     <div class="hero-ust">
       <h1>Aile Hekimliği Kliniği</h1>
-      <span class="koordinat">41.00° K / 39.72° D</span>
+      <a class="koordinat" href="https://www.google.com/maps/search/?api=1&amp;query=40.95542454528548,39.82075982512488" target="_blank" rel="noopener" title="Google Haritalar'da aç">40.96° K / 39.82° D</a>
     </div>
     <p class="denetim">Son denetim: <b id="checked"></b></p>
     <div class="siluet" style="position:relative">

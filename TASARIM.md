@@ -28,7 +28,7 @@ Karar tarihi: Salı, 1 Aralık 2026. Onaylayan: Dr. Çağdaş Aydın. Bu dosyada
 
 ## Sayfa yapısı
 - **Başlık (tüm sayfalar):** bordo zemin. Solda logo + "Kanuni EAH", altında küçük mono "1495" (açık mavi). Sağda mevcut menü + "Uygulamayı ekle" butonu (açık mavi zemin, koyu mavi yazı, hap biçimi). Mobilde menü mevcut düzende kalır/katlanır; buton görünür kalır.
-- **Giriş bölümü (yalnızca ana sayfa):** bordo zemin + 16 px milimetrik ızgara; büyük başlık "Aile Hekimliği Kliniği" (Fraunces); altında mevcut "Son denetim: <gün>, <tarih>" satırı; sağda küçük mono "41.00° K / 39.72° D"; en altta siluet SVG'si (aşağıda).
+- **Giriş bölümü (yalnızca ana sayfa):** bordo zemin + 16 px milimetrik ızgara; büyük başlık "Aile Hekimliği Kliniği" (Fraunces); altında mevcut "Son denetim: <gün>, <tarih>" satırı; sağda küçük mono "40.96° K / 39.82° D" (Kanuni EAH; Google Haritalar bağlantısı); en altta siluet SVG'si (aşağıda).
 - **Diğer sayfaların başlık bölümü:** aynı bordo zemin ve ızgara, siluetsiz; altta yalnızca ince deniz/EKG çizgisi.
 - **Bölüm ayırıcı:** yıldız + molekül halkası şeridi (aşağıda).
 - **Kartlar:** beyaz zemin, `--kenar` 0.5–1 px kenarlık, başlık Fraunces 16–17 px, açıklama `--metin-2`. Kenarlarda bordo ve mavi sırayla.
