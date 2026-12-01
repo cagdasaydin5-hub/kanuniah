@@ -38,7 +38,13 @@
   function fmt(iso) {
     if (!iso) return "";
     var d = new Date(iso + "T00:00:00");
-    return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+    return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) + " " + d.toLocaleDateString("tr-TR", { weekday: "long" });
+  }
+  /* "Pazar, 29 Kasım 2026" biçimi (ana sayfadaki son denetim satırı) */
+  function fmtGun(iso) {
+    if (!iso) return "";
+    var d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString("tr-TR", { weekday: "long" }) + ", " + d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
   }
   function daysBetween(a, b) { return (new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5; }
 
@@ -224,7 +230,7 @@
         document.getElementById("nPapers").textContent = issue ? issue.items.length : 0;
         if (A.tools.length) document.getElementById("nTools").textContent = A.tools.length;
         document.getElementById("nLaw").textContent = guides.filter(function (g) { return g.kind === "law"; }).length;
-        document.getElementById("checked").textContent = fmt(meta.checked);
+        document.getElementById("checked").textContent = fmtGun(meta.checked);
 
         var laws = guides.filter(function (g) { return g.kind === "law" && isNew(g); });
         if (laws.length) {
@@ -429,4 +435,50 @@
       }
     });
   }
+})();
+
+/* "Uygulamayı ekle" düğmesi: Android/Chrome'da kurulum penceresi, iPhone'da Safari ipucu.
+   Service worker yukarıda kaydedilir. */
+(function () {
+  var btn = document.getElementById("uygulama-ekle"), ipucu = document.getElementById("ios-ipucu"), olay = null;
+  var yuklu = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (yuklu || !btn) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) { btn.hidden = false; btn.addEventListener("click", function () { ipucu.hidden = !ipucu.hidden; }); }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); olay = e; btn.hidden = false; });
+  btn.addEventListener("click", function () { if (!olay) return; olay.prompt(); olay.userChoice.finally(function () { olay = null; btn.hidden = true; }); });
+  window.addEventListener("appinstalled", function () { btn.hidden = true; });
+})();
+
+/* Ana sayfa silueti: açıklama balonları (üzerine gelince, dokununca, klavyeyle) */
+(function () {
+  var T = {
+    ayasofya: ["Ayasofya", "Geç Bizans dönemi yapısı; Selçuklu taş işçiliğiyle Bizans üslubunu birleştirir."],
+    kule: ["Ayasofya çan kulesi", "1427 tarihli, dört köşeli kule."],
+    sur: ["Trabzon Kalesi surları", "Kenti Yukarı, Orta ve Aşağı Hisar olarak üçe ayıran surlar."],
+    kanuni: ["Kanuni Evi", "Bugün Kanuni Sultan Süleyman Osmanlı Kültürevi. Kanuni 1495'te Trabzon'da doğdu."],
+    zagnos: ["Zağnos Paşa Köprüsü", "Zağnos Vadisi üzerindeki tarihî köprü."],
+    gulbahar: ["Gülbahar Hatun Camii", "Yavuz Sultan Selim, annesi Gülbahar Hatun adına 1514'te yaptırdı."],
+    boztepe: ["Boztepe", "Kente yukarıdan bakan tepe."],
+    sumela: ["Sümela Manastırı", "Maçka'da, Altındere Vadisi'nde kayalıklara oyulmuş manastır."]
+  };
+  var w = document.querySelector(".siluet"); if (!w) return;
+  var b = w.querySelector(".balon");
+  function show(el) {
+    var k = el.getAttribute("data-k"); if (!T[k]) return;
+    var r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
+    b.innerHTML = "<b>" + T[k][0] + "</b>" + T[k][1];
+    var x = r.left - wr.left + r.width / 2; x = Math.max(115, Math.min(wr.width - 115, x));
+    b.style.left = x + "px"; b.style.top = (r.top - wr.top - 8) + "px"; b.hidden = false;
+  }
+  function hide() { b.hidden = true; }
+  w.querySelectorAll(".hz").forEach(function (z) {
+    z.setAttribute("aria-label", T[z.getAttribute("data-k")][0]);
+    z.addEventListener("mouseenter", function () { show(z); });
+    z.addEventListener("mouseleave", hide);
+    z.addEventListener("focus", function () { show(z); });
+    z.addEventListener("blur", hide);
+    z.addEventListener("click", function (e) { e.stopPropagation(); show(z); });
+  });
+  document.addEventListener("click", hide);
 })();

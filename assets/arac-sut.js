@@ -20,7 +20,7 @@
     return String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
       .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
-  function trDate(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }); }
+  function trDate(s) { var p = String(s).split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) + " " + d.toLocaleDateString("tr-TR", { weekday: "long" }); }
   function link(txt, url) { var a = el("a", null, txt); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; }
   function unv() { var e = el("em", null, YOK); e.style.color = "var(--muted)"; return e; }
 

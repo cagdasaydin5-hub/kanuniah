@@ -1,7 +1,7 @@
 /* Trabzon Kanuni EAH Aile Hekimliği – service worker.
    Otomatik üretildi: tools/build_pwa.py. Elle düzenlemeyin; sürüm, dosyaların içeriğinden hesaplanır. */
 "use strict";
-var VERSION = "3519b364a98e";
+var VERSION = "418705b8be0a";
 var CACHE = "kanuniah-" + VERSION;
 var RUNTIME = "kanuniah-runtime";
 var PRECACHE = [
@@ -39,9 +39,28 @@ var PRECACHE = [
   "assets/araclar.js",
   "assets/calisma.js",
   "assets/emblem.svg",
+  "assets/fonts/OFL-Fraunces.txt",
+  "assets/fonts/OFL-IBM-Plex.txt",
+  "assets/fonts/fraunces-latin-400-normal.woff2",
+  "assets/fonts/fraunces-latin-500-normal.woff2",
+  "assets/fonts/fraunces-latin-ext-400-normal.woff2",
+  "assets/fonts/fraunces-latin-ext-500-normal.woff2",
+  "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
+  "assets/fonts/ibm-plex-mono-latin-500-normal.woff2",
+  "assets/fonts/ibm-plex-mono-latin-ext-400-normal.woff2",
+  "assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2",
+  "assets/fonts/ibm-plex-sans-latin-400-normal.woff2",
+  "assets/fonts/ibm-plex-sans-latin-500-normal.woff2",
+  "assets/fonts/ibm-plex-sans-latin-600-normal.woff2",
+  "assets/fonts/ibm-plex-sans-latin-ext-400-normal.woff2",
+  "assets/fonts/ibm-plex-sans-latin-ext-500-normal.woff2",
+  "assets/fonts/ibm-plex-sans-latin-ext-600-normal.woff2",
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
+  "assets/icons/icon-192.png",
+  "assets/icons/icon-512-maskable.png",
+  "assets/icons/icon-512.png",
   "assets/kutuphane.js",
   "assets/site.css",
   "assets/site.js",

@@ -22,6 +22,8 @@ def nav(page):
         cur = ' aria-current="page"' if p == page else ""
         out.append('      <a href="%s"%s>%s</a>' % (h, cur, t))
     out.append('      <a class="login" href="egitim/" data-login>Giriş</a>')
+    if page == "egitim":
+        out.append('      <a class="cikis" id="cikis" href="egitim/?cikis=1">Çıkış</a>')
     return "\n".join(out)
 
 
@@ -39,16 +41,17 @@ def head(title, desc, path, page):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:locale" content="tr_TR">
-<meta name="theme-color" content="#0D5A51">
+<meta name="theme-color" content="#6E1423">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kanuni AH">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body data-page="{page}">
@@ -56,12 +59,16 @@ def head(title, desc, path, page):
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./" aria-label="Ana sayfa">
-      <img src="assets/emblem.svg" alt="" width="36" height="36">
-      <span><b>Trabzon Kanuni EAH</b><small>Aile Hekimliği Kliniği</small></span>
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 L18.2 11.8 L28 15 L18.2 18.2 L15 28 L11.8 18.2 L2 15 L11.8 11.8Z" fill="none" stroke="#7CC0EA" stroke-width="1.2"/><path d="M7 15 H11.5 L13 12 L15 19 L17 10 L18.5 15 H23" fill="none" stroke="#F6EDEE" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span><b>Kanuni EAH</b><small>1495</small></span>
     </a>
     <nav class="main" aria-label="Ana menü">
 {nav}
     </nav>
+    <div class="kur">
+      <button type="button" id="uygulama-ekle" class="uygulama-ekle" hidden>Uygulamayı ekle</button>
+      <div id="ios-ipucu" class="ios-ipucu" hidden>Safari'de alttaki Paylaş simgesine, ardından 'Ana Ekrana Ekle'ye dokunun.</div>
+    </div>
   </div>
 </header>
 <main id="icerik">
@@ -70,16 +77,19 @@ def head(title, desc, path, page):
 
 FOOT = """</main>
 <footer class="site">
-  <div class="wrap">
-    <div><b>Trabzon Kanuni EAH Aile Hekimliği</b>{org} asistanları tarafından hazırlanır ve her hafta güncellenir.</div>
+  <div class="wrap notlar">
     <div><b>Önemli not</b>Buradaki özetler hızlı başvuru içindir; tanı ve tedavi kararı hekime aittir. Karar vermeden önce kaynağın kendisine bakın.</div>
     <div><b>Kaynak ilkesi</b>Yalnızca resmi kaynaklara bağlantı verilir; belgelerin kopyası barındırılmaz. Sitede hasta verisi bulunmaz.</div>
+  </div>
+  <div class="wrap altbilgi">
+    <span class="kurum"><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><g fill="none" stroke="#7CC0EA" stroke-width="1.6" stroke-linecap="round"><path d="M1 3.5 Q4.25 0.5 7.5 3.5 T14 3.5 T20.5 3.5 T25 3"/><path d="M1 8 Q4.25 5 7.5 8 T14 8 T20.5 8 T25 7.5"/><path d="M1 12.5 Q4.25 9.5 7.5 12.5 T14 12.5 T20.5 12.5 T25 12"/></g></svg> Trabzon Kanuni Eğitim ve Araştırma Hastanesi</span>
+    <span>Hazırlayan: <strong>Dr. Çağdaş Aydın</strong></span>
   </div>
 </footer>
 <script src="assets/site.js" defer></script>
 {extra}</body>
 </html>
-""".format(org=ORG, extra="{extra}")
+"""
 
 ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
 
@@ -106,13 +116,64 @@ PAGES["index.html"] = head("Trabzon Kanuni EAH Aile Hekimliği",
     "Trabzon Kanuni EAH Aile Hekimliği Kliniği'nin güncel rehber, mevzuat, makale ve araç kaynağı: aile hekimliği asistanları için.",
     "", "home") + """<div class="wrap">
   <section class="hero">
-    <div class="eyebrow">Trabzon Kanuni EAH · Aile Hekimliği Kliniği</div>
-    <h1>Klinikte ihtiyaç duyulan her şey, tek yerde.</h1>
-    <p class="lede">Güncel rehberler, mevzuat, haftanın önemli makaleleri ve klinik hesaplayıcılar. Her pazartesi kontrol edilir; son kontrol <b id="checked"></b>.</p>
+    <div class="hero-ust">
+      <h1>Aile Hekimliği Kliniği</h1>
+      <span class="koordinat">41.00° K / 39.72° D</span>
+    </div>
+    <p class="denetim">Son denetim: <b id="checked"></b></p>
+    <div class="siluet" style="position:relative">
+    <svg viewBox="0 0 680 150" preserveAspectRatio="xMidYMax meet" style="display:block;width:100%%" role="img" aria-label="Trabzon silueti">
+      <g fill="none" stroke="#B8566A" stroke-width="0.8">
+        <path d="M0 74 L50 56 L110 68 L170 40 L230 62 L300 48 L370 66 L440 34 L500 58 L560 44 L620 60 L680 50"/>
+        <path d="M0 82 L50 66 L110 76 L170 52 L230 70 L300 58 L370 74 L440 46 L500 66 L560 54 L620 68 L680 60" opacity="0.75"/>
+        <path d="M0 90 L50 76 L110 84 L170 64 L230 78 L300 68 L370 82 L440 58 L500 74 L560 64 L620 76 L680 70" opacity="0.5"/>
+      </g>
+      <path d="M548 46 h7 v9 h-7Z M558 48 h6 v7 h-6Z" fill="#B8566A"/>
+      <path d="M0 100 L60 88 L130 96 L170 82 L330 82 L360 92 L430 90 L540 96 L600 74 L640 68 L680 76 V150 H0Z" fill="#4A0C19"/>
+      <g fill="#33070F">
+        <rect x="48" y="98" width="76" height="26"/><path d="M44 98 L86 86 L128 98Z"/>
+        <rect x="76" y="72" width="20" height="18"/><path d="M74 73 Q86 56 98 73Z"/>
+        <rect x="134" y="76" width="16" height="48"/><path d="M132 77 L142 64 L152 77Z"/>
+        <rect x="166" y="106" width="168" height="18"/>
+        <rect x="176" y="90" width="16" height="34"/><rect x="270" y="86" width="18" height="38"/><rect x="306" y="90" width="16" height="34"/>
+        <path d="M176 90 h4 v-4 h4 v4 h4 v-4 h4 v4Z M270 86 h4.5 v-4 h4.5 v4 h4.5 v-4 h4.5 v4Z M306 90 h4 v-4 h4 v4 h4 v-4 h4 v4Z"/>
+        <path d="M340 108 L424 108 L424 124 L416 124 Q408 112 400 124 L392 124 Q384 112 376 124 L368 124 Q360 112 352 124 L340 124Z"/>
+        <rect x="446" y="100" width="62" height="24"/><path d="M452 100 Q477 74 502 100Z"/>
+        <rect x="514" y="54" width="7" height="70"/><rect x="512" y="80" width="11" height="3"/><path d="M513 54 L517.5 38 L522 54Z"/>
+        <path d="M540 124 L540 106 Q600 76 680 88 L680 124Z"/>
+      </g>
+      <rect x="204" y="104" width="44" height="20" fill="#2A050C"/>
+      <rect x="199" y="88" width="54" height="17" fill="#2A050C"/>
+      <path d="M195 89 L226 76 L257 89Z" fill="#2A050C"/>
+      <path d="M197 105 h58" stroke="#2A050C" stroke-width="2"/>
+      <g fill="#7CC0EA">
+        <rect x="205" y="92" width="5" height="8"/><rect x="214" y="92" width="5" height="8"/><rect x="233" y="92" width="5" height="8"/><rect x="242" y="92" width="5" height="8"/>
+        <rect x="210" y="110" width="4" height="7" opacity="0.7"/><rect x="238" y="110" width="4" height="7" opacity="0.7"/>
+      </g>
+      <rect x="222" y="112" width="8" height="12" fill="#4A0C19"/>
+      <rect x="0" y="124" width="680" height="26" fill="#2F7FB5"/>
+      <path d="M0 126 H330 l5 -3 l5 3 h10 l4 5 l7 -40 l7 46 l5 -11 h10 q7 -7 14 0 H530 l5 -3 l5 3 h10 l4 5 l7 -40 l7 46 l5 -11 h10 q7 -7 14 0 H680" fill="none" stroke="#7CC0EA" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M0 138 Q 25 134 50 138 T 100 138 T 150 138 T 200 138 T 250 138 T 300 138 T 350 138 T 400 138 T 450 138 T 500 138 T 550 138 T 600 138 T 650 138 T 680 138" fill="none" stroke="#7CC0EA" stroke-width="0.8" opacity="0.6"/>
+      <rect x="0" y="145" width="680" height="5" fill="#F5F2EE"/>
+      <!-- Balon alanları -->
+      <rect class="hz" tabindex="0" data-k="ayasofya" x="42" y="54" width="88" height="70"/>
+      <rect class="hz" tabindex="0" data-k="kule" x="130" y="62" width="24" height="62"/>
+      <rect class="hz" tabindex="0" data-k="sur" x="160" y="80" width="36" height="44"/>
+      <rect class="hz" tabindex="0" data-k="kanuni" x="194" y="74" width="64" height="50"/>
+      <rect class="hz" tabindex="0" data-k="sur" x="258" y="80" width="76" height="44"/>
+      <rect class="hz" tabindex="0" data-k="zagnos" x="338" y="100" width="88" height="24"/>
+      <rect class="hz" tabindex="0" data-k="gulbahar" x="444" y="36" width="82" height="88"/>
+      <rect class="hz" tabindex="0" data-k="boztepe" x="540" y="80" width="140" height="44"/>
+      <rect class="hz" tabindex="0" data-k="sumela" x="540" y="38" width="32" height="22"/>
+    </svg>
+    <div class="balon" role="tooltip" hidden></div>
+    </div>
+  </section>
+  <div class="arama">
     <label class="search" for="q">%s<input id="q" type="search" placeholder="Rehber, makale ya da araç arayın: ör. hipertansiyon, ESKOM, CURB-65, Braden, aşı" autocomplete="off"></label>
     <div class="results" id="results" hidden></div>
     <div class="notice" id="notice" hidden></div>
-  </section>
+  </div>
 
   <div class="grid">
     <a class="tile" href="rehberler.html"><span class="n" id="nGuides">–</span><b>Rehberler</b><span>Türk ve uluslararası klinik rehberler, özetleriyle</span></a>
@@ -204,7 +265,7 @@ PAGES["hakkinda.html"] = head("Hakkımızda · Trabzon Kanuni EAH Aile Hekimliğ
     "hakkinda.html", "hakkinda") + """<div class="wrap">
   <div class="page-head">
     <div class="eyebrow">Hakkımızda</div>
-    <h1>Bu site kimin, ne için?</h1>
+    <h1>Hakkımızda</h1>
   </div>
   <div class="prose">
     <p>Bu site, <b>%s</b> tarafından, kliniğin aile hekimliği asistanlarının ihtiyaç duyduğu güncel bilgiye tek yerden ve hızlıca ulaşabilmesi için hazırlanır. İlk olarak evde sağlık biriminin ihtiyaçlarıyla başladı; zamanla kliniğin tüm alanlarını kapsayacak şekilde genişliyor.</p>
@@ -304,14 +365,25 @@ for name, html in PAGES.items():
 # Kullanıcı adı ve şifre özeti yalnızca sunucuda (egitim/.htsifre.php, kurulum.php ile oluşur); depoda yoktur.
 import re
 def alt_klasor(html):
-    html = re.sub(r'(href|src)="(?!https?:|#|\.\./|mailto:)([^"]*)"',
+    html = re.sub(r'(href|src)="(?!https?:|#|/|\.\./|mailto:)([^"]*)"',
                   lambda m: '%s="../%s"' % (m.group(1), "" if m.group(2) in ("./", "") else m.group(2)), html)
     return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">', 1)
 
 def egitim_yaz(ad, html):
+    """Eğitim sayfalarının üst ve alt kısmı buradan gelir. Dosya zaten varsa <main> içi elle güncellendiği
+    için korunur; yalnızca baş, üst menü ve alt bilgi yenilenir. Eğitim bölümünde alt notlar yoktur
+    (2026-10-17 kararı), yalnızca kurum ve hazırlayan satırı vardır."""
     os.makedirs("egitim", exist_ok=True)
-    with open("egitim/" + ad, "w", encoding="utf-8", newline="\n") as f:
-        f.write(alt_klasor(html.replace("{extra}", "")).replace("../dl.php", "dl.php").replace("../dosyalar.php", "dosyalar.php").replace("../?", "?"))
+    yol = "egitim/" + ad
+    html = re.sub(r'\n  <div class="wrap notlar">.*?\n  </div>', "", html, count=1, flags=re.S)
+    yeni = alt_klasor(html.replace("{extra}", "")).replace("../dl.php", "dl.php").replace("../dosyalar.php", "dosyalar.php").replace("../?", "?")
+    if os.path.exists(yol):
+        eski = open(yol, encoding="utf-8").read()
+        if '<main id="icerik">' in eski and "</main>" in eski:
+            ic = eski.split('<main id="icerik">', 1)[1].split("</main>", 1)[0]
+            yeni = yeni.split('<main id="icerik">', 1)[0] + '<main id="icerik">' + ic + "</main>" + yeni.split("</main>", 1)[1]
+    with open(yol, "w", encoding="utf-8", newline="\n") as f:
+        f.write(yeni)
 
 egitim_yaz("icerik.html", head("Eğitim · Trabzon Kanuni EAH Aile Hekimliği",
     "Klinik asistanlarına özel eğitim materyalleri ve oryantasyon rehberleri.",
