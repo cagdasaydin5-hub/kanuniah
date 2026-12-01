@@ -122,7 +122,7 @@ PAGES["index.html"] = head("Trabzon Kanuni EAH Aile Hekimliği",
     </div>
     <p class="denetim">Son denetim: <b id="checked"></b></p>
     <div class="siluet" style="position:relative">
-    <svg viewBox="0 0 680 150" preserveAspectRatio="xMidYMax meet" style="display:block;width:100%%" role="img" aria-label="Trabzon silueti">
+    <svg viewBox="0 0 680 150" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%%" role="img" aria-label="Trabzon silueti">
       <g fill="none" stroke="#B8566A" stroke-width="0.8">
         <path d="M0 74 L50 56 L110 68 L170 40 L230 62 L300 48 L370 66 L440 34 L500 58 L560 44 L620 60 L680 50"/>
         <path d="M0 82 L50 66 L110 76 L170 52 L230 70 L300 58 L370 74 L440 46 L500 66 L560 54 L620 68 L680 60" opacity="0.75"/>

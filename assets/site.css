@@ -550,3 +550,6 @@ h3,.tile b,details.tool summary b,.issue-head h2,section.block>h2,.ak-kart-bas b
 h3{font-weight:500;line-height:1.32}
 /* küçük başlıklar (makale ve rehber adları) gövde yazı tipiyle: sıkışmasın, hızlı okunsun */
 h3,details.tool summary b{font-family:var(--sans);font-weight:600;letter-spacing:0;line-height:1.35}
+/* siluet her genişlikte kenardan kenara; çok geniş ekranda yükseklik sınırlı, üstten kırpılır */
+.siluet{width:100vw;margin-inline:calc(50% - 50vw)}
+.siluet svg{height:min(calc(100vw * 150 / 680),320px)}
