@@ -1,7 +1,7 @@
 /* Trabzon Kanuni EAH Aile Hekimliği – service worker.
    Otomatik üretildi: tools/build_pwa.py. Elle düzenlemeyin; sürüm, dosyaların içeriğinden hesaplanır. */
 "use strict";
-var VERSION = "6f0978ce53f4";
+var VERSION = "85fa1495ac47";
 var CACHE = "kanuniah-" + VERSION;
 var RUNTIME = "kanuniah-runtime";
 var PRECACHE = [
@@ -39,6 +39,7 @@ var PRECACHE = [
   "assets/araclar.js",
   "assets/calisma.js",
   "assets/emblem.svg",
+  "assets/favicon.svg",
   "assets/fonts/OFL-Fraunces.txt",
   "assets/fonts/OFL-IBM-Plex.txt",
   "assets/fonts/fraunces-latin-ext-opsz-normal.woff2",
@@ -56,6 +57,7 @@ var PRECACHE = [
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
+  "assets/icons/favicon-192.png",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512-maskable.png",
   "assets/icons/icon-512.png",
