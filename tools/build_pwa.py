@@ -77,7 +77,7 @@ def build_tools():
 
 
 def precache_list():
-    files = sorted(glob.glob("*.html")) + ["manifest.webmanifest"]
+    files = sorted(glob.glob("*.html")) + ["manifest.webmanifest", "favicon.ico"]
     files += sorted(glob.glob("data/*.json"))
     files += sorted(p.replace(os.sep, "/") for p in glob.glob("assets/**/*", recursive=True) if os.path.isfile(p))
     return [f for f in files if os.path.exists(f)]

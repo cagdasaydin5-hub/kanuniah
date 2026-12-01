@@ -1,7 +1,7 @@
 /* Trabzon Kanuni EAH Aile Hekimliği – service worker.
    Otomatik üretildi: tools/build_pwa.py. Elle düzenlemeyin; sürüm, dosyaların içeriğinden hesaplanır. */
 "use strict";
-var VERSION = "85fa1495ac47";
+var VERSION = "8cecff3ca8bd";
 var CACHE = "kanuniah-" + VERSION;
 var RUNTIME = "kanuniah-runtime";
 var PRECACHE = [
@@ -18,6 +18,7 @@ var PRECACHE = [
   "rehberler.html",
   "takvim.html",
   "manifest.webmanifest",
+  "favicon.ico",
   "data/araclar.json",
   "data/etkinlikler.json",
   "data/ilac-urun.json",
