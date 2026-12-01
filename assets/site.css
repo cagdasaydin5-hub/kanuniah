@@ -247,10 +247,14 @@ img.buyuk{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--li
 table.dosya{min-width:0}
 table.dosya td{vertical-align:top}
 table.dosya td small,.yonetim-ust small{color:var(--muted);font-size:13px}
-.yonetim-ust{display:grid;gap:12px;margin:0 0 18px}
+.yonetim-ust{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 18px}
 .yonetim-ust form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
 .yonetim-ust small{flex-basis:100%}
-.yonetim-ust input,details.islem input,details.islem select{font:inherit;font-size:14.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+.yonetim-ust input,.yonetim-ust select,details.islem input,details.islem select{font:inherit;font-size:14.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+.yonetim-ust input,.yonetim-ust select{min-width:0}
+.yonetim-ust input[type=file]{flex:1 1 180px}
+table.asi td form.chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+table.asi td form.chips select{font:inherit;font-size:14.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:60vw}
 details.islem summary{cursor:pointer;font-weight:600;color:var(--pine)}
 details.islem form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 form.sifre{display:grid!important;max-width:360px}
@@ -384,6 +388,8 @@ small.cl-degisim{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 }
 /* telefonda daha sıkı yazı */
 @media (max-width:640px){
+  .yonetim-ust form > b{flex-basis:100%}
+  .yonetim-ust input:not([type=hidden]),.yonetim-ust select{flex:1 1 100%}
   body{font-size:15px;line-height:1.5}
   .hero{padding-block:20px 14px}
   .page-head{padding-block:16px 8px}
