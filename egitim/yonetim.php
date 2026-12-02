@@ -101,19 +101,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($is === 'hesap_ekle') {
         $k = trim($_POST['k'] ?? ''); $s = $_POST['s'] ?? '';
-        if (!preg_match('/^[\p{L}\p{N}._-]{2,40}$/u', $k) || strlen($s) < 4) git($rel, 'Kullanıcı adı en az 2 karakter (boşluksuz), şifre en az 4 karakter olmalı.', '#hesaplar');
-        $d = ek_hesaplar();
+        $yetki = ($_POST['yetki'] ?? '') === 'yonetici' ? 'yonetici' : 'asistan';
+        if ($yetki === 'yonetici' && !ana_yonetici()) git($rel, 'Yönetici hesabını yalnızca ana yönetici açabilir.', '#hesaplar');
+        $enaz = $yetki === 'yonetici' ? 8 : 4;
+        if (!preg_match('/^[\p{L}\p{N}._-]{2,40}$/u', $k) || strlen($s) < $enaz) git($rel, "Kullanıcı adı en az 2 karakter (boşluksuz), şifre en az $enaz karakter olmalı.", '#hesaplar');
         foreach ([YONETICI_CFG, ASISTAN_CFG] as $f) { $h = hesap_oku($f); if ($h && strcasecmp($h['kullanici'], $k) === 0) git($rel, 'Bu kullanıcı adı başka bir hesapta kullanılıyor.', '#hesaplar'); }
+        $dosya = $yetki === 'yonetici' ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
+        $obur = $yetki === 'yonetici' ? EK_ASISTAN_CFG : EK_YONETICI_CFG;
+        foreach (array_keys(ek_hesaplar($obur)) as $ad) if (strcasecmp($ad, $k) === 0) git($rel, 'Bu kullanıcı adı başka yetkideki bir hesapta kullanılıyor; önce onu silin.', '#hesaplar');
+        $d = ek_hesaplar($dosya);
         foreach (array_keys($d) as $ad) if (strcasecmp($ad, $k) === 0 && $ad !== $k) unset($d[$ad]);
         $var = isset($d[$k]);
         $d[$k] = password_hash($s, PASSWORD_DEFAULT);
-        git($rel, ek_hesaplar_yaz($d) ? ($var ? "Şifre güncellendi: $k" : "Hesap eklendi: $k") : 'Hesap kaydedilemedi.', '#hesaplar');
+        $tur = $yetki === 'yonetici' ? 'yönetici' : 'asistan';
+        git($rel, ek_hesaplar_yaz($d, $dosya) ? ($var ? "Şifre güncellendi: $k ($tur)" : "Hesap eklendi: $k ($tur)") : 'Hesap kaydedilemedi.', '#hesaplar');
     }
     if ($is === 'hesap_sil') {
-        $d = ek_hesaplar(); $k = $_POST['k'] ?? '';
+        $dosya = ($_POST['yetki'] ?? '') === 'yonetici' ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
+        if ($dosya === EK_YONETICI_CFG && !ana_yonetici()) git($rel, 'Yönetici hesabını yalnızca ana yönetici silebilir.', '#hesaplar');
+        $d = ek_hesaplar($dosya); $k = $_POST['k'] ?? '';
         if (!isset($d[$k])) git($rel, 'Hesap bulunamadı.', '#hesaplar');
         unset($d[$k]);
-        git($rel, ek_hesaplar_yaz($d) ? "Hesap silindi: $k" : 'Hesap silinemedi.', '#hesaplar');
+        git($rel, ek_hesaplar_yaz($d, $dosya) ? "Hesap silindi: $k" : 'Hesap silinemedi.', '#hesaplar');
     }
     git($rel, 'Bilinmeyen işlem.');
 }
@@ -143,6 +152,12 @@ if (isset($_GET['cop'])) {
   <p><a class="chip" href="yonetim.php">‹ Dosya yönetimi</a></p>');
 }
 
+$hesap_listesi = function ($yetki, $baslik) use ($gizli) {
+    $ek = ek_hesaplar($yetki === 'yonetici' ? EK_YONETICI_CFG : EK_ASISTAN_CFG);
+    return '<p><b>' . $baslik . '</b></p>' . ($ek ? '<ul class="hesaplar">' . implode('', array_map(function ($ad) use ($gizli, $yetki) {
+        return '<li><b>' . e($ad) . '</b> <form method="post" style="display:inline">' . $gizli . '<input type="hidden" name="is" value="hesap_sil"><input type="hidden" name="yetki" value="' . $yetki . '"><input type="hidden" name="k" value="' . e($ad) . '"><button class="chip" onclick="return confirm(\'' . e(addslashes($ad)) . ' hesabı silinsin mi?\')">Sil</button></form></li>';
+    }, array_keys($ek))) . '</ul>' : '<p class="muted">Eklenmiş hesap yok.</p>');
+};
 [$klasorler, $dosyalar] = listele($rel);
 $agac = klasor_agaci();
 function islemler($r, $ad, $dosya, $gizli, $agac) {
@@ -187,13 +202,12 @@ sayfa('Dosya yönetimi', '
       <label>Yeni şifre (tekrar) <input type="password" name="s2" autocomplete="new-password" required></label>
       <button class="chip">Kaydet</button></form>
   </details>
-  <details class="islem" id="hesaplar"><summary>Asistan hesapları</summary>
-    ' . (($ek = ek_hesaplar()) ? '<ul class="hesaplar">' . implode('', array_map(function ($ad) use ($gizli) {
-        return '<li><b>' . e($ad) . '</b> <form method="post" style="display:inline">' . $gizli . '<input type="hidden" name="is" value="hesap_sil"><input type="hidden" name="k" value="' . e($ad) . '"><button class="chip">Sil</button></form></li>';
-    }, array_keys($ek))) . '</ul>' : '<p class="muted">Eklenmiş hesap yok.</p>') . '
+  <details class="islem" id="hesaplar"><summary>Hesaplar</summary>
+    ' . $hesap_listesi('asistan', 'Asistan hesapları') . (ana_yonetici() ? $hesap_listesi('yonetici', 'Yönetici hesapları') : '') . '
     <form method="post" class="sifre">' . $gizli . '<input type="hidden" name="is" value="hesap_ekle">
       <label>Kullanıcı adı <input name="k" autocomplete="off" required></label>
       <label>Şifre <input type="text" name="s" autocomplete="off" required></label>
+      ' . (ana_yonetici() ? '<label>Yetki <select name="yetki"><option value="asistan">Asistan</option><option value="yonetici">Yönetici</option></select></label>' : '') . '
       <button class="chip">Ekle</button></form>
-    <small>Eklenen hesaplar asistan hesabıyla aynı yetkidedir: görüntüleme ve indirme. Var olan bir kullanıcı adını yeniden eklemek şifresini değiştirir.</small>
+    <small>Asistan hesabı görüntüler ve indirir. ' . (ana_yonetici() ? 'Yönetici hesabı (başasistan, hocalar) dosya yükler, taşır, siler ve asistan hesabı açar; şifresi en az 8 karakter olmalı. Yönetici hesaplarını yalnızca siz açıp silebilirsiniz. ' : '') . 'Var olan bir kullanıcı adını yeniden eklemek şifresini değiştirir.</small>
   </details>');

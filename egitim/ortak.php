@@ -3,7 +3,8 @@
 // Hesaplar yalnızca sunucuda durur (depoda yok):
 //   .htsifre.php    → asistan hesabı (görüntüle/indir)
 //   .htasistanlar.php → yöneticinin panelden eklediği ek asistan hesapları (kullanıcı adı → şifre özeti)
-//   .htyonetici.php → yönetici hesabı (hocalar + site sahibi: yükle, klasör, adlandır, taşı, sil)
+//   .htyonetici.php → yönetici hesabı (site sahibi: yükle, klasör, adlandır, taşı, sil; ek yönetici açar)
+//   .htyoneticiler.php → site sahibinin panelden açtığı ek yönetici hesapları (başasistan, hocalar)
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
 
 date_default_timezone_set('Europe/Istanbul');
@@ -18,6 +19,7 @@ header('X-Content-Type-Options: nosniff');
 const ASISTAN_CFG = __DIR__ . '/.htsifre.php';
 const YONETICI_CFG = __DIR__ . '/.htyonetici.php';
 const EK_ASISTAN_CFG = __DIR__ . '/.htasistanlar.php';
+const EK_YONETICI_CFG = __DIR__ . '/.htyoneticiler.php';
 const ARSIV = __DIR__ . '/arsiv';
 const COP = ARSIV . '/.cop';
 const IZINLI = ['pdf','doc','docx','ppt','pptx','pps','ppsx','xls','xlsx','odt','odp','ods','rtf','txt','csv',
@@ -28,6 +30,9 @@ function rol() {
     if (empty($_SESSION['ok'])) return null;
     return ($_SESSION['rol'] ?? 'asistan') === 'yonetici' ? 'yonetici' : 'asistan';
 }
+
+// Ana yönetici: .htyonetici.php hesabıyla girilmiş oturum. Ek yönetici hesaplarını yalnızca o açar ve siler.
+function ana_yonetici() { return rol() === 'yonetici' && !empty($_SESSION['ana']); }
 
 function giris_sart($yonetici = false) {
     $r = rol();
@@ -127,11 +132,11 @@ function sayfa($baslik, $icerik) {
 }
 
 function hesap_oku($dosya) { return is_file($dosya) ? (require $dosya) : null; }
-function ek_hesaplar() { $d = is_file(EK_ASISTAN_CFG) ? (require EK_ASISTAN_CFG) : []; return is_array($d) ? $d : []; }
-function ek_hesaplar_yaz($d) {
+function ek_hesaplar($dosya = EK_ASISTAN_CFG) { $d = is_file($dosya) ? (require $dosya) : []; return is_array($d) ? $d : []; }
+function ek_hesaplar_yaz($d, $dosya = EK_ASISTAN_CFG) {
     ksort($d);
-    $ok = file_put_contents(EK_ASISTAN_CFG, "<?php\nreturn " . var_export($d, true) . ";\n", LOCK_EX) !== false;
-    if ($ok) { @chmod(EK_ASISTAN_CFG, 0600); if (function_exists('opcache_invalidate')) @opcache_invalidate(EK_ASISTAN_CFG, true); }
+    $ok = file_put_contents($dosya, "<?php\nreturn " . var_export($d, true) . ";\n", LOCK_EX) !== false;
+    if ($ok) { @chmod($dosya, 0600); if (function_exists('opcache_invalidate')) @opcache_invalidate($dosya, true); }
     return $ok;
 }
 function hesap_yaz($dosya, $kullanici, $sifre) {

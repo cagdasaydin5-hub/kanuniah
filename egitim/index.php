@@ -21,13 +21,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $c = hesap_oku($dosya);
         if ($c && strcasecmp($c['kullanici'], $k) === 0 && password_verify($s, $c['hash'])) { $rol = $r; break; }
     }
-    if (!$rol) foreach (ek_hesaplar() as $ad => $hash) {
-        if (strcasecmp($ad, $k) === 0 && password_verify($s, $hash)) { $rol = 'asistan'; break; }
+    $ana = $rol === 'yonetici';
+    if (!$rol) foreach (['yonetici' => EK_YONETICI_CFG, 'asistan' => EK_ASISTAN_CFG] as $r => $dosya) {
+        foreach (ek_hesaplar($dosya) as $ad => $hash) {
+            if (strcasecmp($ad, $k) === 0 && password_verify($s, $hash)) { $rol = $r; break 2; }
+        }
     }
     if ($rol) {
         session_regenerate_id(true);
         $_SESSION['ok'] = 1;
         $_SESSION['rol'] = $rol;
+        $_SESSION['ana'] = $ana;
         header('Location: ./');
         exit;
     }
