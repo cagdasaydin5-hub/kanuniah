@@ -82,6 +82,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
             else { $s = $_POST['sira'] ?? 'oto'; $d['kisiler'][$i]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto'; $mesaj = "{$k['ad']} için sıra kaydedildi."; }
             if (!or_yaz($d)) $mesaj = 'Kaydedilemedi.';
         }
+    } elseif ($is === 'dosya_sil') {
+        $f = basename((string)($_POST['f'] ?? ''));
+        $yol = tam_yol(OR_KLASOR) . "/$f";
+        if ($f === '' || $f[0] === '.' || !is_file($yol)) $mesaj = 'Dosya bulunamadı.';
+        else {
+            $cop = date('Ymd-His') . '.' . rtrim(strtr(base64_encode(OR_KLASOR . "/$f"), '+/', '-_'), '=');
+            $mesaj = @rename($yol, COP . "/$cop") ? "Çöpe taşındı: $f (Dosya yönetimindeki çöp kutusundan geri alınabilir.)" : 'Silinemedi.';
+        }
     } elseif ($is === 'yukle') {
         $f = $_FILES['f'] ?? null; $ok = 0; $red = [];
         foreach ((array)($f['name'] ?? []) as $i => $ad) {
@@ -141,7 +149,7 @@ if ($simdi) {
 $sun = '';
 foreach ($dosyalar as $f) {
     $r = OR_KLASOR . "/$f";
-    $sun .= '<tr><td><a href="dosyalar.php?d=' . rawurlencode($r) . '">' . e(preg_replace('/\.[^.]+$/', '', $f)) . '</a></td><td class="mono">' . e(strtoupper(uzanti($f))) . ' · ' . boyut(filesize(tam_yol($r))) . '</td><td><a href="dosyalar.php?d=' . rawurlencode($r) . '&amp;indir=1">indir</a></td></tr>';
+    $sun .= '<tr><td><a href="dosyalar.php?d=' . rawurlencode($r) . '">' . e(preg_replace('/\.[^.]+$/', '', $f)) . '</a></td><td class="mono">' . e(strtoupper(uzanti($f))) . ' · ' . boyut(filesize(tam_yol($r))) . '</td><td><a href="dosyalar.php?d=' . rawurlencode($r) . '&amp;indir=1">indir</a>' . ($yon ? ' <form method="post" style="display:inline"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="f" value="' . e($f) . '"><button class="chip" name="is" value="dosya_sil" onclick="return confirm(\'' . e(addslashes($f)) . ' silinsin mi? Çöp kutusundan geri alınabilir.\')">sil</button></form>' : '') . '</td></tr>';
 }
 $sun = $sun !== '' ? '<div class="tablewrap"><table class="asi dosya"><tbody>' . $sun . '</tbody></table></div>' : '<p class="empty">Henüz sunum eklenmedi.</p>';
 
