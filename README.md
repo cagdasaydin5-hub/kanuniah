@@ -197,6 +197,13 @@ Bulut ortamının erişemediği resmi metinlerin kopyaları (SUT güncel metni, 
 Mearns 2014). Sunucuya yüklenmez. SUT 4.2.8.A kartı `tools/kaynak/sut/sut-guncel-2026-08-29.docx` içindeki
 yürürlükteki (üstü çizili olmayan) metinden hazırlanmıştır.
 
+## Şifre değiştirme (`egitim/sifre.php`)
+
+- Giriş yapan kişi kendi hesabının şifresini değiştirir: mevcut şifre + yeni şifre (iki kez; 8–72 karakter, mevcut şifreden ve kullanıcı adından farklı). Eğitim sayfasındaki "Şifre değiştir" kutusundan açılır.
+- Kişiye özgü hesaplar içindir: panelden açılan ek asistan ve ek yönetici hesapları ile ana yönetici. Ortak asistan hesabının (`.htsifre.php`) şifresi buradan değişmez; onu yönetici `yonetim.php`'deki "Şifre değiştir" ile değiştirir.
+- Kimin girdiği oturumda tutulur (`index.php`: `kullanici`, `ek`). Bu özellik gelmeden önce açılmış oturumlarda bilgi yoktur; sayfa bir kez çıkış yapıp yeniden girmeyi ister.
+- Beş yanlış mevcut şifre denemesinde oturum kapanır. Şifre değişince o hesabın başka cihazlardaki açık oturumları kendiliğinden kapanmaz (oturum süresi dolunca biter).
+
 ## Akademik program (`egitim/akademik.php`)
 
 - Kliniğin haftalık seminer, makale ve olgu sunumu takvimi; yalnızca giriş yapanlara açık. Arama, dönem (gelecek/geçmiş/tümü) ve kişi süzgeci tarayıcıda yapılır (`assets/akademik.js`); seçilen kişi tarayıcıda hatırlanır.
