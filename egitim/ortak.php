@@ -5,6 +5,7 @@
 //   .htasistanlar.php → yöneticinin panelden eklediği ek asistan hesapları (kullanıcı adı → şifre özeti)
 //   .htyonetici.php → yönetici hesabı (site sahibi: yükle, klasör, adlandır, taşı, sil; ek yönetici açar)
 //   .htyoneticiler.php → site sahibinin panelden açtığı ek yönetici hesapları (başasistan, hocalar)
+// Kişiye özgü hesaplar (ek hesaplar ve ana yönetici) kendi şifresini sifre.php'den değiştirir.
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
 
 date_default_timezone_set('Europe/Istanbul');
@@ -33,6 +34,25 @@ function rol() {
 
 // Ana yönetici: .htyonetici.php hesabıyla girilmiş oturum. Ek yönetici hesaplarını yalnızca o açar ve siler.
 function ana_yonetici() { return rol() === 'yonetici' && !empty($_SESSION['ana']); }
+
+// Oturum, herkesin ortak kullandığı asistan hesabıyla (.htsifre.php) mı açılmış?
+function ortak_asistan() { return rol() === 'asistan' && isset($_SESSION['kullanici']) && empty($_SESSION['ek']); }
+
+// Oturumu açan hesabın kaydı: ['dosya', 'ad', 'ek', 'hash']. Oturum bu bilgiyi taşımıyorsa (özellik gelmeden önce
+// açılmış) ya da hesap o arada silinmişse null.
+function oturum_hesabi() {
+    $ad = $_SESSION['kullanici'] ?? null;
+    if (!rol() || !is_string($ad) || $ad === '') return null;
+    $yon = rol() === 'yonetici';
+    if (!empty($_SESSION['ek'])) {
+        $dosya = $yon ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
+        $d = ek_hesaplar($dosya);
+        return isset($d[$ad]) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => true, 'hash' => (string)$d[$ad]] : null;
+    }
+    $dosya = $yon ? YONETICI_CFG : ASISTAN_CFG;
+    $c = hesap_oku($dosya);
+    return ($c && $c['kullanici'] === $ad) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => false, 'hash' => $c['hash']] : null;
+}
 
 function giris_sart($yonetici = false) {
     $r = rol();

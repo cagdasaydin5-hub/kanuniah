@@ -16,15 +16,15 @@ $hata = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $k = trim($_POST['k'] ?? '');
     $s = $_POST['s'] ?? '';
-    $rol = null;
+    $rol = null; $ad = ''; $ek = false;
     foreach (['yonetici' => YONETICI_CFG, 'asistan' => ASISTAN_CFG] as $r => $dosya) {
         $c = hesap_oku($dosya);
-        if ($c && strcasecmp($c['kullanici'], $k) === 0 && password_verify($s, $c['hash'])) { $rol = $r; break; }
+        if ($c && strcasecmp($c['kullanici'], $k) === 0 && password_verify($s, $c['hash'])) { $rol = $r; $ad = $c['kullanici']; break; }
     }
     $ana = $rol === 'yonetici';
     if (!$rol) foreach (['yonetici' => EK_YONETICI_CFG, 'asistan' => EK_ASISTAN_CFG] as $r => $dosya) {
-        foreach (ek_hesaplar($dosya) as $ad => $hash) {
-            if (strcasecmp($ad, $k) === 0 && password_verify($s, $hash)) { $rol = $r; break 2; }
+        foreach (ek_hesaplar($dosya) as $ekad => $hash) {
+            if (strcasecmp($ekad, $k) === 0 && password_verify($s, $hash)) { $rol = $r; $ad = (string)$ekad; $ek = true; break 2; }
         }
     }
     if ($rol) {
@@ -32,6 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['ok'] = 1;
         $_SESSION['rol'] = $rol;
         $_SESSION['ana'] = $ana;
+        // Kimin girdiği: sifre.php kişinin kendi şifresini değiştirirken kullanır.
+        $_SESSION['kullanici'] = $ad;
+        $_SESSION['ek'] = $ek;
         header('Location: ./');
         exit;
     }
@@ -46,6 +49,8 @@ if (rol()) {
     $yon = rol() === 'yonetici'
         ? '<a class="tile" href="yonetim.php"><b>Dosya yönetimi</b><span>Yükle, klasör aç, yeniden adlandır, taşı, sil · yalnızca yönetici</span></a>'
         : '';
+    // Ortak asistan hesabının şifresini kişiler değiştiremez (yalnızca yönetici, panelden); ona kutu gösterilmez.
+    if (!ortak_asistan()) $yon = '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>Kendi hesabınızın şifresini yenileyin</span></a>' . $yon;
     echo str_replace('<!--YONETIM-->', $yon, $h);
     exit;
 }
