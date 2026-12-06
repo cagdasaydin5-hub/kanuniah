@@ -345,7 +345,7 @@
     "gastroenteroloji"
    ],
    "not": "İlk duyuruda 14 Ekim 2026 idi; resmi sayfada tarih 8 Aralık 2026 olarak güncellendi. Canlı izleme için site üyeliği gerekir.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "asm30-konstipasyon-2026",
@@ -919,7 +919,7 @@
     "diyabet"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir. Daha önce 16 Kasım olarak duyurulmuştu; resmi sayfada tarih 10 Aralık 2026 olarak güncellendi.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "tahud-tv-diyabet-gunu-2026",
@@ -1279,7 +1279,7 @@
     "kalp yetersizliği"
    ],
    "not": "Konuşmacılar Prof. Dr. Ahmet Çelik, Prof. Dr. Simten Malha. İzlemek için tahudtv.com.tr kaydı gerekir.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "uhsk-2026",
@@ -1387,7 +1387,7 @@
     "gastroenteroloji"
    ],
    "not": "Konuşmacı Uzm. Dr. Ender Ergüder, oturum başkanı Prof. Dr. Güzin Zeren Öztürk. İzlemek için tahudtv.com.tr kaydı gerekir.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "tahud-tv-migren-2026",
@@ -1415,7 +1415,7 @@
     "migren"
    ],
    "not": "Konuşmacı Uzm. Dr. Gökçen Hatipoğlu. İzlemek için tahudtv.com.tr kaydı gerekir.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "daahk-2027",
@@ -1440,7 +1440,7 @@
    },
    "konu": [],
    "not": null,
-   "dogrulama": "2026-10-12"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "izahed-2027",
@@ -1465,7 +1465,7 @@
    },
    "konu": [],
    "not": null,
-   "dogrulama": "2026-10-12"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "tahud-ulusal-2027",
@@ -1490,7 +1490,7 @@
    },
    "konu": [],
    "not": "Önemli tarihler sitede görsel olarak yayımlanmış; metin olarak doğrulanınca eklenecek.",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "egekon-2027",
@@ -1509,7 +1509,7 @@
    "url": "https://www.egekonkongre.com/",
    "kaynak": null,
    "tarihler": {
-    "bildiri": "2027-04-20",
+    "bildiri": "2027-05-10",
     "erken_kayit": "2027-04-05",
     "burs": null
    },
@@ -1517,7 +1517,7 @@
     "acil tıp"
    ],
    "not": "Acil tıp özel oturumlarıyla. Kayıt 15.000 TL + KDV.",
-   "dogrulama": "2026-10-12"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "dogu-karadeniz-5-2027",
@@ -1542,7 +1542,7 @@
    },
    "konu": [],
    "not": "Tema: Ömür boyu sağlık için bir reçete. Kayıt açık; 30 Ekim 2026'ya kadar önceki kongre fiyatları geçerli.",
-   "dogrulama": "2026-10-25"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "karadeniz-6",
@@ -1568,7 +1568,7 @@
    },
    "konu": [],
    "not": "Tarihler henüz açıklanmadı (sitede 'güncellenmektedir').",
-   "dogrulama": "2026-11-15"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "tekirdag-ah-kongresi-2026",
@@ -1707,7 +1707,7 @@
    },
    "konu": [],
    "not": "Resmi sitede yalnızca tarih açıklandı; yer, kayıt ve bildiri bölümleri hazırlanıyor. Bilimsel sekretarya TAHEV.",
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "guney-2027",
@@ -1732,7 +1732,7 @@
    },
    "konu": [],
    "not": "Bildiri kabul bildirimleri 4 Nisan 2027'ye kadar. 17 Ocak 2027'ye kadar iptalde %50 iade. İZAHED 2027 ile aynı tarihlerde.",
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "ankakon-2027",
@@ -1757,7 +1757,7 @@
    },
    "konu": [],
    "not": null,
-   "dogrulama": "2026-11-22"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "asm30-mikrobiyom-2026",
@@ -1839,7 +1839,7 @@
     "ağrı"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "asm30-kas-iskelet-agri-2026",
@@ -1867,7 +1867,7 @@
     "kas-iskelet"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "asm30-serviks-hpv-2027",
@@ -1895,7 +1895,7 @@
     "HPV"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "asm30-engelliler-gunu-2026",
@@ -1949,7 +1949,7 @@
     "beslenme"
    ],
    "not": "Konuşmacı adı etkinlik sayfasında belirtilmemiş. Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
   },
   {
    "id": "asm30-okul-cagi-usye-2026",
@@ -1977,7 +1977,87 @@
     "enfeksiyon"
    ],
    "not": "Konuşmacı adı etkinlik sayfasında belirtilmemiş. Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
-   "dogrulama": "2026-11-29"
+   "dogrulama": "2026-12-06"
+  },
+  {
+   "id": "e-akademi-12-2027",
+   "ad": "12. Aile Hekimliği Akademik Gelişim Günleri (e-Akademi)",
+   "tur": "okul",
+   "duzey": 3,
+   "kapsam": "ulusal",
+   "baslangic": "2027-01-14",
+   "bitis": "2027-01-16",
+   "saat": null,
+   "sehir": null,
+   "yer": null,
+   "bicim": "cevrimici",
+   "duzenleyen": "Aile Hekimliği Akademisi",
+   "ucret": "ucretli",
+   "url": "https://ailehekimligiakademisi.org/",
+   "kaynak": null,
+   "tarihler": {
+    "bildiri": null,
+    "erken_kayit": null,
+    "burs": null
+   },
+   "konu": [
+    "akademik gelişim",
+    "araştırma"
+   ],
+   "not": "Çevrimiçi. Kayıt ücreti ve bilimsel program derneğin sitesindeki etkinlik sayfasında (üye girişiyle); tutar ve son tarihler açık sayfada yer almıyor.",
+   "dogrulama": "2026-12-06"
+  },
+  {
+   "id": "asm30-usye-semptomatik-2027",
+   "ad": "ASM'de 30 Dakika: ÜSYE'de Semptomatik Tedavi",
+   "tur": "webinar",
+   "duzey": 4,
+   "kapsam": "ulusal",
+   "baslangic": "2027-01-19",
+   "bitis": "2027-01-19",
+   "saat": "12.15–13.00",
+   "sehir": null,
+   "yer": null,
+   "bicim": "cevrimici",
+   "duzenleyen": "İSTAHED Akademi (İstanbul Aile Hekimleri Derneği)",
+   "ucret": null,
+   "url": "https://istahedakademi.com/event/usyede-semptomatik-tedavi/",
+   "kaynak": null,
+   "tarihler": {
+    "bildiri": null,
+    "erken_kayit": null,
+    "burs": null
+   },
+   "konu": [
+    "üst solunum yolu enfeksiyonu"
+   ],
+   "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
+   "dogrulama": "2026-12-06"
+  },
+  {
+   "id": "ahekon-2027",
+   "ad": "17. Ulusal 4. Uluslararası Aile Hekimliği Kongresi (AHEKON 2027)",
+   "tur": "kongre",
+   "duzey": 2,
+   "kapsam": "uluslararasi",
+   "baslangic": "2027-11-04",
+   "bitis": "2027-11-07",
+   "saat": null,
+   "sehir": "Antalya",
+   "yer": "Trendy Perge Resort & Suites (Kundu)",
+   "bicim": "yuz-yuze",
+   "duzenleyen": "Aile Hekimleri Dernekleri Federasyonu (AHEF)",
+   "ucret": "ucretli",
+   "url": "https://ahekon.org.tr/",
+   "kaynak": null,
+   "tarihler": {
+    "bildiri": "2027-09-30",
+    "erken_kayit": "2027-06-05",
+    "burs": null
+   },
+   "konu": [],
+   "not": "Kayıt ve konaklama ücretleri henüz yayımlanmadı. Erken kayıt tarihi önemli tarihler sayfasında 5 Haziran 2027; kayıt sayfasında ise \"yakında duyurulacak\" yazıyor.",
+   "dogrulama": "2026-12-06"
   }
  ]
 }
