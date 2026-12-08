@@ -33,7 +33,8 @@ function rol() {
 }
 
 // Ana yönetici: .htyonetici.php hesabıyla girilmiş oturum. Ek yönetici hesaplarını yalnızca o açar ve siler.
-function ana_yonetici() { return rol() === 'yonetici' && !empty($_SESSION['ana']); }
+// Bu özellikten önce açılmış oturumlarda 'ana' bilgisi yoktur; o zaman yalnızca ana yönetici hesabı vardı.
+function ana_yonetici() { return rol() === 'yonetici' && (!array_key_exists('ana', $_SESSION) || !empty($_SESSION['ana'])); }
 
 // Oturum, herkesin ortak kullandığı asistan hesabıyla (.htsifre.php) mı açılmış?
 function ortak_asistan() { return rol() === 'asistan' && isset($_SESSION['kullanici']) && empty($_SESSION['ek']); }
