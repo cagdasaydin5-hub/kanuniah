@@ -290,9 +290,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
         foreach ($d['kisiler'] as $i => $k) if ($k['id'] === $id) {
             if ($is === 'sil') { unset($d['kisiler'][$i]); $d['kisiler'] = array_values($d['kisiler']); $mesaj = "{$k['ad']} programdan çıkarıldı."; }
             else {
-                $s = $_POST['sira'] ?? 'oto'; $d['kisiler'][$i]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto';
-                $resmi = $_POST['resmi'] ?? '';
-                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $resmi) && strtotime($resmi)) $d['kisiler'][$i]['resmi'] = $resmi;
+                if (isset($_POST['sira'])) {
+                    $s = $_POST['sira'];
+                    $d['kisiler'][$i]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto';
+                }
+                if (isset($_POST['resmi'])) {
+                    $resmi = $_POST['resmi'];
+                    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $resmi) && strtotime($resmi)) $d['kisiler'][$i]['resmi'] = $resmi;
+                }
                 $mesaj = "{$k['ad']} için kaydedildi.";
             }
             if (!or_yaz($d)) $mesaj = 'Kaydedilemedi.';
@@ -341,6 +346,24 @@ $sec = function ($secili) {
     return $h;
 };
 
+$kisaBlok = ['E' => 'Evde Sağlık', 'O' => 'Obezite', 'A' => 'Aşı ve AH'];
+$siraMenu = function ($id, $secili) use ($kisaBlok) {
+    $secenekler = ['oto' => 'Otomatik (otomatik yerleştir)'];
+    foreach (SIRALAR as $s) {
+        $secenekler[$s] = implode(' → ', array_map(function ($k) use ($kisaBlok) { return $kisaBlok[$k]; }, str_split($s)));
+    }
+    $butonlar = '';
+    foreach ($secenekler as $val => $et) {
+        $aktif = $secili === $val;
+        $butonlar .= '<button type="submit" name="sira" value="' . e($val) . '"' . ($aktif ? ' class="secili"' : '') . '>'
+            . ($aktif ? '✓ ' : '') . e($et) . '</button>';
+    }
+    return '<details class="or-menu"><summary class="chip">Çalışacağı yer ▾</summary>'
+        . '<form method="post" class="or-menu-ic"><input type="hidden" name="t" value="' . csrf() . '">'
+        . '<input type="hidden" name="id" value="' . e($id) . '"><input type="hidden" name="is" value="sira">'
+        . $butonlar . '</form></details>';
+};
+
 // Kişi bazlı program satırları
 $suren = ''; $biten = ''; $uyari = [];
 foreach ($plan as $k) {
@@ -354,16 +377,19 @@ foreach ($plan as $k) {
     }
     if ($k['asim']) $uyari[] = $k['ad'];
     $resmi_t = $k['resmi'] ?? $k['bas'];
-    $islem = $yon ? '<td><form method="post" class="chips"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '">'
-        . '<input type="date" name="resmi" value="' . e($resmi_t) . '" aria-label="Resmi başlangıç tarihi">'
-        . '<select name="sira" aria-label="Sıra">' . $sec($k['sira']) . '</select><button class="chip" name="is" value="sira">Kaydet</button>'
-        . '<button class="chip" name="is" value="sil">Sil</button></form></td>' : '';
-    $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($k['asim'] ? ' <small>(poliklinik sınırı aşılıyor)</small>' : '') . '</td><td>' . e(t($resmi_t)) . '</td>' . $hucre . $islem . '</tr>';
+    $resmiHucre = $yon
+        ? '<td><div>' . e(t($resmi_t)) . '</div><form method="post" class="or-tarih-form"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><input type="hidden" name="is" value="sira"><input type="date" name="resmi" value="' . e($resmi_t) . '" aria-label="Resmi başlangıç tarihini değiştir" onchange="this.form.submit()"></form></td>'
+        : '<td>' . e(t($resmi_t)) . '</td>';
+    $islem = $yon
+        ? '<td class="or-islem">' . $siraMenu($k['id'], $k['sira']) . '</td>'
+          . '<td class="or-sil"><form method="post"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><button class="chip sil" name="is" value="sil" onclick="return confirm(\'' . e(addslashes($k['ad'])) . ' programdan çıkarılsın mı?\')">Sil</button></form></td>'
+        : '';
+    $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($k['asim'] ? ' <small class="or-uyari">(poliklinik sınırı aşılıyor)</small>' : '') . '</td>' . $resmiHucre . $hucre . $islem . '</tr>';
     if ($son < $bugun) $biten = $satir . $biten; else $suren .= $satir;
 }
-$bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>1. blok</th><th>2. blok</th><th>3. blok</th>' . ($yon ? '<th>Sıra</th>' : '') . '</tr></thead>';
-$tablo = $suren !== '' ? '<div class="tablewrap"><table class="asi">' . $bas . '<tbody>' . $suren . '</tbody></table></div>' : '<p class="empty">Şu an oryantasyonda kimse yok.</p>';
-$eski = $biten !== '' ? '<details class="kat"><summary><b>Tamamlananlar</b></summary><div class="tablewrap"><table class="asi">' . $bas . '<tbody>' . $biten . '</tbody></table></div></details>' : '';
+$bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>1. blok</th><th>2. blok</th><th>3. blok</th>' . ($yon ? '<th>Sıra</th><th></th>' : '') . '</tr></thead>';
+$tablo = $suren !== '' ? '<div class="tablewrap or-progwrap"><table class="asi">' . $bas . '<tbody>' . $suren . '</tbody></table></div>' : '<p class="empty">Şu an oryantasyonda kimse yok.</p>';
+$eski = $biten !== '' ? '<details class="kat"><summary><b>Tamamlananlar</b></summary><div class="tablewrap or-progwrap"><table class="asi">' . $bas . '<tbody>' . $biten . '</tbody></table></div></details>' : '';
 
 // Haftalık özet satırları (hangi hafta kimler nerede)
 $hSatirOlustur = function ($h) {
@@ -445,4 +471,5 @@ sayfa('Oryantasyon', '
   <div class="or-baslik"><h2>Haftalık özet</h2>' . $excelBtn . '</div>' . $haftaTablo . $haftaGecmis . '
   <h2>Kişi bazlı program</h2>' . $tablo . $eski . '
   <p class="ak-alt"><a class="chip" href="./">‹ Eğitim</a> <a class="chip" href="calisma.php">Çalışma listesi</a>' . ($excelBtn ? ' ' . $excelBtn : '') . '</p>
-  ' . $form);
+  ' . $form . '
+  <script>document.addEventListener("click",function(e){document.querySelectorAll("details.or-menu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false;});});</script>');
