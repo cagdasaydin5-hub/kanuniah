@@ -70,16 +70,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
     $is = $_POST['is'] ?? '';
     if ($is === 'ekle') {
         $ad = trim(preg_replace('/\s+/u', ' ', $_POST['ad'] ?? ''));
+        $resmi = $_POST['resmi'] ?? '';
         $bas = $_POST['bas'] ?? '';
         $sira = in_array($_POST['sira'] ?? '', SIRALAR, true) ? $_POST['sira'] : 'oto';
         if ($ad === '' || mb_strlen($ad) > 80) $mesaj = 'Ad girin.';
-        elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bas) || !strtotime($bas)) $mesaj = 'Başlangıç tarihini seçin.';
-        else { $d['kisiler'][] = ['id' => bin2hex(random_bytes(4)), 'ad' => $ad, 'bas' => $bas, 'sira' => $sira]; $mesaj = or_yaz($d) ? "$ad eklendi." : 'Kaydedilemedi.'; }
+        elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $resmi) || !strtotime($resmi)) $mesaj = 'Resmi başlangıç tarihini seçin.';
+        elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bas) || !strtotime($bas)) $mesaj = 'Oryantasyon başlangıç tarihini seçin.';
+        else { $d['kisiler'][] = ['id' => bin2hex(random_bytes(4)), 'ad' => $ad, 'resmi' => $resmi, 'bas' => $bas, 'sira' => $sira]; $mesaj = or_yaz($d) ? "$ad eklendi." : 'Kaydedilemedi.'; }
     } elseif ($is === 'sira' || $is === 'sil') {
         $id = $_POST['id'] ?? '';
         foreach ($d['kisiler'] as $i => $k) if ($k['id'] === $id) {
             if ($is === 'sil') { unset($d['kisiler'][$i]); $d['kisiler'] = array_values($d['kisiler']); $mesaj = "{$k['ad']} programdan çıkarıldı."; }
-            else { $s = $_POST['sira'] ?? 'oto'; $d['kisiler'][$i]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto'; $mesaj = "{$k['ad']} için sıra kaydedildi."; }
+            else {
+                $s = $_POST['sira'] ?? 'oto'; $d['kisiler'][$i]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto';
+                $resmi = $_POST['resmi'] ?? '';
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $resmi) && strtotime($resmi)) $d['kisiler'][$i]['resmi'] = $resmi;
+                $mesaj = "{$k['ad']} için kaydedildi.";
+            }
             if (!or_yaz($d)) $mesaj = 'Kaydedilemedi.';
         }
     } elseif ($is === 'dosya_sil') {
@@ -127,13 +134,15 @@ foreach ($plan as $k) {
         $hucre .= '<td>' . ($su ? "<b>$metin</b>" : $metin) . '</td>';
     }
     if ($k['asim']) $uyari[] = $k['ad'];
+    $resmi_t = $k['resmi'] ?? $k['bas'];
     $islem = $yon ? '<td><form method="post" class="chips"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '">'
+        . '<input type="date" name="resmi" value="' . e($resmi_t) . '" aria-label="Resmi başlangıç tarihi">'
         . '<select name="sira" aria-label="Sıra">' . $sec($k['sira']) . '</select><button class="chip" name="is" value="sira">Kaydet</button>'
         . '<button class="chip" name="is" value="sil">Sil</button></form></td>' : '';
-    $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($k['asim'] ? ' <small>(poliklinik sınırı aşılıyor)</small>' : '') . '</td>' . $hucre . $islem . '</tr>';
+    $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($k['asim'] ? ' <small>(poliklinik sınırı aşılıyor)</small>' : '') . '</td><td>' . e(t($resmi_t)) . '</td>' . $hucre . $islem . '</tr>';
     if ($son < $bugun) $biten = $satir . $biten; else $suren .= $satir;
 }
-$bas = '<thead><tr><th>Ad</th><th>1. blok</th><th>2. blok</th><th>3. blok</th>' . ($yon ? '<th>Sıra</th>' : '') . '</tr></thead>';
+$bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>1. blok</th><th>2. blok</th><th>3. blok</th>' . ($yon ? '<th>Sıra</th>' : '') . '</tr></thead>';
 $tablo = $suren !== '' ? '<div class="tablewrap"><table class="asi">' . $bas . '<tbody>' . $suren . '</tbody></table></div>' : '<p class="empty">Şu an oryantasyonda kimse yok.</p>';
 $eski = $biten !== '' ? '<details class="kat"><summary><b>Tamamlananlar</b></summary><div class="tablewrap"><table class="asi">' . $bas . '<tbody>' . $biten . '</tbody></table></div></details>' : '';
 
@@ -157,9 +166,11 @@ $form = '';
 if ($yon) {
     $form = '<div class="yonetim-ust">'
         . '<form method="post"><input type="hidden" name="t" value="' . csrf() . '"><b>Yeni başlayan ekle</b>'
-        . '<input name="ad" placeholder="Ad Soyad" required maxlength="80"><input type="date" name="bas" required aria-label="Başlangıç tarihi">'
+        . '<input name="ad" placeholder="Ad Soyad" required maxlength="80">'
+        . '<label class="al">Resmi başlangıç<input type="date" name="resmi" required aria-label="Resmi başlangıç tarihi"></label>'
+        . '<label class="al">Oryantasyon başlangıcı<input type="date" name="bas" required aria-label="Oryantasyon başlangıç tarihi"></label>'
         . '<select name="sira" aria-label="Sıra">' . $sec('oto') . '</select><button class="chip" name="is" value="ekle">Ekle</button>'
-        . '<small>Otomatik sırada bir poliklinikte aynı gün en fazla ' . POL_SINIR . ' kişi olur; sırayı elle de seçebilirsiniz.</small></form>'
+        . '<small>Resmi başlangıç asistanlığın başladığı tarihtir; oryantasyon programı farklı bir günde başlayabilir. Otomatik sırada bir poliklinikte aynı gün en fazla ' . POL_SINIR . ' kişi olur; sırayı elle de seçebilirsiniz.</small></form>'
         . '<form method="post" enctype="multipart/form-data"><input type="hidden" name="t" value="' . csrf() . '"><b>Sunum yükle</b>'
         . '<input type="file" name="f[]" multiple required><button class="chip" name="is" value="yukle">Yükle</button>'
         . '<small>Silmek ya da yeniden adlandırmak için <a href="yonetim.php?y=' . rawurlencode(OR_KLASOR) . '">klasörü yönetin</a>.</small></form></div>';

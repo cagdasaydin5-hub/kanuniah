@@ -18,9 +18,11 @@ header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
 
 const ASISTAN_CFG = __DIR__ . '/.htsifre.php';
+const OTURUM_CFG = __DIR__ . '/.htoturumlar.php'; // Sabit giriş (beni hatırla) belirteçleri
 const YONETICI_CFG = __DIR__ . '/.htyonetici.php';
 const EK_ASISTAN_CFG = __DIR__ . '/.htasistanlar.php';
 const EK_YONETICI_CFG = __DIR__ . '/.htyoneticiler.php';
+const HATIRLA_GUN = 180; // sabit giriş belirtecinin geçerlilik süresi
 const ARSIV = __DIR__ . '/arsiv';
 const COP = ARSIV . '/.cop';
 const IZINLI = ['pdf','doc','docx','ppt','pptx','pps','ppsx','xls','xlsx','odt','odp','ods','rtf','txt','csv',
@@ -28,8 +30,77 @@ const IZINLI = ['pdf','doc','docx','ppt','pptx','pps','ppsx','xls','xlsx','odt',
 const TARAYICIDA = ['pdf','jpg','jpeg','png','gif','webp','mp4','m4v','webm','mp3','m4a','txt'];
 
 function rol() {
+    if (empty($_SESSION['ok'])) oturum_hatirla_dene();
     if (empty($_SESSION['ok'])) return null;
     return ($_SESSION['rol'] ?? 'asistan') === 'yonetici' ? 'yonetici' : 'asistan';
+}
+
+// --- Sabit giriş (beni hatırla) ---------------------------------------------------
+// Oturum kapansa da (tarayıcı kapanınca vb.) yeniden giriş istemeden devam etsin diye;
+// seçici + doğrulayıcı belirteç çifti kullanır (çalınan bir liste tek başına yetmesin diye).
+function oturum_listesi() { $d = is_file(OTURUM_CFG) ? (require OTURUM_CFG) : []; return is_array($d) ? $d : []; }
+function oturum_listesi_yaz($d) {
+    $simdi = time();
+    $d = array_values(array_filter($d, function ($k) use ($simdi) { return ($k['exp'] ?? 0) > $simdi; }));
+    if (count($d) > 300) $d = array_slice($d, -300); // taşmaya karşı güvenlik
+    $ok = file_put_contents(OTURUM_CFG, "<?php
+return " . var_export($d, true) . ";
+", LOCK_EX) !== false;
+    if ($ok) { @chmod(OTURUM_CFG, 0600); if (function_exists('opcache_invalidate')) @opcache_invalidate(OTURUM_CFG, true); }
+    return $ok;
+}
+// Başarılı girişten sonra çağrılır: belirteci oluşturur, dosyaya kaydeder, çerezi yazar.
+function oturum_hatirla_olustur($rol, $kullanici, $ek) {
+    $secici = bin2hex(random_bytes(12)); $dogrulayici = bin2hex(random_bytes(32));
+    $d = oturum_listesi();
+    $d[] = ['secici' => $secici, 'hash' => password_hash($dogrulayici, PASSWORD_DEFAULT),
+            'rol' => $rol, 'kullanici' => $kullanici, 'ek' => $ek, 'exp' => time() + HATIRLA_GUN * 86400];
+    oturum_listesi_yaz($d);
+    setcookie('hatirla', "$secici.$dogrulayici", ['expires' => time() + HATIRLA_GUN * 86400, 'path' => '/egitim/',
+        'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
+}
+// Etkin oturum yoksa çerezdeki belirteci dener; geçerliyse oturumu (yeniden) açar ve geçerliliği uzatır.
+function oturum_hatirla_dene() {
+    $c = $_COOKIE['hatirla'] ?? '';
+    if (!is_string($c) || strpos($c, '.') === false) return;
+    [$secici, $dogrulayici] = explode('.', $c, 2);
+    $d = oturum_listesi();
+    foreach ($d as $i => $k) {
+        if (($k['secici'] ?? '') !== $secici) continue;
+        if (($k['exp'] ?? 0) <= time() || !password_verify($dogrulayici, $k['hash'] ?? '')) { oturum_hatirla_sil(); return; }
+        session_regenerate_id(true);
+        $_SESSION['ok'] = 1; $_SESSION['rol'] = $k['rol']; $_SESSION['ana'] = $k['rol'] === 'yonetici' && empty($k['ek']);
+        $_SESSION['kullanici'] = $k['kullanici']; $_SESSION['ek'] = !empty($k['ek']);
+        $d[$i]['exp'] = time() + HATIRLA_GUN * 86400; // kullanıldıkça süre uzasın
+        oturum_listesi_yaz($d);
+        setcookie('hatirla', $c, ['expires' => time() + HATIRLA_GUN * 86400, 'path' => '/egitim/',
+            'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
+        return;
+    }
+}
+// Bir hesabın şifresi değişince ya da hesap silinince, o hesabın tüm cihazlardaki sabit giriş
+// belirteçlerini geçersiz kılar. $rol/$ek/$kullanici eşleşen kayıtlar silinir (kullanıcı adı karşılaştırması
+// büyük/küçük harfe duyarsız). $kullanici null verilirse yalnızca $rol/$ek eşleşmesi yeterli (paylaşılan hesaplar).
+function oturum_hatirla_hesap_iptal($rol, $ek, $kullanici = null) {
+    $d = array_values(array_filter(oturum_listesi(), function ($k) use ($rol, $ek, $kullanici) {
+        if (($k['rol'] ?? '') !== $rol || !empty($k['ek']) !== $ek) return true;
+        if ($kullanici !== null && strcasecmp((string)($k['kullanici'] ?? ''), $kullanici) !== 0) return true;
+        return false;
+    }));
+    oturum_listesi_yaz($d);
+}
+
+// Çıkışta çağrılır: bu tarayıcının belirtecini listeden siler ve çerezi temizler.
+function oturum_hatirla_sil() {
+    $c = $_COOKIE['hatirla'] ?? '';
+    if (is_string($c) && strpos($c, '.') !== false) {
+        $secici = explode('.', $c, 2)[0];
+        $d = array_values(array_filter(oturum_listesi(), function ($k) use ($secici) { return ($k['secici'] ?? '') !== $secici; }));
+        oturum_listesi_yaz($d);
+    }
+    setcookie('hatirla', '', ['expires' => time() - 3600, 'path' => '/egitim/',
+        'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
+    unset($_COOKIE['hatirla']);
 }
 
 // Ana yönetici: .htyonetici.php hesabıyla girilmiş oturum. Ek yönetici hesaplarını yalnızca o açar ve siler.

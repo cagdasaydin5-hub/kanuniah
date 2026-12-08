@@ -97,7 +97,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!password_verify($_POST['m'] ?? '', $yon['hash'])) { sleep(1); git($rel, 'Mevcut yönetici şifresi hatalı.'); }
         if (strlen($yeni) < 8 || $yeni !== ($_POST['s2'] ?? '')) git($rel, 'Yeni şifre en az 8 karakter olmalı ve iki kez aynı yazılmalı.');
         $h = hesap_oku($hangi);
-        git($rel, hesap_yaz($hangi, $h['kullanici'], $yeni) ? 'Şifre değişti (' . ($hangi === YONETICI_CFG ? 'yönetici' : 'asistan') . ' hesabı).' : 'Şifre kaydedilemedi.');
+        $tamam = hesap_yaz($hangi, $h['kullanici'], $yeni);
+        if ($tamam) oturum_hatirla_hesap_iptal($hangi === YONETICI_CFG ? 'yonetici' : 'asistan', false);
+        git($rel, $tamam ? 'Şifre değişti (' . ($hangi === YONETICI_CFG ? 'yönetici' : 'asistan') . ' hesabı); sabit girişler tüm cihazlarda iptal edildi.' : 'Şifre kaydedilemedi.');
     }
     if ($is === 'hesap_ekle') {
         $k = trim($_POST['k'] ?? ''); $s = $_POST['s'] ?? '';
@@ -114,7 +116,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $var = isset($d[$k]);
         $d[$k] = password_hash($s, PASSWORD_DEFAULT);
         $tur = $yetki === 'yonetici' ? 'yönetici' : 'asistan';
-        git($rel, ek_hesaplar_yaz($d, $dosya) ? ($var ? "Şifre güncellendi: $k ($tur)" : "Hesap eklendi: $k ($tur)") : 'Hesap kaydedilemedi.', '#hesaplar');
+        $tamam = ek_hesaplar_yaz($d, $dosya);
+        if ($tamam && $var) oturum_hatirla_hesap_iptal($yetki, true, $k);
+        git($rel, $tamam ? ($var ? "Şifre güncellendi: $k ($tur); sabit girişleri iptal edildi." : "Hesap eklendi: $k ($tur)") : 'Hesap kaydedilemedi.', '#hesaplar');
     }
     if ($is === 'hesap_sil') {
         $dosya = ($_POST['yetki'] ?? '') === 'yonetici' ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
@@ -122,7 +126,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $d = ek_hesaplar($dosya); $k = $_POST['k'] ?? '';
         if (!isset($d[$k])) git($rel, 'Hesap bulunamadı.', '#hesaplar');
         unset($d[$k]);
-        git($rel, ek_hesaplar_yaz($d, $dosya) ? "Hesap silindi: $k" : 'Hesap silinemedi.', '#hesaplar');
+        $tamam = ek_hesaplar_yaz($d, $dosya);
+        if ($tamam) oturum_hatirla_hesap_iptal(($dosya === EK_YONETICI_CFG) ? 'yonetici' : 'asistan', true, $k);
+        git($rel, $tamam ? "Hesap silindi: $k" : 'Hesap silinemedi.', '#hesaplar');
     }
     git($rel, 'Bilinmeyen işlem.');
 }

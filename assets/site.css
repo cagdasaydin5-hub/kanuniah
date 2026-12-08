@@ -261,6 +261,7 @@ table.dosya td small,.yonetim-ust small{color:var(--muted);font-size:13px}
 .yonetim-ust small{flex-basis:100%}
 .yonetim-ust input,.yonetim-ust select,details.islem input,details.islem select{font:inherit;font-size:14.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
 .yonetim-ust input,.yonetim-ust select{min-width:0}
+.yonetim-ust label.al{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
 .yonetim-ust input[type=file]{flex:1 1 180px}
 table.asi td form.chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 table.asi td form.chips select{font:inherit;font-size:14.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:60vw}

@@ -52,7 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$ok) $don('Şifre kaydedilemedi.');
     unset($_SESSION['sifre_deneme']);
     session_regenerate_id(true);
-    $don('Şifreniz değişti. Bundan sonra yeni şifrenizle giriş yapın.', true);
+    oturum_hatirla_hesap_iptal(rol(), $hesap['ek'], $hesap['ad']);
+    oturum_hatirla_olustur(rol(), $hesap['ad'], $hesap['ek']); // bu tarayıcı sabit girişte kalsın
+    $don('Şifreniz değişti. Diğer cihazlardaki sabit girişler iptal edildi; bu tarayıcıda oturumunuz açık kaldı.', true);
 }
 
 [$mesaj, $tamam] = $_SESSION['sifre_mesaj'] ?? ['', false];
