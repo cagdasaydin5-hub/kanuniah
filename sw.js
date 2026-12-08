@@ -1,7 +1,7 @@
 /* Trabzon Kanuni EAH Aile Hekimliği – service worker.
    Otomatik üretildi: tools/build_pwa.py. Elle düzenlemeyin; sürüm, dosyaların içeriğinden hesaplanır. */
 "use strict";
-var VERSION = "e17108d50255";
+var VERSION = "1265d6982623";
 var CACHE = "kanuniah-" + VERSION;
 var RUNTIME = "kanuniah-runtime";
 var PRECACHE = [
@@ -19,16 +19,16 @@ var PRECACHE = [
   "takvim.html",
   "manifest.webmanifest",
   "favicon.ico",
-  "data/araclar.json",
-  "data/etkinlikler.json",
-  "data/ilac-urun.json",
-  "data/inr-algoritma.json",
-  "data/makaleler.json",
-  "data/mamalar.json",
-  "data/meta.json",
-  "data/rehberler.json",
-  "data/sut.json",
-  "data/temel-makaleler.json",
+  "data\\araclar.json",
+  "data\\etkinlikler.json",
+  "data\\ilac-urun.json",
+  "data\\inr-algoritma.json",
+  "data\\makaleler.json",
+  "data\\mamalar.json",
+  "data\\meta.json",
+  "data\\rehberler.json",
+  "data\\sut.json",
+  "data\\temel-makaleler.json",
   "assets/akademik.js",
   "assets/apple-touch-icon.png",
   "assets/arac-asi-eriskin.js",

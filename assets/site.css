@@ -340,6 +340,35 @@ table.ak tr.siradaki td{background:var(--pine-soft)}
 .kural{margin:0 0 14px}
 .kural-ic{padding:0 0 10px;font-size:15px}
 .kural-ic p{margin:6px 0}
+.or-ust{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 24px;border-top:1px solid var(--line);padding:12px 0 6px}
+.or-ust h3{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.or-sunum{border-left:1px solid var(--line);padding-left:20px;min-width:0}
+.or-sunum .empty{margin:4px 0;color:var(--muted);font-size:14.5px}
+.or-baslik{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:18px 0 6px}
+.or-baslik h2{margin:0}
+table.or-hafta{min-width:640px}
+.or-etiket{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pine);background:var(--surface);border:1px solid var(--pine);border-radius:999px;padding:1px 7px}
+.or-uyari{color:#B3261E;font-weight:600}
+.or-tarih-form{margin-top:4px}
+.or-tarih-form input[type=date]{font:inherit;font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;max-width:136px}
+td.or-islem,td.or-sil{white-space:nowrap;width:1%;vertical-align:middle}
+td.or-sil{text-align:right}
+details.or-menu{position:relative;display:inline-block}
+details.or-menu>summary{list-style:none;cursor:pointer;white-space:nowrap}
+details.or-menu>summary::-webkit-details-marker{display:none}
+.or-menu-ic{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:4px;display:grid;gap:2px}
+.or-menu-ic button{font:inherit;font-size:13.5px;text-align:left;background:none;border:0;border-radius:7px;padding:7px 10px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.or-menu-ic button:hover{background:var(--sunk)}
+.or-menu-ic button.secili{background:var(--pine-soft);color:var(--pine);font-weight:600}
+.chip.sil{color:var(--muted)}
+.chip.sil:hover{color:#B3261E;border-color:#B3261E}
+@media (min-width:761px){.or-progwrap{overflow:visible}}
+@media (max-width:760px){
+  .or-ust{grid-template-columns:1fr;gap:14px}
+  .or-sunum{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:12px}
+  table.or-hafta{min-width:0}
+  .or-menu-ic{position:static;margin-top:6px;box-shadow:none}
+}
 .ak-alt .muted{color:var(--muted);font-size:13.5px}
 .callout ul{margin:6px 0;padding-left:20px}
 @media (max-width:760px){
