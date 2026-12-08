@@ -6,9 +6,7 @@ header('Content-Type: text/html; charset=utf-8');
 if (!is_file(ASISTAN_CFG)) { header('Location: kurulum.php'); exit; }
 
 if (isset($_GET['cikis'])) {
-    oturum_hatirla_sil();
-    $_SESSION = [];
-    session_destroy();
+    oturum_kapat();
     header('Location: ../');
     exit;
 }
@@ -36,7 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Kimin girdiği: sifre.php kişinin kendi şifresini değiştirirken kullanır.
         $_SESSION['kullanici'] = $ad;
         $_SESSION['ek'] = $ek;
-        oturum_hatirla_olustur($rol, $ad, $ek);
+        // "Bu cihazda oturumu açık tut" işaretliyse cihaz çıkış yapana kadar açık kalır.
+        if (!empty($_POST['h'])) kalici_ver(); else kalici_sil();
         header('Location: ./');
         exit;
     }

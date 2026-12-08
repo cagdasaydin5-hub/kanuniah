@@ -6,6 +6,7 @@
 //   .htyonetici.php → yönetici hesabı (site sahibi: yükle, klasör, adlandır, taşı, sil; ek yönetici açar)
 //   .htyoneticiler.php → site sahibinin panelden açtığı ek yönetici hesapları (başasistan, hocalar)
 // Kişiye özgü hesaplar (ek hesaplar ve ana yönetici) kendi şifresini sifre.php'den değiştirir.
+//   .htkalici.php   → kalıcı girişler ("bu cihazda oturumu açık tut"): belirteç özeti → hesap; aşağıda "Kalıcı giriş"
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
 
 date_default_timezone_set('Europe/Istanbul');
@@ -18,89 +19,109 @@ header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
 
 const ASISTAN_CFG = __DIR__ . '/.htsifre.php';
-const OTURUM_CFG = __DIR__ . '/.htoturumlar.php'; // Sabit giriş (beni hatırla) belirteçleri
 const YONETICI_CFG = __DIR__ . '/.htyonetici.php';
 const EK_ASISTAN_CFG = __DIR__ . '/.htasistanlar.php';
 const EK_YONETICI_CFG = __DIR__ . '/.htyoneticiler.php';
-const HATIRLA_GUN = 180; // sabit giriş belirtecinin geçerlilik süresi
+const KALICI_CFG = __DIR__ . '/.htkalici.php';
+const KALICI_CEREZ = 'kah_kalici';
+const KALICI_GUN = 400;      // tarayıcıların çerez için tanıdığı en uzun süre; her kullanımda yeniden başlar
 const ARSIV = __DIR__ . '/arsiv';
 const COP = ARSIV . '/.cop';
 const IZINLI = ['pdf','doc','docx','ppt','pptx','pps','ppsx','xls','xlsx','odt','odp','ods','rtf','txt','csv',
                 'jpg','jpeg','png','gif','webp','mp4','m4v','webm','mp3','m4a','zip'];
 const TARAYICIDA = ['pdf','jpg','jpeg','png','gif','webp','mp4','m4v','webm','mp3','m4a','txt'];
 
+// ---- Kalıcı giriş ----
+// PHP oturumu tarayıcı kapanınca ya da ~24 dk kullanılmayınca biter. Girişte cihaza rastgele bir belirteç çerezi
+// verilir; sunucuda yalnızca özeti (sha256) ve hangi hesaba ait olduğu durur. Oturum bitmişse belirteçle yeniden
+// açılır. Kayıt, hesabın o andaki şifre özetinin izini taşır: şifre değişince ya da hesap silinince iz tutmaz,
+// o hesabın bütün kalıcı girişleri düşer. Çıkış yalnızca o cihazın belirtecini siler.
+function kalici_dosya($yaz, $f) {
+    $h = @fopen(KALICI_CFG, $yaz ? 'c+' : 'r');
+    if (!$h) return $f([]);
+    flock($h, $yaz ? LOCK_EX : LOCK_SH);
+    $s = (string)stream_get_contents($h);
+    $i = strpos($s, "\n");
+    $d = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
+    $once = $d;
+    $sonuc = $f($d);
+    if ($yaz && $d !== $once) {
+        rewind($h); ftruncate($h, 0);
+        fwrite($h, "<?php exit; ?>\n" . json_encode($d, JSON_UNESCAPED_UNICODE));
+        fflush($h); @chmod(KALICI_CFG, 0600);
+    }
+    flock($h, LOCK_UN); fclose($h);
+    return $sonuc;
+}
+function kalici_cerez($deger) {
+    setcookie(KALICI_CEREZ, $deger, ['expires' => $deger === '' ? 1 : time() + KALICI_GUN * 86400, 'path' => '/egitim/',
+        'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
+    if ($deger === '') unset($_COOKIE[KALICI_CEREZ]); else $_COOKIE[KALICI_CEREZ] = $deger;
+}
+function kalici_gelen() {
+    $c = $_COOKIE[KALICI_CEREZ] ?? '';
+    return (is_string($c) && preg_match('/^[a-f0-9]{64}$/', $c)) ? $c : null;
+}
+// Hesap kaydı: ['dosya', 'ad', 'ek', 'hash']; hesap yoksa null.
+function hesap_kaydi($yon, $ek, $ad) {
+    if ($ek) {
+        $dosya = $yon ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
+        $d = ek_hesaplar($dosya);
+        return isset($d[$ad]) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => true, 'hash' => (string)$d[$ad]] : null;
+    }
+    $dosya = $yon ? YONETICI_CFG : ASISTAN_CFG;
+    $c = hesap_oku($dosya);
+    return ($c && $c['kullanici'] === $ad) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => false, 'hash' => $c['hash']] : null;
+}
+// Bu cihazın belirtecini siler (çıkış).
+function kalici_sil() {
+    if ($c = kalici_gelen()) kalici_dosya(true, function (&$d) use ($c) { unset($d[hash('sha256', $c)]); });
+    if (isset($_COOKIE[KALICI_CEREZ])) kalici_cerez('');
+}
+// Açık oturumun hesabı için bu cihaza yeni belirteç verir; cihazın eski belirteci silinir.
+function kalici_ver() {
+    $hesap = oturum_hesabi();
+    if (!$hesap) return;
+    $eski = kalici_gelen();
+    $yeni = bin2hex(random_bytes(32));
+    $kayit = ['yon' => rol() === 'yonetici', 'ek' => $hesap['ek'], 'ad' => $hesap['ad'], 'iz' => hash('sha256', $hesap['hash']), 't' => time(), 's' => time()];
+    kalici_dosya(true, function (&$d) use ($eski, $yeni, $kayit) {
+        if ($eski) unset($d[hash('sha256', $eski)]);
+        $sinir = time() - KALICI_GUN * 86400;
+        foreach ($d as $k => $x) if (($x['s'] ?? 0) < $sinir) unset($d[$k]);
+        $d[hash('sha256', $yeni)] = $kayit;
+    });
+    kalici_cerez($yeni);
+}
+// Şifre değişiminden sonra: bu cihaz kalıcı giriş kullanıyorsa belirteci yeni şifreye göre yenilenir (cihaz açık kalır).
+function kalici_yenile() { if (kalici_gelen()) kalici_ver(); }
+// Oturum yoksa ve cihaz geçerli bir belirteç taşıyorsa oturumu yeniden açar.
+function kalici_dene() {
+    if (!empty($_SESSION['ok']) || !isset($_COOKIE[KALICI_CEREZ])) return;
+    $c = kalici_gelen();
+    $ozet = $c ? hash('sha256', $c) : '';
+    $x = $c ? kalici_dosya(false, function ($d) use ($ozet) { return $d[$ozet] ?? null; }) : null;
+    $hesap = (is_array($x) && ($x['s'] ?? 0) >= time() - KALICI_GUN * 86400)
+        ? hesap_kaydi(!empty($x['yon']), !empty($x['ek']), (string)($x['ad'] ?? '')) : null;
+    if (!$hesap || !hash_equals((string)($x['iz'] ?? ''), hash('sha256', $hesap['hash']))) { kalici_sil(); return; }
+    session_regenerate_id(true);
+    $_SESSION['ok'] = 1;
+    $_SESSION['rol'] = !empty($x['yon']) ? 'yonetici' : 'asistan';
+    $_SESSION['ana'] = !empty($x['yon']) && empty($x['ek']);
+    $_SESSION['kullanici'] = $hesap['ad'];
+    $_SESSION['ek'] = $hesap['ek'];
+    if ($x['s'] < time() - 86400) {     // son kullanım ve çerez süresi günde en çok bir kez yenilenir
+        kalici_dosya(true, function (&$d) use ($ozet) { if (isset($d[$ozet])) $d[$ozet]['s'] = time(); });
+        kalici_cerez($c);
+    }
+}
+kalici_dene();
+// Çıkış: oturum ve bu cihazın kalıcı girişi kapanır.
+function oturum_kapat() { kalici_sil(); $_SESSION = []; session_destroy(); }
+
 function rol() {
-    if (empty($_SESSION['ok'])) oturum_hatirla_dene();
     if (empty($_SESSION['ok'])) return null;
     return ($_SESSION['rol'] ?? 'asistan') === 'yonetici' ? 'yonetici' : 'asistan';
-}
-
-// --- Sabit giriş (beni hatırla) ---------------------------------------------------
-// Oturum kapansa da (tarayıcı kapanınca vb.) yeniden giriş istemeden devam etsin diye;
-// seçici + doğrulayıcı belirteç çifti kullanır (çalınan bir liste tek başına yetmesin diye).
-function oturum_listesi() { $d = is_file(OTURUM_CFG) ? (require OTURUM_CFG) : []; return is_array($d) ? $d : []; }
-function oturum_listesi_yaz($d) {
-    $simdi = time();
-    $d = array_values(array_filter($d, function ($k) use ($simdi) { return ($k['exp'] ?? 0) > $simdi; }));
-    if (count($d) > 300) $d = array_slice($d, -300); // taşmaya karşı güvenlik
-    $ok = file_put_contents(OTURUM_CFG, "<?php
-return " . var_export($d, true) . ";
-", LOCK_EX) !== false;
-    if ($ok) { @chmod(OTURUM_CFG, 0600); if (function_exists('opcache_invalidate')) @opcache_invalidate(OTURUM_CFG, true); }
-    return $ok;
-}
-// Başarılı girişten sonra çağrılır: belirteci oluşturur, dosyaya kaydeder, çerezi yazar.
-function oturum_hatirla_olustur($rol, $kullanici, $ek) {
-    $secici = bin2hex(random_bytes(12)); $dogrulayici = bin2hex(random_bytes(32));
-    $d = oturum_listesi();
-    $d[] = ['secici' => $secici, 'hash' => password_hash($dogrulayici, PASSWORD_DEFAULT),
-            'rol' => $rol, 'kullanici' => $kullanici, 'ek' => $ek, 'exp' => time() + HATIRLA_GUN * 86400];
-    oturum_listesi_yaz($d);
-    setcookie('hatirla', "$secici.$dogrulayici", ['expires' => time() + HATIRLA_GUN * 86400, 'path' => '/egitim/',
-        'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
-}
-// Etkin oturum yoksa çerezdeki belirteci dener; geçerliyse oturumu (yeniden) açar ve geçerliliği uzatır.
-function oturum_hatirla_dene() {
-    $c = $_COOKIE['hatirla'] ?? '';
-    if (!is_string($c) || strpos($c, '.') === false) return;
-    [$secici, $dogrulayici] = explode('.', $c, 2);
-    $d = oturum_listesi();
-    foreach ($d as $i => $k) {
-        if (($k['secici'] ?? '') !== $secici) continue;
-        if (($k['exp'] ?? 0) <= time() || !password_verify($dogrulayici, $k['hash'] ?? '')) { oturum_hatirla_sil(); return; }
-        session_regenerate_id(true);
-        $_SESSION['ok'] = 1; $_SESSION['rol'] = $k['rol']; $_SESSION['ana'] = $k['rol'] === 'yonetici' && empty($k['ek']);
-        $_SESSION['kullanici'] = $k['kullanici']; $_SESSION['ek'] = !empty($k['ek']);
-        $d[$i]['exp'] = time() + HATIRLA_GUN * 86400; // kullanıldıkça süre uzasın
-        oturum_listesi_yaz($d);
-        setcookie('hatirla', $c, ['expires' => time() + HATIRLA_GUN * 86400, 'path' => '/egitim/',
-            'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
-        return;
-    }
-}
-// Bir hesabın şifresi değişince ya da hesap silinince, o hesabın tüm cihazlardaki sabit giriş
-// belirteçlerini geçersiz kılar. $rol/$ek/$kullanici eşleşen kayıtlar silinir (kullanıcı adı karşılaştırması
-// büyük/küçük harfe duyarsız). $kullanici null verilirse yalnızca $rol/$ek eşleşmesi yeterli (paylaşılan hesaplar).
-function oturum_hatirla_hesap_iptal($rol, $ek, $kullanici = null) {
-    $d = array_values(array_filter(oturum_listesi(), function ($k) use ($rol, $ek, $kullanici) {
-        if (($k['rol'] ?? '') !== $rol || !empty($k['ek']) !== $ek) return true;
-        if ($kullanici !== null && strcasecmp((string)($k['kullanici'] ?? ''), $kullanici) !== 0) return true;
-        return false;
-    }));
-    oturum_listesi_yaz($d);
-}
-
-// Çıkışta çağrılır: bu tarayıcının belirtecini listeden siler ve çerezi temizler.
-function oturum_hatirla_sil() {
-    $c = $_COOKIE['hatirla'] ?? '';
-    if (is_string($c) && strpos($c, '.') !== false) {
-        $secici = explode('.', $c, 2)[0];
-        $d = array_values(array_filter(oturum_listesi(), function ($k) use ($secici) { return ($k['secici'] ?? '') !== $secici; }));
-        oturum_listesi_yaz($d);
-    }
-    setcookie('hatirla', '', ['expires' => time() - 3600, 'path' => '/egitim/',
-        'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
-    unset($_COOKIE['hatirla']);
 }
 
 // Ana yönetici: .htyonetici.php hesabıyla girilmiş oturum. Ek yönetici hesaplarını yalnızca o açar ve siler.
@@ -115,15 +136,7 @@ function ortak_asistan() { return rol() === 'asistan' && isset($_SESSION['kullan
 function oturum_hesabi() {
     $ad = $_SESSION['kullanici'] ?? null;
     if (!rol() || !is_string($ad) || $ad === '') return null;
-    $yon = rol() === 'yonetici';
-    if (!empty($_SESSION['ek'])) {
-        $dosya = $yon ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
-        $d = ek_hesaplar($dosya);
-        return isset($d[$ad]) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => true, 'hash' => (string)$d[$ad]] : null;
-    }
-    $dosya = $yon ? YONETICI_CFG : ASISTAN_CFG;
-    $c = hesap_oku($dosya);
-    return ($c && $c['kullanici'] === $ad) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => false, 'hash' => $c['hash']] : null;
+    return hesap_kaydi(rol() === 'yonetici', !empty($_SESSION['ek']), $ad);
 }
 
 function giris_sart($yonetici = false) {
