@@ -458,6 +458,8 @@ egitim_yaz("giris.html", head("Giriş · Trabzon Kanuni EAH Aile Hekimliği",
     <!--HATA-->
     <label>Kullanıcı adı<input name="k" type="text" autocomplete="username" autocapitalize="none" required autofocus></label>
     <label>Şifre<input name="s" type="password" autocomplete="current-password" required></label>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input name="h" type="checkbox" value="1" checked style="width:auto;margin:0"> Bu cihazda oturumu açık tut</label>
+    <p class="sub" style="font-size:13.5px">Ortak kullanılan bilgisayarda işareti kaldırın ya da işiniz bitince Çıkış yapın.</p>
     <button type="submit" class="btn">Giriş yap</button>
   </form>
 </div>

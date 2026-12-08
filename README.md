@@ -204,6 +204,14 @@ yürürlükteki (üstü çizili olmayan) metinden hazırlanmıştır.
 - Kimin girdiği oturumda tutulur (`index.php`: `kullanici`, `ek`). Bu özellik gelmeden önce açılmış oturumlarda bilgi yoktur; sayfa bir kez çıkış yapıp yeniden girmeyi ister.
 - Beş yanlış mevcut şifre denemesinde oturum kapanır. Şifre değişince o hesabın başka cihazlardaki açık oturumları kendiliğinden kapanmaz (oturum süresi dolunca biter).
 
+## Kalıcı giriş (`egitim/ortak.php`, "Kalıcı giriş" bölümü)
+
+- Giriş formundaki "Bu cihazda oturumu açık tut" (varsayılan işaretli) seçiliyse cihaz çıkış yapana kadar açık kalır; tüm hesap türlerinde geçerlidir. İşaretsiz girişte eskisi gibi tarayıcı kapanınca ya da ~24 dk kullanılmayınca oturum biter.
+- Cihaza rastgele bir belirteç çerezi verilir (`kah_kalici`; httponly, secure, samesite Lax, path `/egitim/`, 400 gün, kullanıldıkça uzar). Sunucuda yalnızca belirtecin özeti ve hangi hesaba ait olduğu durur: `egitim/.htkalici.php` (depoda yok, FTP yüklemesi dokunmaz). Hesap dosyalarının biçimi değişmedi.
+- Kayıt, hesabın o andaki şifre özetinin izini taşır. Şifre değişince (`sifre.php` ya da panel) veya hesap silinince o hesabın bütün kalıcı girişleri düşer; şifreyi değiştiren cihaz açık kalır. Çıkış yalnızca o cihazın belirtecini siler.
+- Herkesi bir kerede çıkarmak için sunucuda `egitim/.htkalici.php` silinir.
+- O sırada açık olan PHP oturumu şifre değişiminden etkilenmez; kullanılmadığında ~24 dk içinde biter.
+
 ## Akademik program (`egitim/akademik.php`)
 
 - Kliniğin haftalık seminer, makale ve olgu sunumu takvimi; yalnızca giriş yapanlara açık. Arama, dönem (gelecek/geçmiş/tümü) ve kişi süzgeci tarayıcıda yapılır (`assets/akademik.js`); seçilen kişi tarayıcıda hatırlanır.

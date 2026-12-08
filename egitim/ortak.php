@@ -6,6 +6,7 @@
 //   .htyonetici.php → yönetici hesabı (site sahibi: yükle, klasör, adlandır, taşı, sil; ek yönetici açar)
 //   .htyoneticiler.php → site sahibinin panelden açtığı ek yönetici hesapları (başasistan, hocalar)
 // Kişiye özgü hesaplar (ek hesaplar ve ana yönetici) kendi şifresini sifre.php'den değiştirir.
+//   .htkalici.php   → kalıcı girişler ("bu cihazda oturumu açık tut"): belirteç özeti → hesap; aşağıda "Kalıcı giriş"
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
 
 date_default_timezone_set('Europe/Istanbul');
@@ -21,11 +22,102 @@ const ASISTAN_CFG = __DIR__ . '/.htsifre.php';
 const YONETICI_CFG = __DIR__ . '/.htyonetici.php';
 const EK_ASISTAN_CFG = __DIR__ . '/.htasistanlar.php';
 const EK_YONETICI_CFG = __DIR__ . '/.htyoneticiler.php';
+const KALICI_CFG = __DIR__ . '/.htkalici.php';
+const KALICI_CEREZ = 'kah_kalici';
+const KALICI_GUN = 400;      // tarayıcıların çerez için tanıdığı en uzun süre; her kullanımda yeniden başlar
 const ARSIV = __DIR__ . '/arsiv';
 const COP = ARSIV . '/.cop';
 const IZINLI = ['pdf','doc','docx','ppt','pptx','pps','ppsx','xls','xlsx','odt','odp','ods','rtf','txt','csv',
                 'jpg','jpeg','png','gif','webp','mp4','m4v','webm','mp3','m4a','zip'];
 const TARAYICIDA = ['pdf','jpg','jpeg','png','gif','webp','mp4','m4v','webm','mp3','m4a','txt'];
+
+// ---- Kalıcı giriş ----
+// PHP oturumu tarayıcı kapanınca ya da ~24 dk kullanılmayınca biter. Girişte cihaza rastgele bir belirteç çerezi
+// verilir; sunucuda yalnızca özeti (sha256) ve hangi hesaba ait olduğu durur. Oturum bitmişse belirteçle yeniden
+// açılır. Kayıt, hesabın o andaki şifre özetinin izini taşır: şifre değişince ya da hesap silinince iz tutmaz,
+// o hesabın bütün kalıcı girişleri düşer. Çıkış yalnızca o cihazın belirtecini siler.
+function kalici_dosya($yaz, $f) {
+    $h = @fopen(KALICI_CFG, $yaz ? 'c+' : 'r');
+    if (!$h) return $f([]);
+    flock($h, $yaz ? LOCK_EX : LOCK_SH);
+    $s = (string)stream_get_contents($h);
+    $i = strpos($s, "\n");
+    $d = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
+    $once = $d;
+    $sonuc = $f($d);
+    if ($yaz && $d !== $once) {
+        rewind($h); ftruncate($h, 0);
+        fwrite($h, "<?php exit; ?>\n" . json_encode($d, JSON_UNESCAPED_UNICODE));
+        fflush($h); @chmod(KALICI_CFG, 0600);
+    }
+    flock($h, LOCK_UN); fclose($h);
+    return $sonuc;
+}
+function kalici_cerez($deger) {
+    setcookie(KALICI_CEREZ, $deger, ['expires' => $deger === '' ? 1 : time() + KALICI_GUN * 86400, 'path' => '/egitim/',
+        'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
+    if ($deger === '') unset($_COOKIE[KALICI_CEREZ]); else $_COOKIE[KALICI_CEREZ] = $deger;
+}
+function kalici_gelen() {
+    $c = $_COOKIE[KALICI_CEREZ] ?? '';
+    return (is_string($c) && preg_match('/^[a-f0-9]{64}$/', $c)) ? $c : null;
+}
+// Hesap kaydı: ['dosya', 'ad', 'ek', 'hash']; hesap yoksa null.
+function hesap_kaydi($yon, $ek, $ad) {
+    if ($ek) {
+        $dosya = $yon ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
+        $d = ek_hesaplar($dosya);
+        return isset($d[$ad]) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => true, 'hash' => (string)$d[$ad]] : null;
+    }
+    $dosya = $yon ? YONETICI_CFG : ASISTAN_CFG;
+    $c = hesap_oku($dosya);
+    return ($c && $c['kullanici'] === $ad) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => false, 'hash' => $c['hash']] : null;
+}
+// Bu cihazın belirtecini siler (çıkış).
+function kalici_sil() {
+    if ($c = kalici_gelen()) kalici_dosya(true, function (&$d) use ($c) { unset($d[hash('sha256', $c)]); });
+    if (isset($_COOKIE[KALICI_CEREZ])) kalici_cerez('');
+}
+// Açık oturumun hesabı için bu cihaza yeni belirteç verir; cihazın eski belirteci silinir.
+function kalici_ver() {
+    $hesap = oturum_hesabi();
+    if (!$hesap) return;
+    $eski = kalici_gelen();
+    $yeni = bin2hex(random_bytes(32));
+    $kayit = ['yon' => rol() === 'yonetici', 'ek' => $hesap['ek'], 'ad' => $hesap['ad'], 'iz' => hash('sha256', $hesap['hash']), 't' => time(), 's' => time()];
+    kalici_dosya(true, function (&$d) use ($eski, $yeni, $kayit) {
+        if ($eski) unset($d[hash('sha256', $eski)]);
+        $sinir = time() - KALICI_GUN * 86400;
+        foreach ($d as $k => $x) if (($x['s'] ?? 0) < $sinir) unset($d[$k]);
+        $d[hash('sha256', $yeni)] = $kayit;
+    });
+    kalici_cerez($yeni);
+}
+// Şifre değişiminden sonra: bu cihaz kalıcı giriş kullanıyorsa belirteci yeni şifreye göre yenilenir (cihaz açık kalır).
+function kalici_yenile() { if (kalici_gelen()) kalici_ver(); }
+// Oturum yoksa ve cihaz geçerli bir belirteç taşıyorsa oturumu yeniden açar.
+function kalici_dene() {
+    if (!empty($_SESSION['ok']) || !isset($_COOKIE[KALICI_CEREZ])) return;
+    $c = kalici_gelen();
+    $ozet = $c ? hash('sha256', $c) : '';
+    $x = $c ? kalici_dosya(false, function ($d) use ($ozet) { return $d[$ozet] ?? null; }) : null;
+    $hesap = (is_array($x) && ($x['s'] ?? 0) >= time() - KALICI_GUN * 86400)
+        ? hesap_kaydi(!empty($x['yon']), !empty($x['ek']), (string)($x['ad'] ?? '')) : null;
+    if (!$hesap || !hash_equals((string)($x['iz'] ?? ''), hash('sha256', $hesap['hash']))) { kalici_sil(); return; }
+    session_regenerate_id(true);
+    $_SESSION['ok'] = 1;
+    $_SESSION['rol'] = !empty($x['yon']) ? 'yonetici' : 'asistan';
+    $_SESSION['ana'] = !empty($x['yon']) && empty($x['ek']);
+    $_SESSION['kullanici'] = $hesap['ad'];
+    $_SESSION['ek'] = $hesap['ek'];
+    if ($x['s'] < time() - 86400) {     // son kullanım ve çerez süresi günde en çok bir kez yenilenir
+        kalici_dosya(true, function (&$d) use ($ozet) { if (isset($d[$ozet])) $d[$ozet]['s'] = time(); });
+        kalici_cerez($c);
+    }
+}
+kalici_dene();
+// Çıkış: oturum ve bu cihazın kalıcı girişi kapanır.
+function oturum_kapat() { kalici_sil(); $_SESSION = []; session_destroy(); }
 
 function rol() {
     if (empty($_SESSION['ok'])) return null;
@@ -44,15 +136,7 @@ function ortak_asistan() { return rol() === 'asistan' && isset($_SESSION['kullan
 function oturum_hesabi() {
     $ad = $_SESSION['kullanici'] ?? null;
     if (!rol() || !is_string($ad) || $ad === '') return null;
-    $yon = rol() === 'yonetici';
-    if (!empty($_SESSION['ek'])) {
-        $dosya = $yon ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
-        $d = ek_hesaplar($dosya);
-        return isset($d[$ad]) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => true, 'hash' => (string)$d[$ad]] : null;
-    }
-    $dosya = $yon ? YONETICI_CFG : ASISTAN_CFG;
-    $c = hesap_oku($dosya);
-    return ($c && $c['kullanici'] === $ad) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => false, 'hash' => $c['hash']] : null;
+    return hesap_kaydi(rol() === 'yonetici', !empty($_SESSION['ek']), $ad);
 }
 
 function giris_sart($yonetici = false) {

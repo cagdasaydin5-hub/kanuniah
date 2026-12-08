@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!password_verify($eski, $hesap['hash'])) {
         sleep(1);
         $_SESSION['sifre_deneme'] = ($_SESSION['sifre_deneme'] ?? 0) + 1;
-        if ($_SESSION['sifre_deneme'] >= SIFRE_DENEME) { $_SESSION = []; session_destroy(); header('Location: ./'); exit; }
+        if ($_SESSION['sifre_deneme'] >= SIFRE_DENEME) { oturum_kapat(); header('Location: ./'); exit; }
         $don('Mevcut şifre hatalı.');
     }
     if (strlen($yeni) < SIFRE_ENAZ || strlen($yeni) > SIFRE_ENCOK) $don('Yeni şifre en az ' . SIFRE_ENAZ . ', en çok ' . SIFRE_ENCOK . ' karakter olmalı.');
@@ -52,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$ok) $don('Şifre kaydedilemedi.');
     unset($_SESSION['sifre_deneme']);
     session_regenerate_id(true);
+    kalici_yenile();     // hesabın diğer cihazlardaki kalıcı girişleri düşer; bu cihaz açık kalır
     $don('Şifreniz değişti. Bundan sonra yeni şifrenizle giriş yapın.', true);
 }
 

@@ -97,7 +97,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!password_verify($_POST['m'] ?? '', $yon['hash'])) { sleep(1); git($rel, 'Mevcut yönetici şifresi hatalı.'); }
         if (strlen($yeni) < 8 || $yeni !== ($_POST['s2'] ?? '')) git($rel, 'Yeni şifre en az 8 karakter olmalı ve iki kez aynı yazılmalı.');
         $h = hesap_oku($hangi);
-        git($rel, hesap_yaz($hangi, $h['kullanici'], $yeni) ? 'Şifre değişti (' . ($hangi === YONETICI_CFG ? 'yönetici' : 'asistan') . ' hesabı).' : 'Şifre kaydedilemedi.');
+        $ok = hesap_yaz($hangi, $h['kullanici'], $yeni);
+        if ($ok) kalici_yenile();     // değişen kendi hesabıysa bu cihazın kalıcı girişi yeni şifreye göre yenilenir
+        git($rel, $ok ? 'Şifre değişti (' . ($hangi === YONETICI_CFG ? 'yönetici' : 'asistan') . ' hesabı).' : 'Şifre kaydedilemedi.');
     }
     if ($is === 'hesap_ekle') {
         $k = trim($_POST['k'] ?? ''); $s = $_POST['s'] ?? '';
