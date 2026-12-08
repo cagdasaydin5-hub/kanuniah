@@ -4,6 +4,245 @@
  },
  "issues": [
   {
+   "id": "2026-12-06",
+   "title": "Hafta 49",
+   "range": "30 Kasım – 6 Aralık 2026",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "id": "hpv-asi-9-10-yas-kume-rkc",
+     "pmid": "43123667",
+     "doi": "10.1001/jama.2026.25893",
+     "journal": "JAMA",
+     "date": "2026-12-02",
+     "title_en": "HPV Vaccine Initiation at 9 to 10 vs 11 to 12 Years of Age: A Cluster Randomized Clinical Trial.",
+     "title": "HPV aşısını 9–10 yaşta önermek, seriyi daha erken ve daha çok çocukta tamamlatıyor",
+     "design": "Küme randomize çalışma · ABD (Kaliforniya, Colorado) · 31 pediatri kliniği · n=62.246",
+     "tags": [
+      "HPV",
+      "aşılama",
+      "ergen sağlığı",
+      "koruyucu sağlık"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 0,
+      "bb": 2,
+      "etki": 2
+     },
+     "effect": "Danışmanlığı değiştirir",
+     "what": "Klinikler, HPV aşısını 9–10 yaşta ya da 11–12 yaşta önerme politikasına randomize edildi. Erken öneri kolunda iki dozluk serinin tamamlanma yaşı ortanca 12,2, geç öneri kolunda 13,3 yıl oldu (fark −1,1 yıl; %95 GA −1,9 ile −0,3). 13 yaşına kadar seriyi tamamlayanların oranı %61,7'ye karşı %45,1 idi (risk oranı 1,37; %95 GA 1,04–1,74).",
+     "practice": "HPV aşısını soran ya da yaptırmayı düşünen ailelere 9 yaştan itibaren başlanabileceğini ve erken başlamanın seriyi tamamlamayı kolaylaştırdığını söylemek için güçlü bir dayanak. Türkiye'de HPV aşısı ulusal takvimde olmadığından ücret ve erişim ayrıca konuşulmalı.",
+     "limits": "Sonuç, hastalık ya da enfeksiyon değil aşılanma sürecidir. ABD'deki pediatri kliniklerinde yapıldı; aşının ücretsiz ve takvimde olduğu bir sistemin sonuçları Türkiye'ye doğrudan taşınamaz.",
+     "rel": [
+      "asi-takvimi",
+      "kanser-tarama"
+     ]
+    },
+    {
+     "id": "cgm-birinci-basamak-insulin-t2d",
+     "pmid": "43112592",
+     "doi": "10.7326/ANNALS-26-00150",
+     "journal": "Ann Intern Med",
+     "date": "2026-12-01",
+     "title_en": "Continuous Glucose Monitoring Versus Blood Glucose Monitoring in Primary Care Management of Insulin-Requiring Type 2 Diabetes : A Cluster Randomized Trial.",
+     "title": "Birinci basamakta insülin kullanan tip 2 diyabetlide sürekli glukoz izlemi HbA1c'yi parmak ucu ölçüme göre biraz daha fazla düşürdü",
+     "design": "Küme randomize pragmatik çalışma · ABD · 50 birinci basamak kliniği · n=360 · 12 ay",
+     "tags": [
+      "diyabet",
+      "evde ölçüm",
+      "birinci basamak"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 0,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Mevcut yaklaşımı destekler",
+     "what": "Başlangıç HbA1c ortalaması %8,8 olan, insülin kullanan erişkinlerde HbA1c 12 ayda sürekli glukoz izlemi (CGM) kolunda 0,80, parmak ucu ölçüm kolunda 0,47 puan düştü; düzeltilmiş fark CGM lehine 0,33 puandı (%95 GA 0,07–0,59). Diyabete bağlı sıkıntı ölçeğinde (DDS-17) gruplar arasında anlamlı fark çıkmadı.",
+     "practice": "CGM, uzman kliniği dışında, birinci basamağın olağan işleyişi içinde de işe yarıyor; ancak kazanç mütevazı. İnsülin kullanan ve hedefe ulaşamayan hastada bir seçenek olarak konuşulabilir; maliyet ve geri ödeme koşulları kararı belirler.",
+     "limits": "Gruplar arası geçiş yüksekti, pandemi ve değişen bakım ortamı sonuçları etkilemiş olabilir. Sonuç HbA1c'dir; hipoglisemi, komplikasyon ya da yaşam kalitesi üzerine kesin bir şey söylemiyor.",
+     "rel": [
+      "temd-dm-2026",
+      "ada-soc-2026"
+     ]
+    },
+    {
+     "id": "toplum-saglik-calisani-hipertansiyon-cochrane",
+     "pmid": "43130039",
+     "doi": "10.1002/14651858.CD016048.pub2",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-12-03",
+     "title_en": "Community health worker-led interventions for hypertension.",
+     "title": "Toplum sağlığı çalışanlarının yürüttüğü hipertansiyon girişimleri kan basıncı kontrolünü artırabilir, ancak kanıtın kesinliği düşük",
+     "design": "Cochrane sistematik derlemesi · 22 RKÇ · n=16.736 · 12'si ABD, 10'u Afrika ve Asya'daki düşük-orta gelirli ülkeler",
+     "tags": [
+      "hipertansiyon",
+      "hizmet modeli",
+      "ekip temelli bakım"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 0,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Mevcut yaklaşımı destekler",
+     "what": "Standart bakımla karşılaştırıldığında toplum sağlığı çalışanlarının yürüttüğü girişimler kan basıncı kontrolünü artırabilir (RR 1,44; %95 GA 1,15–1,80) ve sistolik basıncı ortalama 5,77 mmHg, diyastolik basıncı 2,37 mmHg daha fazla düşürebilir (düşük kesinlikte kanıt). Tüm nedenlere bağlı ölüm ve yan olaylar üzerindeki etki çok belirsiz; kardiyovasküler ölüm ve morbidite için kullanılabilir veri yok.",
+     "practice": "Hipertansiyon izlemini hekim dışı ekip üyeleriyle paylaşmak (ev ziyareti, ölçüm, eğitim, ilaç uyumu takibi) kan basıncı kontrolüne katkı sağlayabilir. Aile sağlığı çalışanı ve evde sağlık ekibinin izlemdeki rolünü planlarken dayanak olarak kullanılabilir.",
+     "limits": "Çalışmalar arasında etki büyüklüğü çok değişiyor; girişimi yürüten kişilerin eğitimi ve görev tanımı ülkeden ülkeye farklı. Türkiye'deki aile sağlığı çalışanı modeliyle birebir örtüşmüyor. Sert klinik sonuç verisi yok.",
+     "rel": [
+      "hsgm-ht-2025",
+      "thur-2025",
+      "esc-ht-2024"
+     ]
+    },
+    {
+     "id": "vajinal-lazer-menopoz-gus-cochrane",
+     "pmid": "43132118",
+     "doi": "10.1002/14651858.CD014743.pub2",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-12-04",
+     "title_en": "Vaginal energy-based devices for genitourinary syndrome of menopause.",
+     "title": "Menopozun genitoüriner sendromunda vajinal lazer ve enerji tabanlı cihazlar, sahte işleme göre belirtilerde anlamlı bir yarar sağlamıyor",
+     "design": "Cochrane sistematik derlemesi · 28 RKÇ · n=1.306 · sahte işlem, topikal östrojen ya da kayganlaştırıcı ile karşılaştırma",
+     "tags": [
+      "menopoz",
+      "kadın sağlığı",
+      "hormon tedavisi"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Kullanımı sorgulatır",
+     "what": "CO2 lazer, sahte işleme göre vulvovajinal kurulukta büyük olasılıkla fark yaratmıyor (ortalama fark −0,45; %95 GA −1,37 ile 0,46; orta kesinlikte kanıt). Cinsel ilişkide ağrı, vulvovajinal rahatsızlık ve idrar yaparken ağrıda da fark yok; yalnızca tedaviden memnuniyet büyük olasılıkla artıyor. Topikal östrojen ve kayganlaştırıcılarla karşılaştırmalarda kanıt çok belirsiz. Bildirilen yan etkiler genellikle hafif, ancak izlem kısa ve raporlama tutarsız.",
+     "practice": "Vajinal kuruluk ve disparoni için lazer ya da radyofrekans uygulamasını soran kadına, sahte işleme üstünlüğünün gösterilemediği ve uzun dönem güvenlilik verisinin yetersiz olduğu söylenebilir. İlk seçenekler nemlendirici, kayganlaştırıcı ve uygun hastada lokal östrojen olmaya devam ediyor.",
+     "limits": "Çalışmalar küçük, izlem süreleri kısa; cinsel işlev ve uzun dönem etkiler için kanıt düşük ya da çok düşük kesinlikte. Yan etki tanımları çalışmalar arasında tutarsız.",
+     "rel": []
+    },
+    {
+     "id": "nexaf-egzersiz-af-yuku",
+     "pmid": "43126528",
+     "doi": "10.1136/bmj-2026-091648",
+     "journal": "BMJ",
+     "date": "2026-12-02",
+     "title_en": "Effect of long term exercise on arrhythmia burden in patients with non-permanent atrial fibrillation (NEXAF): randomised controlled trial.",
+     "title": "Kalıcı olmayan atriyal fibrilasyonda 12 aylık egzersiz programı AF yükünü azalttı, yaşam kalitesinde ek kazanç sağlamadı",
+     "design": "Çok merkezli RKÇ · Norveç · n=295 · gözetimli + e-sağlık destekli egzersiz vs olağan bakım · implante monitörle izlem",
+     "tags": [
+      "af",
+      "egzersiz",
+      "fiziksel aktivite",
+      "rehabilitasyon"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Danışmanlığı destekler",
+     "what": "Fiziksel olarak yeterince aktif olmayan paroksismal ya da persistan AF hastalarında 12 ay boyunca AF'de geçen sürenin oranı egzersiz kolunda ortalama %3,9, olağan bakım kolunda %7,1 oldu (düzeltilmiş fark 3,4 puan; %95 GA 0,6–6,2). Zirve oksijen tüketimi egzersiz kolunda 2,1 mL/kg/dk daha fazla arttı. AF'ye özgü yaşam kalitesi (AFEQT) iki grupta da iyileşti; aralarında fark yoktu.",
+     "practice": "AF hastasına düzenli egzersiz önermek güvenli ve ritim yükünü azaltıyor; hız ya da ritim kontrolü ve antikoagülasyonun yanında yaşam tarzı önerisinin bir parçası olmalı. Hastaya yaşam kalitesinde ek bir kazanç vaat etmemek gerekir.",
+     "limits": "Görece küçük bir çalışma; katılımcılar egzersiz programına girmeye istekli ve başlangıçta hareketsiz kişilerdi. İnme, hastaneye yatış gibi klinik sonuçlar için gücü yok; AF yükü ara bir sonuçtur.",
+     "rel": [
+      "esc-af-2024",
+      "esc-rehab-2026"
+     ]
+    },
+    {
+     "id": "better-yasli-akut-kas-iskelet-agri-video",
+     "pmid": "43117733",
+     "doi": "10.1001/jamanetworkopen.2026.46620",
+     "journal": "JAMA Netw Open",
+     "date": "2026-12-01",
+     "title_en": "Educational Video and Telecare for Acute Musculoskeletal Pain in Older Adults: A Randomized Clinical Trial.",
+     "title": "50 yaş üstünde akut kas-iskelet ağrısında eğitim videosu ve telefonla hemşire izlemi 6 ayda ağrıyı anlamlı azaltmadı",
+     "design": "Üç kollu RKÇ (BETTER) · ABD · acil servis ve acil bakım merkezleri · n=330 · ≥50 yaş · 6 ay",
+     "tags": [
+      "kas-iskelet",
+      "ağrı",
+      "kronik ağrı",
+      "yaşlı sağlığı",
+      "dijital girişim"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Bilgi amaçlı",
+     "what": "Olağan bakım, etkileşimli eğitim videosu ve video + 48–72 saatte hemşire telefonu + birinci basamak hekimine mesajdan oluşan tam girişim karşılaştırıldı. Altıncı ayda Kısa Ağrı Envanteri toplam puanı sırasıyla 2,84, 2,35 ve 2,22 idi; üç kollu birincil karşılaştırma anlamlı çıkmadı. Olağan bakıma göre fark video için −0,55 (%95 GA −1,14 ile 0,04), tam girişim için −0,58 (−1,17 ile 0,00) puandı.",
+     "practice": "Akut ağrının kronikleşmesini önlemek için erken eğitim ve izlem mantıklı ve düşük maliyetli, ancak bu çalışmada kanıtlanmış bir yarar yok. Hareketin sürdürülmesi, güvenli analjezik kullanımı ve kısa aralıklı kontrol önerileri değişmiyor.",
+     "limits": "İki girişim kolunu birleştiren ve küçük bir fark gösteren analiz sonradan yapıldı (post hoc). Günlük opioid kullananlar dışlandı; tek eyaletteki acil servislerde yürütüldü.",
+     "rel": []
+    },
+    {
+     "id": "screentrustmri-yz-yuksek-risk-ek-mr",
+     "pmid": "43112877",
+     "doi": "10.1016/S0140-6736(26)01728-9",
+     "journal": "Lancet",
+     "date": "2026-11-30",
+     "title_en": "Supplemental MRI screening for breast cancer in women identified as high risk using artificial intelligence in Sweden (ScreenTrustMRI): a randomised controlled trial.",
+     "title": "Mamografisi negatif olup yapay zekânın yüksek riskli bulduğu kadınlarda ek MR, geç yakalanan meme kanserlerini azalttı",
+     "design": "Pragmatik RKÇ · İsveç (tek merkez) · 59.810 taramadan yüksek riskli 1.315 kadın · ek MR vs MR yok · 27 ay",
+     "tags": [
+      "kanser taraması",
+      "tarama",
+      "yapay zekâ",
+      "kadın sağlığı"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 0,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Takipte: rehberler değişebilir",
+     "what": "Tarama mamografisi negatif olan 40–74 yaş kadınların %7,6'sı görüntü tabanlı bir yapay zekâ aracıyla yüksek riskli sayıldı. Bu gruptan randomize edilenlerde erken tanı başarısızlığı (aralık kanseri, 15 mm'den büyük invaziv tümör ya da lenf nodu tutulumu) ek MR kolunda 1000 kadında 4,8, MR yapılmayan kolda 26,1 oldu; mutlak fark 1000 kadında −21,3 (%95 GA −34,9 ile −7,7).",
+     "practice": "Şimdilik uygulamayı değiştirmez; Türkiye'deki tarama standardı 40–69 yaşta iki yılda bir mamografidir. Yoğun meme dokusu ya da yüksek risk nedeniyle ek görüntüleme soran kadınlara, hedefli ek MR'ın araştırıldığı ve ilk sonuçların umut verici olduğu söylenebilir.",
+     "limits": "Tek merkezli; davet edilen yüksek riskli kadınların yaklaşık üçte biri katıldı. Sonuç ölüm değil, ara bir ölçüt; yalancı pozitiflik, fazla tanı ve maliyet bu özetten değerlendirilemiyor.",
+     "rel": [
+      "kanser-tarama"
+     ]
+    },
+    {
+     "id": "erken-gec-zaman-kisitli-beslenme-ergen-obezite",
+     "pmid": "43131048",
+     "doi": "10.1001/jamanetworkopen.2026.46827",
+     "journal": "JAMA Netw Open",
+     "date": "2026-12-01",
+     "title_en": "Early vs Late Time-Restricted Eating in Youths With Obesity: A Randomized Clinical Trial.",
+     "title": "Obezitesi olan gençlerde 8 saatlik yeme penceresinin erken ya da geç olması 24 haftada anlamlı fark yaratmadı",
+     "design": "RKÇ · ABD (tek merkez) · n=94 · 12–20 yaş · 07.00–15.00 vs 12.00–20.00 yeme penceresi · kontrol grubu yok",
+     "tags": [
+      "çocukluk çağı obezitesi",
+      "obezite",
+      "beslenme",
+      "ergen sağlığı"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 0,
+      "bb": 1,
+      "etki": 0
+     },
+     "effect": "Bilgi amaçlı",
+     "what": "Kalori kısıtlaması olmadan, 8 saatlik yeme penceresi uygulayan iki grupta da BKİ'nin 95. persentile oranı azaldı: erken pencerede −%4,7, geç pencerede −%2,8; aradaki fark 1,8 puandı ve anlamlı değildi (%95 GA −0,2 ile 3,9). Uyku, metabolik göstergeler ve kalori alımında fark yoktu; ciddi yan olay görülmedi. Uyum yüksekti (haftada ortanca 5–6 gün).",
+     "practice": "Zaman kısıtlı beslenmeyi denemek isteyen ergende pencerenin günün hangi saatine konacağı aile düzenine ve okula göre seçilebilir; erken pencereyi dayatmak için kanıt yok. Yöntemin kendisinin etkili olup olmadığını bu çalışma göstermiyor.",
+     "limits": "Standart bakım kontrol grubu yok; yazarlar bulguları keşif niteliğinde sayıyor. Küçük, tek merkezli; katılımcıların %21'i 24. hafta değerlendirmesini tamamlamadı ve çoğunluğu Hispanik kökenliydi.",
+     "rel": [
+      "temd-obezite-2024"
+     ]
+    }
+   ]
+  },
+  {
    "id": "2026-11-29",
    "title": "Hafta 48",
    "range": "23 – 29 Kasım 2026",

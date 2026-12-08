@@ -794,6 +794,34 @@
    "kw": "kolesterol ldl statin lp(a) kalsiyum skoru cac lipid dislipidemi acc aha"
   },
   {
+   "id": "aha-acc-ckm-2026",
+   "cat": "kardiyo",
+   "kind": "guide",
+   "scope": "INT",
+   "status": "guncel",
+   "aud": [
+    "hekim"
+   ],
+   "title": "2026 AHA/ACC/ADA/ASN Kardiyovasküler-Böbrek-Metabolik (KBM) Sendrom Kılavuzu",
+   "org": "AHA / ACC / ADA / ASN",
+   "year": 2026,
+   "pub": "2026-06-09",
+   "summary": "Obezite, tip 2 diyabet, kronik böbrek hastalığı ve kardiyovasküler hastalığı birbirine bağlı tek bir sendrom olarak ele alan ilk ACC/AHA kılavuzu; 2013 tarihli AHA/ACC/TOS fazla kilo ve obezite kılavuzunun yerini alır. Sendromu ilerleyici evrelere ayırır ve önleme, tarama, değerlendirme ile tedaviyi bu evrelere göre düzenler. Hedef kitlesi kardiyoloji, endokrinoloji ve nefrolojiyle birlikte birinci basamak hekimleridir.",
+   "note": "ABD kılavuzudur; risk hesabı (PREVENT) ve ilaç erişimi Türkiye'den farklı olabilir. TEMD, Türk Hipertansiyon Uzlaşı Raporu ve ESC 2026 KVH-KBH kılavuzuyla birlikte okunmalı. Evre tanımları ve ilaç eşikleri için kılavuz metnine bakın.",
+   "url": "https://doi.org/10.1016/j.jacc.2026.03.056",
+   "alt": [
+    {
+     "label": "Circulation'daki eş yayın",
+     "url": "https://doi.org/10.1161/CIR.0000000000001453"
+    },
+    {
+     "label": "ACC: ESC ile karşılaştırma",
+     "url": "https://www.acc.org/latest-in-cardiology/articles/2026/10/19/18/12/ckm-syndrome"
+    }
+   ],
+   "kw": "kardiyovasküler böbrek metabolik sendrom kbm ckm obezite diyabet kbh sglt2 glp-1 evreleme prevent aha acc ada asn"
+  },
+  {
    "kind": "guide",
    "status": "guncel",
    "aud": [

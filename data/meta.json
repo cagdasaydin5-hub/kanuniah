@@ -1,6 +1,31 @@
 {
- "checked": "2026-11-29",
+ "checked": "2026-12-06",
  "log": [
+  {
+   "date": "2026-12-06",
+   "items": [
+    {
+     "ad": "Eklenen makale",
+     "n": 8,
+     "href": "haftanin-makaleleri.html"
+    },
+    {
+     "ad": "Eklenen rehber",
+     "n": 1,
+     "href": "rehberler.html"
+    },
+    {
+     "ad": "Eklenen etkinlik",
+     "n": 3,
+     "href": "takvim.html"
+    },
+    {
+     "ad": "Güncellenen etkinlik",
+     "n": 1,
+     "href": "takvim.html"
+    }
+   ]
+  },
   {
    "date": "2026-11-29",
    "items": [
