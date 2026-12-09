@@ -197,6 +197,14 @@ Bulut ortamının erişemediği resmi metinlerin kopyaları (SUT güncel metni, 
 Mearns 2014). Sunucuya yüklenmez. SUT 4.2.8.A kartı `tools/kaynak/sut/sut-guncel-2026-08-29.docx` içindeki
 yürürlükteki (üstü çizili olmayan) metinden hazırlanmıştır.
 
+## Asistan profil formu (`egitim/profil.php`)
+
+- Bireysel asistan hesabı ilk girişte şifresini belirleyince tek sayfalık forma yönlenir; profili boş mevcut asistanlar bir sonraki girişte aynı formu görür ("Şimdilik geç" o oturum için geçer, sonraki girişte yine sorulur). Doldurduktan sonra Eğitim sayfasındaki **Profilim** kutusundan istediği zaman düzenler. Ortak hesap, başasistan, hoca, puantaj sorumlusu ve admin için zorunlu değildir.
+- Alanlar: başlangıç tarihi; `PT_ROTASYONLAR`daki 9 rotasyon için "tamamladım" işareti + tarih aralığı; şu an nerede (klinik / rotasyon / Eğitim ASM); Eğitim ASM birimi (`PT_ASM_BIRIMLER`); cep telefonu. Doğum tarihi, T.C., adres sorulmaz.
+- Girilenler onay beklemeden geçerlidir. Başlangıç tarihi ve rotasyonlar `.htpuantaj.php`ye yazılır (rotasyon kayıtları `kaynak: profil` ile işaretli, kendi aralığıyla puantaj hesabına girer); yer, ASM birimi ve telefon asistan kaydındaki `profil` alanında durur. Her değişiklik `profil_log`a (zaman, hesap, alan, önce/sonra) yazılır; telefon numarası kayda yazılmaz, yalnızca "güncellendi" denir. Denetim: Puantaj › Kişiler › "Profil değişiklik kaydı".
+- Mevcut veriye dokunulmaz: puantaj sorumlusunun girdiği başlangıç tarihi ve rotasyon kayıtları formda salt okunur görünür, asistan bunları ezemez (değişiklik puantaj yetkilisinden). Yalnızca profil formunun kendi yazdığı kayıtlar asistan tarafından düzenlenir/kaldırılır.
+- Telefon yalnızca admin, başasistan ve puantaj sorumlusuna görünür (Puantaj › Kişiler › "Asistan profil bilgileri"); hoca görmez.
+
 ## Şifre değiştirme (`egitim/sifre.php`)
 
 - Giriş yapan kişi kendi hesabının şifresini değiştirir: mevcut şifre + yeni şifre (iki kez; 8–72 karakter, mevcut şifreden ve kullanıcı adından farklı). Eğitim sayfasındaki "Şifre değiştir" kutusundan açılır.

@@ -19,9 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($hesap && password_verify($s, $hesap['hash'])) {
         session_regenerate_id(true);
         oturum_yaz($hesap);
+        unset($_SESSION['profil_tamam'], $_SESSION['profil_gec']);
         // "Bu cihazda oturumu açık tut" işaretliyse cihaz çıkış yapana kadar açık kalır.
         if (!empty($_POST['h'])) kalici_ver(); else kalici_sil();
-        header('Location: ' . (sifre_degismeli() ? 'sifre.php' : './'));
+        header('Location: ' . (sifre_degismeli() ? 'sifre.php' : (profil_gerekli() ? 'profil.php' : './')));
         exit;
     }
     sleep(1);
@@ -30,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (rol()) {
     if (sifre_degismeli()) { header('Location: sifre.php'); exit; }
+    if (profil_gerekli()) { header('Location: profil.php'); exit; }
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);
@@ -39,6 +41,9 @@ if (rol()) {
         $yetkiAd = YETKI_ADLARI[hesap_yetki()] ?? '';
         $etiket = trim($kim . ($yetkiAd ? " · $yetkiAd" : ''));
         $yon .= '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>' . ($etiket !== '' ? e($etiket) . ' · ' : '') . 'Kendi hesabınızın şifresini yenileyin</span></a>';
+    }
+    if (hesap_yetki() === 'asistan') {
+        $yon .= '<a class="tile" href="profil.php"><b>Profilim</b><span>Başlangıç tarihi, tamamladığınız rotasyonlar, şu anki yeriniz ve telefon</span></a>';
     }
     if (hesap_yonetim_yetkisi()) {
         $yon .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Bireysel hesap açın, yetki tanımlayın veya şifre sıfırlayın</span></a>';

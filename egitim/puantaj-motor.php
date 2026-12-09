@@ -62,11 +62,12 @@ const PT_ASM_SAATLER = [
 
 function pt_bos_veri() {
     return [
-        'asistanlar' => [],   // [{id, ad, kullanici, tc, baslangic, ayrilis, durum:'aktif'|'ayrildi', sira}]
-        'rotasyonlar' => [],  // [{id, kisi_id, bolum, bas, plan_bitis, elle_bitis, not}]
+        'asistanlar' => [],   // [{id, ad, kullanici, tc, baslangic, ayrilis, durum:'aktif'|'ayrildi', sira, profil?, baslangic_kaynak?}]
+        'rotasyonlar' => [],  // [{id, kisi_id, bolum, bas, plan_bitis, elle_bitis, not, kaynak?:'profil'}]
         'asm_atama' => [],    // [{id, birim, tur:'asil'|'vekalet'|'hemsire', kisi_id, ad_soyad, tc, bas, bitis}]
         'izinler' => [],      // [{id, kisi_id, kod, bas, bitis, aciklama, durum:'onayli'|'bekliyor', ekleyen, zaman}]
         'ay_teyit' => [],     // ['YYYY-MM' => [kisi_id => ['durum' => 'izin_yok'|'bildirdi', 'zaman' => int]]]
+        'profil_log' => [],   // [{zaman, kim, kisi_id, ad, alan, eski, yeni}] asistan profil formu değişiklik kaydı (denetim için)
         'ay_ayar' => [],      // ['YYYY-MM' => ['tatiller' => ['YYYY-MM-DD' => 'tam'|'yarim'|'mesai'], 'asm_tatil_dusum' => float|null, 'sorumlu' => [gun => [saatIdx => 'X'|'Y. izin']]]]
         'imzalar' => [
             'rotasyon_hazirlayan_ad'    => 'Uzm. Dr. Mehmet VATANSEVER',
@@ -90,7 +91,7 @@ function pt_dosya($yaz, $cb) {
     $okunan = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
     $d = array_replace_recursive(pt_bos_veri(), is_array($okunan) ? $okunan : []);
     // Dizi listeleri recursive merge ile bozulmasın diye düz ata
-    foreach (['asistanlar', 'rotasyonlar', 'asm_atama', 'izinler', 'ay_teyit', 'ay_ayar'] as $k) {
+    foreach (['asistanlar', 'rotasyonlar', 'asm_atama', 'izinler', 'ay_teyit', 'ay_ayar', 'profil_log'] as $k) {
         $d[$k] = isset($okunan[$k]) && is_array($okunan[$k]) ? $okunan[$k] : [];
     }
     $once = json_encode($d, JSON_UNESCAPED_UNICODE);
@@ -272,6 +273,146 @@ function pt_sorumlu_cizelge($d, $ym, $gunDurumlari = null) {
         $out[$g] = $sat;
     }
     return $out;
+}
+
+// Giriş yapan bireysel kullanıcının asistan kaydını bulur
+function pt_oturum_kisisi($d) {
+    $kul = trim((string)($_SESSION['kullanici'] ?? ''));
+    $isim = trim((string)($_SESSION['isim'] ?? ''));
+    foreach ($d['asistanlar'] as $a) {
+        if ($kul !== '' && !empty($a['kullanici']) && strcasecmp($a['kullanici'], $kul) === 0) return $a;
+    }
+    if ($isim !== '') {
+        $hedef = kat_katla($isim);
+        foreach ($d['asistanlar'] as $a) {
+            if (kat_katla($a['ad']) === $hedef) return $a;
+        }
+    }
+    if ($kul !== '') {
+        foreach ($d['asistanlar'] as $a) {
+            if (kullanici_adi_uret($a['ad']) === strtolower($kul)) return $a;
+        }
+    }
+    return null;
+}
+
+// ---- Asistan profil formu ----
+// Asistanın kendi girdiği bilgiler onay beklemeden geçerlidir; her değişiklik d['profil_log'] içine yazılır (sonradan denetlenir).
+// Yalnızca yeni alanlar eklenir: kayıt 'profil' alanı, rotasyon kayıtları 'kaynak' => 'profil' ile işaretlenir.
+// Puantaj sorumlusunun daha önce girdiği başlangıç tarihi ve rotasyon kayıtlarına dokunulmaz (formda salt okunur görünür).
+const PT_PROFIL_NEREDE = ['klinik' => 'Klinikte', 'rotasyon' => 'Rotasyonda', 'asm' => 'Eğitim ASM\'de'];
+const PT_PROFIL_LOG_SINIR = 3000;
+
+function pt_profil_dolu($asistan) {
+    return !empty($asistan['profil']['tarih']);
+}
+
+// 0532 123 45 67, +90 532..., 532... → 05321234567; geçersizse ''
+function pt_telefon_norm($s) {
+    $r = preg_replace('/\D+/', '', (string)$s);
+    if (strlen($r) === 12 && strpos($r, '90') === 0) $r = '0' . substr($r, 2);
+    elseif (strlen($r) === 10 && $r[0] === '5') $r = '0' . $r;
+    return preg_match('/^05\d{9}$/', $r) ? $r : '';
+}
+function pt_telefon_goster($t) {
+    return preg_match('/^05(\d{2})(\d{3})(\d{2})(\d{2})$/', (string)$t, $m) ? "05{$m[1]} {$m[2]} {$m[3]} {$m[4]}" : (string)$t;
+}
+function pt_tarih_gecerli($s) {
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string)$s, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) return false;
+    return $s >= '2015-01-01' && $s <= date('Y-m-d', strtotime('+3 years'));
+}
+
+// Asistanın profildeki rotasyon kaydı (varsa) ve puantaj sorumlusunca girilmiş (kilitli) kayıtları.
+function pt_profil_rotasyon_durumu($d, $kid) {
+    $out = [];
+    foreach (PT_ROTASYONLAR as $kod => $_) $out[$kod] = ['profil' => null, 'kilitli' => []];
+    foreach ($d['rotasyonlar'] as $r) {
+        if (($r['kisi_id'] ?? '') !== $kid || !isset($out[$r['bolum'] ?? ''])) continue;
+        if (($r['kaynak'] ?? '') === 'profil') $out[$r['bolum']]['profil'] = $r;
+        else $out[$r['bolum']]['kilitli'][] = $r;
+    }
+    return $out;
+}
+
+function pt_profil_log(&$d, $kim, $a, $alan, $eski, $yeni) {
+    $d['profil_log'][] = ['zaman' => time(), 'kim' => (string)$kim, 'kisi_id' => $a['id'], 'ad' => $a['ad'], 'alan' => $alan, 'eski' => (string)$eski, 'yeni' => (string)$yeni];
+    if (count($d['profil_log']) > PT_PROFIL_LOG_SINIR) $d['profil_log'] = array_slice($d['profil_log'], -PT_PROFIL_LOG_SINIR);
+}
+
+// Profil formunu uygular. $g = [baslangic, tamam[kod], bas[kod], bit[kod], nerede, nerede_rot, asm_birim, telefon].
+// Hata varsa metin döner ve $d değişmez; başarıda null döner.
+function pt_profil_uygula(&$d, $kid, $g, $kim) {
+    $idx = null;
+    foreach ($d['asistanlar'] as $i => $a) if ($a['id'] === $kid) { $idx = $i; break; }
+    if ($idx === null) return 'Kaydınız bulunamadı.';
+    $once = $d;                                   // hata olursa geri dönmek için
+    $a = &$d['asistanlar'][$idx];
+    $hata = function ($m) use (&$d, $once) { $d = $once; return $m; };
+
+    // Başlangıç tarihi
+    $kilitliBas = trim((string)($a['baslangic'] ?? '')) !== '' && ($a['baslangic_kaynak'] ?? '') !== 'profil';
+    if (!$kilitliBas) {
+        $bas = trim((string)($g['baslangic'] ?? ''));
+        if (!pt_tarih_gecerli($bas)) return $hata('Başlangıç tarihini gün/ay/yıl olarak girin.');
+        if (($a['baslangic'] ?? '') !== $bas) {
+            pt_profil_log($d, $kim, $a, 'Başlangıç tarihi', $a['baslangic'] ?? '', $bas);
+            $a['baslangic'] = $bas; $a['baslangic_kaynak'] = 'profil';
+        }
+    }
+
+    // Tamamlanan rotasyonlar
+    $durum = pt_profil_rotasyon_durumu($d, $kid);
+    foreach (PT_ROTASYONLAR as $kod => $info) {
+        if ($durum[$kod]['kilitli']) continue;        // puantaj kaydında var: değiştirilmez
+        $var = $durum[$kod]['profil'];
+        $isaret = !empty($g['tamam'][$kod]);
+        if (!$isaret) {
+            if ($var) {
+                foreach ($d['rotasyonlar'] as $i => $r) if ($r['id'] === $var['id']) unset($d['rotasyonlar'][$i]);
+                $d['rotasyonlar'] = array_values($d['rotasyonlar']);
+                pt_profil_log($d, $kim, $a, $info['ad'] . ' rotasyonu', pt_tarih_tr($var['bas']) . ' – ' . pt_tarih_tr($var['plan_bitis']), 'kaldırıldı');
+            }
+            continue;
+        }
+        $rb = trim((string)($g['bas'][$kod] ?? '')); $rs = trim((string)($g['bit'][$kod] ?? ''));
+        if (!pt_tarih_gecerli($rb) || !pt_tarih_gecerli($rs)) return $hata($info['ad'] . ': işaretlediğiniz rotasyon için başlangıç ve bitiş tarihini girin.');
+        if ($rs < $rb) return $hata($info['ad'] . ': bitiş tarihi başlangıçtan önce olamaz.');
+        if ($var) {
+            if ($var['bas'] === $rb && $var['plan_bitis'] === $rs) continue;
+            foreach ($d['rotasyonlar'] as &$r) if ($r['id'] === $var['id']) { $r['bas'] = $rb; $r['plan_bitis'] = $rs; $r['elle_bitis'] = ''; }
+            unset($r);
+            pt_profil_log($d, $kim, $a, $info['ad'] . ' rotasyonu', pt_tarih_tr($var['bas']) . ' – ' . pt_tarih_tr($var['plan_bitis']), pt_tarih_tr($rb) . ' – ' . pt_tarih_tr($rs));
+        } else {
+            $d['rotasyonlar'][] = ['id' => bin2hex(random_bytes(4)), 'kisi_id' => $kid, 'bolum' => $kod, 'bas' => $rb, 'plan_bitis' => $rs,
+                                   'elle_bitis' => '', 'not' => 'Asistan profilinden', 'kaynak' => 'profil'];
+            pt_profil_log($d, $kim, $a, $info['ad'] . ' rotasyonu', '', pt_tarih_tr($rb) . ' – ' . pt_tarih_tr($rs));
+        }
+    }
+
+    // Şu an nerede + Eğitim ASM birimi + telefon (yalnızca profilde saklanır)
+    $nerede = (string)($g['nerede'] ?? '');
+    if (!isset(PT_PROFIL_NEREDE[$nerede])) return $hata('"Şu an nerede" seçeneğini işaretleyin.');
+    $nrot = (string)($g['nerede_rot'] ?? '');
+    if ($nerede === 'rotasyon' && !isset(PT_ROTASYONLAR[$nrot])) return $hata('Şu an hangi rotasyonda olduğunuzu seçin.');
+    if ($nerede !== 'rotasyon') $nrot = '';
+    $asm = (string)($g['asm_birim'] ?? '');
+    if ($asm !== '' && !in_array($asm, PT_ASM_BIRIMLER, true)) return $hata('Geçerli bir Eğitim ASM birimi seçin.');
+    if ($nerede === 'asm' && $asm === '') return $hata('Eğitim ASM\'de olduğunuzu işaretlediniz; birimi seçin.');
+    $tel = pt_telefon_norm($g['telefon'] ?? '');
+    if ($tel === '') return $hata('Cep telefonunu 05XX XXX XX XX biçiminde girin.');
+
+    $eskiP = $a['profil'] ?? [];
+    $yeniP = ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm, 'telefon' => $tel, 'tarih' => time(), 'guncelleyen' => (string)$kim];
+    $etiket = function ($p) {
+        $n = $p['nerede'] ?? ''; if ($n === '') return '';
+        return PT_PROFIL_NEREDE[$n] . (($p['nerede_rot'] ?? '') !== '' ? ': ' . pt_rotasyon_kisa_ad($p['nerede_rot']) : '');
+    };
+    if ($etiket($eskiP) !== $etiket($yeniP)) pt_profil_log($d, $kim, $a, 'Şu an nerede', $etiket($eskiP), $etiket($yeniP));
+    if (($eskiP['asm_birim'] ?? '') !== $asm) pt_profil_log($d, $kim, $a, 'Eğitim ASM birimi', $eskiP['asm_birim'] ?? '', $asm);
+    if (($eskiP['telefon'] ?? '') !== $tel) pt_profil_log($d, $kim, $a, 'Cep telefonu', '', 'güncellendi');   // numara kayda yazılmaz
+    if (!pt_profil_dolu($a)) pt_profil_log($d, $kim, $a, 'Profil formu', '', 'ilk kez dolduruldu');
+    $a['profil'] = $yeniP;
+    return null;
 }
 
 // Seçili ay için 3 resmi belgenin tüm satır ve toplamlarını tek kaynaktan hesaplar

@@ -5,7 +5,7 @@
 //   .htasistanlar.php  → bireysel asistan ve puantaj sorumlusu hesapları
 //   .htyonetici.php    → ana yönetici hesabı (site sahibi / admin)
 //   .htyoneticiler.php → başasistan ve hoca (öğretim üyesi) hesapları
-//   .htpuantaj.php     → puantaj, rotasyon ve Eğitim ASM verileri
+//   .htpuantaj.php     → puantaj, rotasyon, Eğitim ASM verileri ve asistan profil formu bilgileri (telefon dahil) + değişiklik kaydı
 // Bireysel hesaplar ilk girişte (ve şifre sıfırlanınca) sifre.php'den kendi şifresini belirlemek zorundadır.
 //   .htkalici.php   → kalıcı girişler ("bu cihazda oturumu açık tut"): belirteç özeti → hesap; aşağıda "Kalıcı giriş"
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
@@ -366,10 +366,25 @@ function kullanici_adlari_oner($isimListesi, $mevcutIsimler = [], $mevcutKullani
     return $onerilen;
 }
 
-function giris_sart($yonetici = false, $sifre_sayfasi = false) {
+// Bireysel asistan hesabı şifresini belirledikten sonra profil formunu (profil.php) doldurmak zorunda mı?
+// Profili boş olan mevcut asistanlar da bir sonraki girişte yönlendirilir. Doldurunca ya da "Şimdilik geç" denince
+// oturum boyunca bir daha sorulmaz (geçilirse bir sonraki girişte yine sorulur). Hesabı puantaj listesiyle eşleşmeyen
+// ve ismi olmayan hesaplar için form açılmaz.
+function profil_gerekli() {
+    if (empty($_SESSION['ok']) || empty($_SESSION['ek']) || hesap_yetki() !== 'asistan' || sifre_degismeli()) return false;
+    if (!empty($_SESSION['profil_tamam']) || !empty($_SESSION['profil_gec'])) return false;
+    require_once __DIR__ . '/puantaj-motor.php';
+    $ben = pt_oturum_kisisi(pt_oku());
+    if (!$ben) return trim((string)($_SESSION['isim'] ?? '')) !== '';
+    if (pt_profil_dolu($ben)) { $_SESSION['profil_tamam'] = true; return false; }
+    return true;
+}
+
+function giris_sart($yonetici = false, $sifre_sayfasi = false, $profil_sayfasi = false) {
     $r = rol();
     if (!$r) { header('Location: ./'); exit; }
     if (!$sifre_sayfasi && sifre_degismeli()) { header('Location: sifre.php'); exit; }
+    if (!$sifre_sayfasi && !$profil_sayfasi && profil_gerekli()) { header('Location: profil.php'); exit; }
     if ($yonetici && $r !== 'yonetici') { http_response_code(403); exit('Bu sayfa yalnızca yönetici hesabına açıktır.'); }
 }
 
