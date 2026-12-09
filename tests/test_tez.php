@@ -207,6 +207,17 @@ tz_alanlari_uygula($t, ['konu' => 'A', 'atanma' => '2026-04-01'], $hocaD);
 assert_eq(count($t['log']), 3, 'Yalnızca değişen alanlar günlüğe yazılır');
 assert_eq($t['log'][2]['eski'] . '>' . $t['log'][2]['yeni'], '2026-03-01>2026-04-01', 'Günlük eski/yeni değeri tutar');
 
+// ---- Sonuç: yalnız danışman ve admin ----
+$t = tz_bos(); $t['danismanlar'] = ['hoca1'];
+assert_true(tz_alanlari_uygula($t, ['sonuc' => 'kabul'], $asiBen) !== '', 'Asistan sonuç giremez');
+assert_true(tz_alanlari_uygula($t, ['sonuc_tarihi' => '2027-01-01'], $asiBen) !== '', 'Asistan sonuç tarihi giremez');
+assert_true(tz_alanlari_uygula($t, ['konu' => 'K', 'sonuc' => 'ret'], $asiBen) !== '' && $t['konu'] === '' && $t['sonuc'] === '', 'Reddedilen kayıtta hiçbir alan uygulanmaz');
+assert_eq(tz_alanlari_uygula($t, ['konu' => 'K', 'sonuc' => ''], $asiBen), '', 'Asistan sonucu değiştirmeden diğer alanları kaydeder');
+assert_eq(tz_alanlari_uygula($t, ['sonuc' => 'duzeltme', 'sonuc_tarihi' => '2027-01-01'], $hocaD), '', 'Danışman sonuç girer');
+assert_eq($t['sonuc'], 'duzeltme', 'Danışmanın sonucu uygulanır');
+assert_true(tz_alanlari_uygula($t, ['sonuc' => 'kabul'], $asiBen) !== '' && $t['sonuc'] === 'duzeltme', 'Asistan girilmiş sonucu değiştiremez');
+assert_eq(tz_alanlari_uygula($t, ['sonuc' => 'kabul'], $admin), '', 'Admin sonuç girer');
+
 // ---- Depolama: JSON kilitli dosya; puantaj dosyasına dokunulmaz ----
 assert_true(!is_file(PUANTAJ_CFG), 'Test ortamında puantaj dosyası yok (yazılmamalı)');
 tz_yaz(function (&$d) { $t = tz_tez($d, 'A1'); $t['konu'] = 'Kalıcı konu'; $d['tezler']['A1'] = $t; });

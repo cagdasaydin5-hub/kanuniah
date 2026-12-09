@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         switch ($is) {
             case 'kaydet':
                 [$temiz, $h] = tz_alanlari_dogrula($_POST);
-                if ($h === '') tz_alanlari_uygula($t, $temiz, $kim);
+                if ($h === '') $h = tz_alanlari_uygula($t, $temiz, $kim);
                 break;
             case 'danisman':
                 $h = tz_danisman_kaydet($t, (array)($_POST['danisman'] ?? []), $kim);
@@ -188,6 +188,9 @@ if ($t['sonuc'] === 'ret') $sure .= '<tr><td><b>Ret</b><br><small class="muted">
 $ti = function ($k, $ad) use ($t) { return '<label>' . e($ad) . '<input type="date" name="' . $k . '" value="' . e($t[$k]) . '"></label>'; };
 $sonSec = '';
 foreach (TZ_SONUCLAR as $k => $ad) $sonSec .= '<option value="' . e($k) . '"' . ($t['sonuc'] === $k ? ' selected' : '') . '>' . e($ad) . '</option>';
+$sonucAlani = tz_sonuc_yetkisi($kim)
+    ? '<label>Sonuç<select name="sonuc">' . $sonSec . '</select></label>' . $ti('sonuc_tarihi', 'Sonuç tarihi')
+    : '<div><b>Sonuç:</b> ' . e(TZ_SONUCLAR[$t['sonuc']] ?? '') . ($t['sonuc_tarihi'] !== '' ? ' · ' . e(tz_tr($t['sonuc_tarihi'])) : '') . '<br><small class="muted">Sonucu yalnızca danışman ve admin girer.</small></div>';
 $bilgi = '<form class="tz" method="post" action="' . e($bag) . '">' . $tok . '<input type="hidden" name="is" value="kaydet">
   <fieldset><legend>Tez bilgileri</legend>
     <label>Tez konusu<input type="text" name="konu" value="' . e($t['konu']) . '" maxlength="300"></label>
@@ -198,7 +201,7 @@ $bilgi = '<form class="tz" method="post" action="' . e($bag) . '">' . $tok . '<i
   </fieldset>
   <fieldset><legend>Jüri ve sonuç</legend>
     <label>Jüri (asıl ve yedek üyeler)<textarea name="juri" maxlength="1000">' . e($t['juri']) . '</textarea></label>
-    <div class="iki">' . $ti('savunma', 'Savunma tarihi') . '<label>Sonuç<select name="sonuc">' . $sonSec . '</select></label>' . $ti('sonuc_tarihi', 'Sonuç tarihi') . '</div>
+    <div class="iki">' . $ti('savunma', 'Savunma tarihi') . $sonucAlani . '</div>
     <div class="iki">' . $ti('duzeltme_son', 'Düzeltme son tarihi') . $ti('duzeltme_teslim', 'Düzeltilmiş tezin teslim tarihi') . '</div>
     <small class="muted">Düzeltme son tarihi boş bırakılırsa sonuç tarihinden 6 ay sonrası kullanılır.</small>
   </fieldset>

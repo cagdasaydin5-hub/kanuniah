@@ -321,13 +321,21 @@ function tz_danisman_kaydet(&$t, $secilen, $kim, $hocalar = null) {
     return '';
 }
 
-// Alan güncellemesi (asistan, danışman ya da admin). Değişen alanlar günlüğe yazılır.
+// Tez sonucu (kabul / düzeltme / ret) ve sonuç tarihi: yalnız danışman ve admin girer; asistan görür, değiştiremez.
+const TZ_SONUC_ALANLARI = ['sonuc', 'sonuc_tarihi'];
+function tz_sonuc_yetkisi($kim) { return in_array($kim['rol'] ?? '', ['hoca', 'admin'], true); }
+
+// Alan güncellemesi. Değişen alanlar günlüğe yazılır. Hata metni ya da '' döner; hata varsa hiçbir alan uygulanmaz.
 function tz_alanlari_uygula(&$t, $temiz, $kim) {
+    if (!tz_sonuc_yetkisi($kim)) {
+        foreach (TZ_SONUC_ALANLARI as $k) if (array_key_exists($k, $temiz) && $temiz[$k] !== $t[$k]) return 'Tez sonucunu yalnızca danışman ve admin girebilir.';
+    }
     foreach ($temiz as $k => $v) {
         if ($t[$k] === $v) continue;
         tz_log($t, $kim['kullanici'], $k, $t[$k], $v);
         $t[$k] = $v;
     }
+    return '';
 }
 
 // ---- İzlem ve notlar ----
