@@ -283,6 +283,18 @@ function ortak_asistan() { return hesap_yetki() === 'ortak'; }
 // Bireysel hesap ilk girişinde (ya da şifresi sıfırlandığında) yeni şifre belirlemek zorunda mı?
 function sifre_degismeli() { return !empty($_SESSION['ok']) && !empty($_SESSION['ek']) && !empty($_SESSION['ilk']); }
 
+// Bireysel "asistan" yetkili hesap mı? (Ortak, admin, başasistan, hoca ve puantaj sorumlusu profil formu görmez.)
+function asistan_profilli_hesap() { return hesap_yetki() === 'asistan' && !empty($_SESSION['ek']); }
+
+// Asistan profili henüz doldurulmamışsa true (şifresini belirlemiş asistan bir sonraki girişte profil.php'ye gider).
+// Sonuç oturumda tutulur; "Şimdilik geç" yalnızca bu oturum için ertelemedir.
+function profil_gerekli() {
+    if (!asistan_profilli_hesap() || !empty($_SESSION['profil_ok']) || !empty($_SESSION['profil_atla'])) return false;
+    require_once __DIR__ . '/puantaj-motor.php';
+    if (pt_profil_dolu_mu(pt_oku(), (string)($_SESSION['kullanici'] ?? ''))) { $_SESSION['profil_ok'] = 1; return false; }
+    return true;
+}
+
 // Oturumu açan hesabın kaydı.
 function oturum_hesabi() {
     $ad = $_SESSION['kullanici'] ?? null;
@@ -366,10 +378,11 @@ function kullanici_adlari_oner($isimListesi, $mevcutIsimler = [], $mevcutKullani
     return $onerilen;
 }
 
-function giris_sart($yonetici = false, $sifre_sayfasi = false) {
+function giris_sart($yonetici = false, $sifre_sayfasi = false, $profil_sayfasi = false) {
     $r = rol();
     if (!$r) { header('Location: ./'); exit; }
     if (!$sifre_sayfasi && sifre_degismeli()) { header('Location: sifre.php'); exit; }
+    if (!$sifre_sayfasi && !$profil_sayfasi && profil_gerekli()) { header('Location: profil.php'); exit; }
     if ($yonetici && $r !== 'yonetici') { http_response_code(403); exit('Bu sayfa yalnızca yönetici hesabına açıktır.'); }
 }
 

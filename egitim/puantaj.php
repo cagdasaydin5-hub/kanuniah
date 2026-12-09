@@ -753,7 +753,7 @@ if ($sekme === 'rotasyon') {
             . '<td>' . e($rs['bolum_resmi']) . '</td>'
             . '<td class="mono">' . e(pt_tarih_tr($rs['ay_bas'])) . '</td>'
             . '<td class="mono"><b>' . e(pt_tarih_tr($rs['ay_bit'])) . '</b><br><small class="muted">Genel bitiş: ' . e(pt_tarih_tr($rot['bitis'])) . '</small></td>'
-            . '<td>' . $uzNot . '</td>'
+            . '<td>' . $uzNot . pt_profil_not($rot['kaynak'] ?? '', $rot['giren'] ?? '', $rot['zaman'] ?? 0) . '</td>'
             . $duzHuc
             . '</tr>';
     }
@@ -969,7 +969,7 @@ if ($sekme === 'kisiler') {
                 . '<td><input name="ad" form="' . $fid . '" value="' . e($a['ad']) . '" required style="min-width:170px"></td>'
                 . '<td><input name="tc" form="' . $fid . '" value="' . e($a['tc'] ?? '') . '" placeholder="11 hane" maxlength="11" class="mono" style="width:125px"></td>'
                 . '<td><input name="kullanici" form="' . $fid . '" value="' . e($a['kullanici'] ?? '') . '" placeholder="ad.soyad" class="mono" style="width:140px"></td>'
-                . '<td><input type="date" name="baslangic" form="' . $fid . '" value="' . e($a['baslangic'] ?? '') . '"></td>'
+                . '<td><input type="date" name="baslangic" form="' . $fid . '" value="' . e($a['baslangic'] ?? '') . '">' . pt_profil_kisi_not($a) . '</td>'
                 . '<td><select name="durum" form="' . $fid . '"><option value="aktif"' . (($a['durum'] ?? 'aktif') === 'aktif' ? ' selected' : '') . '>Aktif</option><option value="ayrildi"' . (($a['durum'] ?? '') === 'ayrildi' ? ' selected' : '') . '>Ayrıldı / Uzman</option></select>'
                 . '<input type="date" name="ayrilis" form="' . $fid . '" value="' . e($a['ayrilis'] ?? '') . '" title="Ayrılış tarihi" style="width:130px;margin-left:4px"></td>'
                 . '<td class="pt-aksiyon"><form id="' . $fid . '" method="post" style="display:inline"><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="ay" value="' . e($ym) . '"><input type="hidden" name="sekme" value="kisiler"><input type="hidden" name="id" value="' . e($a['id']) . '">'
@@ -979,7 +979,7 @@ if ($sekme === 'kisiler') {
         } else {
             // Hoca görünümünde T.C. numarası maskeli gösterilir
             $tcMask = !empty($a['tc']) ? (substr($a['tc'], 0, 3) . '*****' . substr($a['tc'], -3)) : '—';
-            $kSatir .= '<tr><td class="mono">' . (int)($a['sira'] ?? ($idx + 1)) . '</td><td><b>' . e($a['ad']) . '</b></td><td class="mono">' . e($tcMask) . '</td><td class="mono">' . e($a['kullanici'] ?: '—') . '</td><td>' . e($a['baslangic'] ? pt_tarih_tr($a['baslangic']) : '—') . '</td><td>' . e(($a['durum'] ?? 'aktif') === 'aktif' ? 'Aktif' : 'Ayrıldı') . '</td></tr>';
+            $kSatir .= '<tr><td class="mono">' . (int)($a['sira'] ?? ($idx + 1)) . '</td><td><b>' . e($a['ad']) . '</b></td><td class="mono">' . e($tcMask) . '</td><td class="mono">' . e($a['kullanici'] ?: '—') . '</td><td>' . e($a['baslangic'] ? pt_tarih_tr($a['baslangic']) : '—') . pt_profil_kisi_not($a) . '</td><td>' . e(($a['durum'] ?? 'aktif') === 'aktif' ? 'Aktif' : 'Ayrıldı') . '</td></tr>';
         }
     }
     if ($kSatir === '') $kSatir = '<tr><td colspan="' . ($duzenle ? 7 : 6) . '" class="muted">Henüz kayıtlı asistan yok.</td></tr>';
