@@ -88,6 +88,8 @@ function pt_dosya($yaz, $cb) {
     $s = (string)stream_get_contents($h);
     $i = strpos($s, "\n");
     $okunan = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
+    // Başlıktan sonrası doluyken çözülemiyorsa dosya bozuktur: boş sayıp üzerine yazmak tüm veriyi silerdi.
+    $bozuk = $i !== false && trim(substr($s, $i + 1)) !== '' && !is_array(json_decode(substr($s, $i + 1), true));
     $d = array_replace_recursive(pt_bos_veri(), is_array($okunan) ? $okunan : []);
     // Dizi listeleri recursive merge ile bozulmasın diye düz ata
     foreach (['asistanlar', 'rotasyonlar', 'asm_atama', 'izinler', 'ay_teyit', 'ay_ayar'] as $k) {
@@ -95,7 +97,7 @@ function pt_dosya($yaz, $cb) {
     }
     $once = json_encode($d, JSON_UNESCAPED_UNICODE);
     $sonuc = $cb($d);
-    if ($yaz) {
+    if ($yaz && !$bozuk) {
         $sonra = json_encode($d, JSON_UNESCAPED_UNICODE);
         if ($sonra !== $once) {
             rewind($h); ftruncate($h, 0);
@@ -978,4 +980,121 @@ function pt_aktar_asm_xlsx(&$d, $dosya, $ym) {
         }
     }
     return $eklenen;
+}
+
+
+// ---- Asistan profili (profil.php) ----
+// Bireysel asistan kendi başlangıç tarihini, tamamladığı rotasyonları ve şu anki yerini girer; onaysız doğrudan
+// asistan kaydına (baslangic) ve rotasyonlar listesine işlenir. Puantaj eşleşmesi asistan kaydındaki "kullanici" alanıyla yapılır.
+// Kim girdi / ne zaman: asistan kaydında 'profil' {giren, zaman, nerede, onceki_baslangic}, rotasyon kaydında kaynak='profil', giren, zaman.
+function pt_tarih_gecerli($s) {
+    return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string)$s, $m) && checkdate((int)$m[2], (int)$m[3], (int)$m[1]) && $m[1] >= 2000;
+}
+
+// Hesaba bağlı asistan kaydının indeksi; yoksa null. İlk eşleşmede (kullanici boş kayıt; ad ya da otomatik kullanıcı adı uyuşuyorsa) kullanici alanı doldurulur.
+// Dönüş: [indeks|null, hata|'']. Aynı kişi başka hesaba bağlıysa hata döner (kayıt çoğaltılmaz, başkasınınki bağlanmaz).
+function pt_profil_kisi_bul(&$d, $kul, $isim) {
+    foreach ($d['asistanlar'] as $i => $a) {
+        if (!empty($a['kullanici']) && strcasecmp($a['kullanici'], $kul) === 0) return [$i, ''];
+    }
+    $hedef = trim((string)$isim) !== '' ? kat_katla($isim) : null;
+    foreach ($d['asistanlar'] as $i => $a) {
+        $uyar = ($hedef !== null && kat_katla($a['ad']) === $hedef) || kullanici_adi_uret($a['ad']) === strtolower($kul);
+        if (!$uyar) continue;
+        if (!empty($a['kullanici'])) return [null, 'Adınıza kayıtlı puantaj kaydı başka bir hesaba bağlı. Yöneticiye bildirin.'];
+        $d['asistanlar'][$i]['kullanici'] = $kul;
+        return [$i, ''];
+    }
+    return [null, ''];
+}
+
+// Profil tamam sayılır: kayıt hesaba bağlı ve (profil formu doldurulmuş ya da başlangıç tarihi zaten var).
+function pt_profil_dolu_mu($d, $kul) {
+    foreach ($d['asistanlar'] as $a) {
+        if (!empty($a['kullanici']) && strcasecmp($a['kullanici'], $kul) === 0) return !empty($a['profil']['zaman']) || !empty($a['baslangic']);
+    }
+    return false;
+}
+
+// $g: ['ad','baslangic','rot'=>[kod=>['tam','bas','bit']],'nerede','nerede_rot','nerede_asm']
+// Dönüş: [tamam(bool), mesaj]. Hata varsa $d'ye hiçbir şey yazılmaz.
+function pt_profil_kaydet(&$d, $kul, $isim, $g, $zaman = null, $bugun = null) {
+    $zaman = $zaman ?? time();
+    $bugun = $bugun ?? date('Y-m-d', $zaman);
+    $bas0 = trim((string)($g['baslangic'] ?? ''));
+    if (!pt_tarih_gecerli($bas0) || $bas0 > $bugun) return [false, 'Asistanlık başlangıç tarihini geçerli bir tarih olarak girin (bugünden sonra olamaz).'];
+    $nerede = in_array($g['nerede'] ?? '', ['klinik', 'rotasyon', 'asm'], true) ? $g['nerede'] : '';
+    if ($nerede === '') return [false, 'Şu an nerede çalıştığınızı seçin.'];
+    $nRot = $nerede === 'rotasyon' ? (string)($g['nerede_rot'] ?? '') : '';
+    if ($nerede === 'rotasyon' && !isset(PT_ROTASYONLAR[$nRot])) return [false, 'Şu an hangi rotasyonda olduğunuzu seçin.'];
+    $nAsm = ($nerede === 'asm' && in_array($g['nerede_asm'] ?? '', PT_ASM_BIRIMLER, true)) ? $g['nerede_asm'] : '';
+
+    // Önce hepsini doğrula (hata olursa kayda dokunma)
+    $plan = [];   // kod => ['bas','bit'] yazılacak, null = kendi girdiği kaydı kaldır
+    foreach (PT_ROTASYONLAR as $kod => $info) {
+        $r = $g['rot'][$kod] ?? [];
+        $tam = !empty($r['tam']);
+        $bas = trim((string)($r['bas'] ?? '')); $bit = trim((string)($r['bit'] ?? ''));
+        $suan = $kod === $nRot;
+        if ($tam && $suan) return [false, $info['ad'] . ': hem tamamlandı hem şu an burada olamaz.'];
+        if (!$tam && !$suan) { $plan[$kod] = null; continue; }
+        if (!pt_tarih_gecerli($bas)) return [false, $info['ad'] . ': başlangıç tarihini girin.'];
+        if ($bas < $bas0) return [false, $info['ad'] . ': başlangıç, asistanlık başlangıcından önce olamaz.'];
+        if ($tam) {
+            if (!pt_tarih_gecerli($bit) || $bit < $bas) return [false, $info['ad'] . ': bitiş tarihi başlangıçtan önce olamaz.'];
+            if ($bit > $bugun) return [false, $info['ad'] . ': tamamlandı işaretli rotasyonun bitişi bugünden sonra olamaz.'];
+        } elseif ($bit === '') {
+            $bit = pt_ay_ekle($bas, $info['ay']);
+        } elseif (!pt_tarih_gecerli($bit) || $bit < $bas) {
+            return [false, $info['ad'] . ': bitiş tarihi başlangıçtan önce olamaz.'];
+        }
+        $plan[$kod] = ['bas' => $bas, 'bit' => $bit];
+    }
+
+    [$i, $hata] = pt_profil_kisi_bul($d, $kul, $isim);
+    if ($hata !== '') return [false, $hata];
+    if ($i === null) {
+        $ad = ad_bas(trim((string)$isim) !== '' ? $isim : (string)($g['ad'] ?? ''));
+        if (count(explode(' ', $ad)) < 2) return [false, 'Ad ve soyadınızı yazın.'];
+        foreach ($d['asistanlar'] as $a) if (kat_katla($a['ad']) === kat_katla($ad)) return [false, 'Bu adla bir puantaj kaydı zaten var. Yöneticiye bildirin.'];
+        $d['asistanlar'][] = ['id' => bin2hex(random_bytes(4)), 'ad' => $ad, 'kullanici' => $kul, 'tc' => '', 'baslangic' => '',
+            'ayrilis' => '', 'durum' => 'aktif', 'sira' => count($d['asistanlar']) + 1];
+        $i = count($d['asistanlar']) - 1;
+    }
+    $kid = $d['asistanlar'][$i]['id'];
+    $once = (string)($d['asistanlar'][$i]['baslangic'] ?? '');
+    $profil = ['giren' => $kul, 'zaman' => $zaman, 'nerede' => $nerede];
+    if ($nRot !== '') $profil['nerede_rot'] = $nRot;
+    if ($nAsm !== '') $profil['nerede_asm'] = $nAsm;
+    if ($once !== '' && $once !== $bas0) $profil['onceki_baslangic'] = $once;
+    $d['asistanlar'][$i]['baslangic'] = $bas0;
+    $d['asistanlar'][$i]['profil'] = $profil;
+
+    $atlanan = [];
+    foreach ($plan as $kod => $p) {
+        $kendi = null; $baska = false;
+        foreach ($d['rotasyonlar'] as $j => $r) {
+            if ($r['kisi_id'] !== $kid || $r['bolum'] !== $kod) continue;
+            if (($r['kaynak'] ?? '') === 'profil') $kendi = $j; else $baska = true;
+        }
+        if ($baska) { if ($p !== null) $atlanan[] = PT_ROTASYONLAR[$kod]['ad']; continue; }   // puantaj sorumlusunun kaydına dokunulmaz
+        if ($p === null) { if ($kendi !== null) unset($d['rotasyonlar'][$kendi]); continue; }
+        $kayit = ['id' => $kendi !== null ? $d['rotasyonlar'][$kendi]['id'] : bin2hex(random_bytes(4)), 'kisi_id' => $kid, 'bolum' => $kod,
+            'bas' => $p['bas'], 'plan_bitis' => $p['bit'], 'elle_bitis' => '', 'not' => '', 'kaynak' => 'profil', 'giren' => $kul, 'zaman' => $zaman];
+        if ($kendi !== null) $d['rotasyonlar'][$kendi] = $kayit; else $d['rotasyonlar'][] = $kayit;
+    }
+    $d['rotasyonlar'] = array_values($d['rotasyonlar']);
+    return [true, 'Profiliniz kaydedildi.' . ($atlanan ? ' Puantaj sorumlusunun zaten girdiği rotasyonlar değiştirilmedi: ' . implode(', ', $atlanan) . '.' : '')];
+}
+
+// Puantaj sayfasında "bunu asistan kendisi girdi" notu (kim, ne zaman) ve varsa asistanın önceki başlangıç tarihi.
+function pt_profil_not($kaynak, $giren, $zaman) {
+    if ($kaynak !== 'profil') return '';
+    return '<br><small class="muted">Asistan girdi: ' . e($giren) . ' · ' . e(date('d.m.Y H:i', (int)$zaman)) . '</small>';
+}
+function pt_profil_kisi_not($a) {
+    $p = $a['profil'] ?? null;
+    if (empty($p['zaman'])) return '';
+    $ek = !empty($p['onceki_baslangic']) ? ' (önceki: ' . pt_tarih_tr($p['onceki_baslangic']) . ')' : '';
+    return '<br><small class="muted">Asistan girdi: ' . e($p['giren'] ?? '') . ' · ' . e(date('d.m.Y H:i', (int)$p['zaman'])) . e($ek) . '</small>';
 }
