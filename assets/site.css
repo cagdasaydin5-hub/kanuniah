@@ -589,3 +589,36 @@ a.koordinat:hover,a.koordinat:focus-visible{text-decoration:underline;text-under
 /* balon yapının altına açıldığında ok yukarıyı gösterir */
 .siluet .balon.alt{transform:translate(-50%,0)}
 .siluet .balon.alt:after{bottom:auto;top:-6px;border-top:0;border-bottom:6px solid #7CC0EA}
+
+/* ---------- hesaplar ve puantaj-rotasyon-eğitim ASM (egitim/hesaplar.php, puantaj.php) ---------- */
+.pt-ustbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+.pt-indir{display:flex;flex-wrap:wrap;gap:6px}
+.pt-indir-btn{font-weight:600;border-color:var(--pine);color:var(--pine)}
+.pt-sekmeler{margin:0 0 16px;display:flex;flex-wrap:wrap;gap:6px}
+.pt-sekmeler .chip.secili{background:var(--pine);color:#fff;border-color:var(--pine);font-weight:600}
+.pt-rozet{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.pt-rozet.tamam{background:var(--pine-soft);color:var(--pine);border-color:var(--pine)}
+.pt-rozet.etkin{background:#E8F1FA;color:var(--deniz);border-color:var(--deniz)}
+.pt-rozet.uyari{background:#FFF4E5;color:#9A4B00;border-color:#E0A86B}
+.pt-satir-form{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pt-satir-form input,.pt-satir-form select,table.asi td input,table.asi td select{font:inherit;font-size:13.5px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pt-kucuk-sec{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+td.pt-aksiyon{white-space:nowrap}
+table.pt-izgara{font-size:12.5px}
+table.pt-izgara th,table.pt-izgara td{padding:4px 4px;text-align:center}
+table.pt-izgara td.pt-ad{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--surface);z-index:1}
+table.pt-izgara th.pt-tatil,table.pt-izgara td.pt-tatil{background:var(--sunk);color:var(--muted)}
+table.pt-izgara th.pt-yarim,table.pt-izgara td.pt-yarim{background:#FFF8E1}
+table.pt-izgara td.pt-asm{background:var(--pine-soft);color:var(--pine);font-weight:600}
+table.pt-izgara td.pt-izin{background:#FFF0D6;color:#8D3B00;font-weight:700}
+table.pt-izgara tr.pt-asil-asm td.pt-ad{border-left:3px solid var(--pine)}
+table.pt-matris th,table.pt-matris td{text-align:center;font-size:13px;padding:6px 5px}
+table.pt-matris td:first-child,table.pt-matris th:first-child{text-align:left;white-space:nowrap}
+table.pt-matris td.pt-m-tamam{background:var(--pine-soft);color:var(--pine);font-weight:700}
+table.pt-matris td.pt-m-aktif{background:#E8F1FA;color:var(--deniz);font-weight:600}
+table.pt-matris td.pt-m-plan{background:#FFF8E1;color:#8D5B00}
+.pt-gun-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px}
+.pt-gun-kutu{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px}
+.pt-gun-kutu.tam{background:var(--sunk);border-color:#B3261E}
+.pt-gun-kutu.yarim{background:#FFF8E1;border-color:#D99B26}
+.pt-gun-kutu select{font:inherit;font-size:12.5px;padding:3px 5px;border:1px solid var(--line);border-radius:5px;background:var(--surface)}

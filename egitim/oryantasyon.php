@@ -4,9 +4,11 @@
 //   Sıra kişiye göre otomatik seçilir: bir poliklinikte aynı gün en fazla POL_SINIR kişi.
 //   Yönetici bir kişinin sırasını elle de sabitleyebilir; sabit sıralar önce yerleşir, otomatikler başlangıç tarihine göre dizilir.
 // Veri depoda değil, sunucuda durur: egitim/arsiv/.oryantasyon.json. Sunumlar: egitim/arsiv/Oryantasyon/.
-require __DIR__ . '/ortak.php';
-giris_sart();
-arsiv_hazirla();
+if (!defined('PT_TEST_MOD')) {
+    require __DIR__ . '/ortak.php';
+    giris_sart();
+    arsiv_hazirla();
+}
 
 const OR_JSON = ARSIV . '/.oryantasyon.json';
 const OR_KLASOR = 'Oryantasyon';
@@ -18,7 +20,7 @@ const BLOK = [
 ];
 const SIRALAR = ['EOA', 'EAO', 'OEA', 'AEO', 'OAE', 'AOE']; // ilki varsayılan
 
-if (!is_dir(tam_yol(OR_KLASOR))) @mkdir(tam_yol(OR_KLASOR), 0755, true);
+if (!defined('PT_TEST_MOD') && !is_dir(tam_yol(OR_KLASOR))) @mkdir(tam_yol(OR_KLASOR), 0755, true);
 
 function or_oku() { $d = is_file(OR_JSON) ? json_decode(file_get_contents(OR_JSON), true) : null; return is_array($d) ? $d + ['kisiler' => []] : ['kisiler' => []]; }
 function or_yaz($d) { $d['guncelleme'] = time(); return file_put_contents(OR_JSON, json_encode($d, JSON_UNESCAPED_UNICODE), LOCK_EX) !== false; }
@@ -28,6 +30,14 @@ function gun_ekle($ymd, $n) { return date('Y-m-d', strtotime(sprintf("%s %+d day
 function bloklar($bas, $sira) {
     $out = []; $t = $bas;
     foreach (str_split($sira) as $k) { $n = BLOK[$k]['hafta'] * 7; $out[] = [$k, $t, gun_ekle($t, $n - 1)]; $t = gun_ekle($t, $n); }
+    return $out;
+}
+// Aynı sırayı hafta hafta açar: [[kod, hafta başı, hafta sonu(dahil)], …] (2 haftalık blok iki satır olur)
+function hafta_hafta($bas, $sira) {
+    $out = [];
+    foreach (bloklar($bas, $sira) as [$k, $b, $s]) {
+        for ($t = $b; $t <= $s; $t = gun_ekle($t, 7)) $out[] = [$k, $t, min($s, gun_ekle($t, 6))];
+    }
     return $out;
 }
 // Sınırlı birimlerde gün gün doluluk; $ekle verilirse sayar, yoksa aşımı döndürür.
@@ -180,14 +190,14 @@ function or_excel_uret($plan, $haftalar, $bugun) {
     $s1 = xlsx_sheet('Trabzon Kanuni EAH Aile Hekimliği — Oryantasyon Haftalık Özet', $alt, [26, 14, 32, 32, 36], $hSatir);
 
     // Sayfa 2: Kişi Bazlı Program
-    $kSatir = [['s' => 3, 'v' => ['Ad Soyad', 'Resmi Başlangıç', 'Oryantasyon Başlangıcı', '1. Blok', '2. Blok', '3. Blok', 'Durum']]];
+    $kSatir = [['s' => 3, 'v' => ['Ad Soyad', 'Resmi Başlangıç', 'Oryantasyon Başlangıcı', '1. Hafta', '2. Hafta', '3. Hafta', '4. Hafta', 'Durum']]];
     $aktif = []; $tamam = [];
     foreach ($plan as $k) {
         $bl = bloklar($k['bas'], $k['hesap']);
         $son = is_sonu(end($bl)[2]);
         $bitti = $son < $bugun;
         $huc = [];
-        foreach ($bl as [$kod, $b, $s]) $huc[] = BLOK[$kod]['ad'] . "\n" . kisa_aralik($b, is_sonu($s));
+        foreach (hafta_hafta($k['bas'], $k['hesap']) as [$kod, $b, $s]) $huc[] = BLOK[$kod]['ad'] . "\n" . kisa_aralik($b, is_sonu($s));
         $row = ['s' => $bitti ? 5 : 0, 'v' => [
             $k['ad'],
             t($k['resmi'] ?? $k['bas']),
@@ -195,12 +205,13 @@ function or_excel_uret($plan, $haftalar, $bugun) {
             $huc[0] ?? '',
             $huc[1] ?? '',
             $huc[2] ?? '',
+            $huc[3] ?? '',
             $bitti ? 'Tamamlandı' : 'Devam ediyor',
         ]];
         if ($bitti) $tamam[] = $row; else $aktif[] = $row;
     }
     foreach (array_merge($aktif, array_reverse($tamam)) as $r) $kSatir[] = $r;
-    $s2 = xlsx_sheet('Trabzon Kanuni EAH Aile Hekimliği — Oryantasyon Kişi Bazlı Program', $alt, [24, 22, 22, 30, 30, 30, 14], $kSatir);
+    $s2 = xlsx_sheet('Trabzon Kanuni EAH Aile Hekimliği — Oryantasyon Kişi Bazlı Program', $alt, [24, 22, 22, 28, 28, 28, 28, 14], $kSatir);
 
     $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
@@ -270,6 +281,7 @@ function or_excel_uret($plan, $haftalar, $bugun) {
         'xl/worksheets/sheet2.xml' => $s2,
     ]);
 }
+if (defined('PT_TEST_MOD')) return;
 
 $mesaj = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
@@ -370,9 +382,9 @@ foreach ($plan as $k) {
     $bl = bloklar($k['bas'], $k['hesap']);
     $son = is_sonu(end($bl)[2]);
     $hucre = '';
-    foreach ($bl as $i => [$kod, $b, $s]) {
+    foreach (hafta_hafta($k['bas'], $k['hesap']) as $i => [$kod, $b, $s]) {
         $su = $b <= $bugun && $bugun <= $s;
-        $metin = '<span class="ak-et">' . ($i + 1) . '. blok</span>' . e(BLOK[$kod]['ad']) . '<br><small class="muted">' . e(t($b)) . ' – ' . e(t(is_sonu($s))) . '</small>';
+        $metin = '<span class="ak-et">' . ($i + 1) . '. hafta</span>' . e(BLOK[$kod]['ad']) . '<br><small class="muted">' . e(t($b)) . ' – ' . e(t(is_sonu($s))) . '</small>';
         $hucre .= '<td>' . ($su ? "<b>$metin</b>" : $metin) . '</td>';
     }
     if ($k['asim']) $uyari[] = $k['ad'];
@@ -387,7 +399,7 @@ foreach ($plan as $k) {
     $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($k['asim'] ? ' <small class="or-uyari">(poliklinik sınırı aşılıyor)</small>' : '') . '</td>' . $resmiHucre . $hucre . $islem . '</tr>';
     if ($son < $bugun) $biten = $satir . $biten; else $suren .= $satir;
 }
-$bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>1. blok</th><th>2. blok</th><th>3. blok</th>' . ($yon ? '<th>Sıra</th><th></th>' : '') . '</tr></thead>';
+$bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>1. hafta</th><th>2. hafta</th><th>3. hafta</th><th>4. hafta</th>' . ($yon ? '<th>Sıra</th><th></th>' : '') . '</tr></thead>';
 $tablo = $suren !== '' ? '<div class="tablewrap or-progwrap"><table class="asi">' . $bas . '<tbody>' . $suren . '</tbody></table></div>' : '<p class="empty">Şu an oryantasyonda kimse yok.</p>';
 $eski = $biten !== '' ? '<details class="kat"><summary><b>Tamamlananlar</b></summary><div class="tablewrap or-progwrap"><table class="asi">' . $bas . '<tbody>' . $biten . '</tbody></table></div></details>' : '';
 

@@ -3,16 +3,23 @@
 // Kişiye özgü hesaplar içindir: panelden açılan ek asistan / ek yönetici hesapları ve ana yönetici.
 // Ortak asistan hesabı (.htsifre.php) birçok kişice kullanıldığı için buradan değişmez; onu yönetici panelden değiştirir.
 require __DIR__ . '/ortak.php';
-giris_sart();
+giris_sart(false, true);
 
 const SIFRE_ENAZ = 8;
 const SIFRE_ENCOK = 72;      // bcrypt 72 bayttan sonrasını yok sayar
 const SIFRE_DENEME = 5;      // bu kadar yanlış mevcut şifreden sonra oturum kapanır
 
-function sifre_sayfa($govde) {
-    sayfa('Şifre değiştir', '
-  <div class="page-head"><div class="eyebrow"><a href="./">Eğitim</a> › Şifre değiştir</div><h1>Şifre değiştir</h1></div>' . $govde . '
-  <p><a class="chip" href="./">‹ Eğitim</a></p>');
+$zorunlu = sifre_degismeli();
+
+function sifre_sayfa($govde, $zorunlu = false) {
+    $alt = $zorunlu
+        ? '<p><a class="chip" href="./?cikis=1">Çıkış yap</a></p>'
+        : '<p><a class="chip" href="./">‹ Eğitim</a></p>';
+    $baslik = $zorunlu ? 'İlk giriş — Şifre belirle' : 'Şifre değiştir';
+    $ust = $zorunlu
+        ? '<div class="eyebrow">Güvenlik adımı</div><h1>Yeni şifrenizi belirleyin</h1><p class="lede">İlk girişinizde (ya da şifreniz sıfırlandığında) size verilen geçici şifreyi değiştirmeniz gerekir.</p>'
+        : '<div class="eyebrow"><a href="./">Eğitim</a> › Şifre değiştir</div><h1>Şifre değiştir</h1>';
+    sayfa($baslik, '<div class="page-head">' . $ust . '</div>' . $govde . $alt);
 }
 
 if (ortak_asistan()) sifre_sayfa('
@@ -42,17 +49,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (strcasecmp($yeni, $hesap['ad']) === 0) $don('Şifre kullanıcı adıyla aynı olamaz.');
 
     if ($hesap['ek']) {
-        $d = ek_hesaplar($hesap['dosya']);
-        if (!isset($d[$hesap['ad']])) $don('Hesap bulunamadı.');
-        $d[$hesap['ad']] = password_hash($yeni, PASSWORD_DEFAULT);
-        $ok = ek_hesaplar_yaz($d, $hesap['dosya']);
+        $ok = ek_hesap_kaydet($hesap['ad'], password_hash($yeni, PASSWORD_DEFAULT), $hesap['yetki'], $hesap['isim'] ?? '', false);
     } else {
         $ok = hesap_yaz($hesap['dosya'], $hesap['ad'], $yeni);
     }
     if (!$ok) $don('Şifre kaydedilemedi.');
     unset($_SESSION['sifre_deneme']);
     session_regenerate_id(true);
+    oturum_tazele();
     kalici_yenile();     // hesabın diğer cihazlardaki kalıcı girişleri düşer; bu cihaz açık kalır
+    if ($zorunlu) {
+        $_SESSION['ana_mesaj'] = 'Yeni şifreniz kaydedildi. Hoş geldiniz!';
+        header('Location: ./');
+        exit;
+    }
     $don('Şifreniz değişti. Bundan sonra yeni şifrenizle giriş yapın.', true);
 }
 
@@ -61,14 +71,18 @@ unset($_SESSION['sifre_mesaj']);
 $kutu = $mesaj === '' ? '' : ($tamam
     ? '<p class="callout" role="status">' . e($mesaj) . '</p>'
     : '<p class="giris-hata" role="alert">' . e($mesaj) . '</p>');
+$zorunluNot = $zorunlu
+    ? '<p class="callout">Devam etmeden önce yalnızca sizin bildiğiniz, en az ' . SIFRE_ENAZ . ' karakterli yeni bir şifre belirleyin.</p>'
+    : '';
+$yetkiAd = YETKI_ADLARI[$hesap['yetki'] ?? ''] ?? '';
 
-sifre_sayfa(($tamam ? $kutu : '') . '
+sifre_sayfa($zorunluNot . ($tamam ? $kutu : '') . '
   <form class="giris" method="post" action="sifre.php">
     <input type="hidden" name="t" value="' . csrf() . '">
-    <p class="sub">Hesap: <b>' . e($hesap['ad']) . '</b></p>' . ($tamam ? '' : $kutu) . '
+    <p class="sub">Hesap: <b>' . e($hesap['ad']) . '</b>' . (!empty($hesap['isim']) ? ' (' . e($hesap['isim']) . ')' : '') . ($yetkiAd ? ' · ' . e($yetkiAd) : '') . '</p>' . ($tamam ? '' : $kutu) . '
     <input type="text" name="k" value="' . e($hesap['ad']) . '" autocomplete="username" hidden readonly>
-    <label>Mevcut şifre<input name="m" type="password" autocomplete="current-password" required></label>
+    <label>' . ($zorunlu ? 'Size verilen mevcut (geçici) şifre' : 'Mevcut şifre') . '<input name="m" type="password" autocomplete="current-password" required autofocus></label>
     <label>Yeni şifre (en az ' . SIFRE_ENAZ . ' karakter)<input name="s" type="password" autocomplete="new-password" minlength="' . SIFRE_ENAZ . '" maxlength="' . SIFRE_ENCOK . '" required></label>
     <label>Yeni şifre (tekrar)<input name="s2" type="password" autocomplete="new-password" minlength="' . SIFRE_ENAZ . '" maxlength="' . SIFRE_ENCOK . '" required></label>
-    <button type="submit" class="btn">Şifreyi değiştir</button>
-  </form>');
+    <button type="submit" class="btn">' . ($zorunlu ? 'Yeni şifreyi kaydet ve devam et' : 'Şifreyi değiştir') . '</button>
+  </form>', $zorunlu);

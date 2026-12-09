@@ -12,6 +12,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: PHP kur
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip, mbstring, openssl, simplexml
+      - name: PHP sözdizimi ve puantaj testleri
+        run: |
+          for f in egitim/*.php; do php -l "$f"; done
+          php tests/test_puantaj.php
       - name: Veri dosyalarını denetle
         run: python3 tools/validate.py
       - name: İlaç etkileşimi aracı testleri

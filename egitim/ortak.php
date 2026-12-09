@@ -1,11 +1,12 @@
 <?php
 // Eğitim bölümü ortak işlevleri: oturum, roller, güvenli yol, sayfa çerçevesi.
 // Hesaplar yalnızca sunucuda durur (depoda yok):
-//   .htsifre.php    → asistan hesabı (görüntüle/indir)
-//   .htasistanlar.php → yöneticinin panelden eklediği ek asistan hesapları (kullanıcı adı → şifre özeti)
-//   .htyonetici.php → yönetici hesabı (site sahibi: yükle, klasör, adlandır, taşı, sil; ek yönetici açar)
-//   .htyoneticiler.php → site sahibinin panelden açtığı ek yönetici hesapları (başasistan, hocalar)
-// Kişiye özgü hesaplar (ek hesaplar ve ana yönetici) kendi şifresini sifre.php'den değiştirir.
+//   .htsifre.php       → ortak asistan hesabı (görüntüle/indir)
+//   .htasistanlar.php  → bireysel asistan ve puantaj sorumlusu hesapları
+//   .htyonetici.php    → ana yönetici hesabı (site sahibi / admin)
+//   .htyoneticiler.php → başasistan ve hoca (öğretim üyesi) hesapları
+//   .htpuantaj.php     → puantaj, rotasyon ve Eğitim ASM verileri
+// Bireysel hesaplar ilk girişte (ve şifre sıfırlanınca) sifre.php'den kendi şifresini belirlemek zorundadır.
 //   .htkalici.php   → kalıcı girişler ("bu cihazda oturumu açık tut"): belirteç özeti → hesap; aşağıda "Kalıcı giriş"
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
 
@@ -22,7 +23,17 @@ const ASISTAN_CFG = __DIR__ . '/.htsifre.php';
 const YONETICI_CFG = __DIR__ . '/.htyonetici.php';
 const EK_ASISTAN_CFG = __DIR__ . '/.htasistanlar.php';
 const EK_YONETICI_CFG = __DIR__ . '/.htyoneticiler.php';
+const PUANTAJ_CFG = __DIR__ . '/.htpuantaj.php';
 const KALICI_CFG = __DIR__ . '/.htkalici.php';
+
+const YETKI_ADLARI = [
+    'admin'      => 'Admin (Ana Yönetici)',
+    'basasistan' => 'Başasistan',
+    'hoca'       => 'Hoca (Öğretim Üyesi)',
+    'puantaj'    => 'Puantaj Sorumlusu',
+    'asistan'    => 'Asistan',
+    'ortak'      => 'Ortak Asistan Hesabı',
+];
 const KALICI_CEREZ = 'kah_kalici';
 const KALICI_GUN = 400;      // tarayıcıların çerez için tanıdığı en uzun süre; her kullanımda yeniden başlar
 const ARSIV = __DIR__ . '/arsiv';
@@ -62,16 +73,133 @@ function kalici_gelen() {
     $c = $_COOKIE[KALICI_CEREZ] ?? '';
     return (is_string($c) && preg_match('/^[a-f0-9]{64}$/', $c)) ? $c : null;
 }
-// Hesap kaydı: ['dosya', 'ad', 'ek', 'hash']; hesap yoksa null.
-function hesap_kaydi($yon, $ek, $ad) {
-    if ($ek) {
-        $dosya = $yon ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
-        $d = ek_hesaplar($dosya);
-        return isset($d[$ad]) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => true, 'hash' => (string)$d[$ad]] : null;
+// Ek hesap kaydını tek biçime çevirir. Eski düz şifre özeti kayıtları henüz yeni şifre belirlemediği için ilk=true sayılır;
+// .htyoneticiler.php içindeki eski kayıt veya kullanıcı adı "sercan" ile başlayan eski kayıt doğrudan 'basasistan' yetkisi alır.
+function ek_kayit_norm($deger, $varsayilan_yetki = 'asistan', $hesap_adi = '') {
+    if (is_string($deger)) {
+        $sercan = stripos((string)$hesap_adi, 'sercan') === 0;
+        $yetki = $sercan ? 'basasistan' : $varsayilan_yetki;
+        $isim = $sercan ? 'Sercan Şentürk' : '';
+        return ['hash' => $deger, 'yetki' => $yetki, 'isim' => $isim, 'ilk' => true];
     }
-    $dosya = $yon ? YONETICI_CFG : ASISTAN_CFG;
-    $c = hesap_oku($dosya);
-    return ($c && $c['kullanici'] === $ad) ? ['dosya' => $dosya, 'ad' => $ad, 'ek' => false, 'hash' => $c['hash']] : null;
+    if (!is_array($deger)) return ['hash' => '', 'yetki' => $varsayilan_yetki, 'isim' => '', 'ilk' => true];
+    $yetki = (string)($deger['yetki'] ?? $varsayilan_yetki);
+    if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan'], true)) $yetki = $varsayilan_yetki;
+    return [
+        'hash'  => (string)($deger['hash'] ?? ''),
+        'yetki' => $yetki,
+        'isim'  => trim((string)($deger['isim'] ?? '')),
+        'ilk'   => array_key_exists('ilk', $deger) ? !empty($deger['ilk']) : true,
+    ];
+}
+
+// Kullanıcı adına göre tüm hesap dosyalarında (büyük/küçük harf duyarsız) arama yapar.
+function kullanici_bul($aranan) {
+    $aranan = trim((string)$aranan);
+    if ($aranan === '') return null;
+    foreach ([
+        ['dosya' => YONETICI_CFG, 'rol' => 'yonetici', 'yetki' => 'admin', 'ana' => true],
+        ['dosya' => ASISTAN_CFG,  'rol' => 'asistan',  'yetki' => 'ortak', 'ana' => false],
+    ] as $t) {
+        $c = hesap_oku($t['dosya']);
+        if ($c && !empty($c['kullanici']) && strcasecmp($c['kullanici'], $aranan) === 0) {
+            return [
+                'dosya' => $t['dosya'], 'ad' => (string)$c['kullanici'], 'ek' => false, 'ana' => $t['ana'],
+                'rol' => $t['rol'], 'yetki' => $t['yetki'], 'isim' => '', 'ilk' => false, 'hash' => (string)$c['hash'],
+            ];
+        }
+    }
+    foreach ([
+        ['dosya' => EK_YONETICI_CFG, 'varsayilan' => 'basasistan'],
+        ['dosya' => EK_ASISTAN_CFG,  'varsayilan' => 'asistan'],
+    ] as $t) {
+        foreach (ek_hesaplar($t['dosya']) as $ad => $ham) {
+            if (strcasecmp((string)$ad, $aranan) !== 0) continue;
+            $n = ek_kayit_norm($ham, $t['varsayilan'], (string)$ad);
+            if ($n['hash'] === '') continue;
+            $yon = in_array($n['yetki'], ['basasistan', 'hoca'], true);
+            return [
+                'dosya' => $t['dosya'], 'ad' => (string)$ad, 'ek' => true, 'ana' => false,
+                'rol' => $yon ? 'yonetici' : 'asistan', 'yetki' => $n['yetki'],
+                'isim' => $n['isim'], 'ilk' => $n['ilk'], 'hash' => $n['hash'],
+            ];
+        }
+    }
+    return null;
+}
+
+// Tüm bireysel ek hesapları (başasistan, hoca, puantaj, asistan) birleşik liste olarak döndürür.
+function tum_ek_hesaplar() {
+    $liste = [];
+    foreach ([
+        ['dosya' => EK_YONETICI_CFG, 'varsayilan' => 'basasistan'],
+        ['dosya' => EK_ASISTAN_CFG,  'varsayilan' => 'asistan'],
+    ] as $t) {
+        foreach (ek_hesaplar($t['dosya']) as $ad => $ham) {
+            $n = ek_kayit_norm($ham, $t['varsayilan'], (string)$ad);
+            if ($n['hash'] === '') continue;
+            $liste[(string)$ad] = $n + ['ad' => (string)$ad, 'dosya' => $t['dosya']];
+        }
+    }
+    ksort($liste, SORT_NATURAL | SORT_FLAG_CASE);
+    return $liste;
+}
+
+// Bireysel ek hesabı yetkisine uygun dosyaya kaydeder; diğer dosyada eski kaydı varsa temizler.
+function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true) {
+    if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan'], true)) $yetki = 'asistan';
+    $hedef = in_array($yetki, ['basasistan', 'hoca'], true) ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
+    $diger = $hedef === EK_YONETICI_CFG ? EK_ASISTAN_CFG : EK_YONETICI_CFG;
+
+    $dDiger = ek_hesaplar($diger);
+    $degistiDiger = false;
+    foreach (array_keys($dDiger) as $k) {
+        if (strcasecmp((string)$k, $ad) === 0) { unset($dDiger[$k]); $degistiDiger = true; }
+    }
+    if ($degistiDiger && !ek_hesaplar_yaz($dDiger, $diger)) return false;
+
+    $dHedef = ek_hesaplar($hedef);
+    foreach (array_keys($dHedef) as $k) {
+        if (strcasecmp((string)$k, $ad) === 0 && (string)$k !== $ad) unset($dHedef[$k]);
+    }
+    $dHedef[$ad] = [
+        'hash'  => $hash,
+        'yetki' => $yetki,
+        'isim'  => trim((string)$isim),
+        'ilk'   => (bool)$ilk,
+    ];
+    return ek_hesaplar_yaz($dHedef, $hedef);
+}
+
+function ek_hesap_sil($ad) {
+    $silindi = false;
+    foreach ([EK_YONETICI_CFG, EK_ASISTAN_CFG] as $dosya) {
+        $d = ek_hesaplar($dosya);
+        foreach (array_keys($d) as $k) {
+            if (strcasecmp((string)$k, $ad) === 0) {
+                unset($d[$k]);
+                if (!ek_hesaplar_yaz($d, $dosya)) return false;
+                $silindi = true;
+            }
+        }
+    }
+    return $silindi;
+}
+
+function oturum_yaz($hesap) {
+    $_SESSION['ok'] = 1;
+    $_SESSION['rol'] = $hesap['rol'];
+    $_SESSION['yetki'] = $hesap['yetki'];
+    $_SESSION['ana'] = !empty($hesap['ana']);
+    $_SESSION['kullanici'] = $hesap['ad'];
+    $_SESSION['isim'] = $hesap['isim'] ?? '';
+    $_SESSION['ek'] = !empty($hesap['ek']);
+    $_SESSION['ilk'] = !empty($hesap['ilk']);
+}
+
+// Hesap kaydı: geriye dönük uyumluluk için korunur; kullanıcı adına göre güncel kaydı döndürür.
+function hesap_kaydi($yon, $ek, $ad) {
+    return kullanici_bul($ad);
 }
 // Bu cihazın belirtecini siler (çıkış).
 function kalici_sil() {
@@ -84,7 +212,7 @@ function kalici_ver() {
     if (!$hesap) return;
     $eski = kalici_gelen();
     $yeni = bin2hex(random_bytes(32));
-    $kayit = ['yon' => rol() === 'yonetici', 'ek' => $hesap['ek'], 'ad' => $hesap['ad'], 'iz' => hash('sha256', $hesap['hash']), 't' => time(), 's' => time()];
+    $kayit = ['yon' => $hesap['rol'] === 'yonetici', 'ek' => $hesap['ek'], 'ad' => $hesap['ad'], 'iz' => hash('sha256', $hesap['hash']), 't' => time(), 's' => time()];
     kalici_dosya(true, function (&$d) use ($eski, $yeni, $kayit) {
         if ($eski) unset($d[hash('sha256', $eski)]);
         $sinir = time() - KALICI_GUN * 86400;
@@ -102,20 +230,26 @@ function kalici_dene() {
     $ozet = $c ? hash('sha256', $c) : '';
     $x = $c ? kalici_dosya(false, function ($d) use ($ozet) { return $d[$ozet] ?? null; }) : null;
     $hesap = (is_array($x) && ($x['s'] ?? 0) >= time() - KALICI_GUN * 86400)
-        ? hesap_kaydi(!empty($x['yon']), !empty($x['ek']), (string)($x['ad'] ?? '')) : null;
+        ? kullanici_bul((string)($x['ad'] ?? '')) : null;
     if (!$hesap || !hash_equals((string)($x['iz'] ?? ''), hash('sha256', $hesap['hash']))) { kalici_sil(); return; }
     session_regenerate_id(true);
-    $_SESSION['ok'] = 1;
-    $_SESSION['rol'] = !empty($x['yon']) ? 'yonetici' : 'asistan';
-    $_SESSION['ana'] = !empty($x['yon']) && empty($x['ek']);
-    $_SESSION['kullanici'] = $hesap['ad'];
-    $_SESSION['ek'] = $hesap['ek'];
+    oturum_yaz($hesap);
     if ($x['s'] < time() - 86400) {     // son kullanım ve çerez süresi günde en çok bir kez yenilenir
         kalici_dosya(true, function (&$d) use ($ozet) { if (isset($d[$ozet])) $d[$ozet]['s'] = time(); });
         kalici_cerez($c);
     }
 }
+// Açık oturum varsa yetki / ilk-şifre değişikliklerini ve silinen hesapları anında yansıtır.
+function oturum_tazele() {
+    if (empty($_SESSION['ok'])) return;
+    $ad = $_SESSION['kullanici'] ?? '';
+    if (!is_string($ad) || $ad === '') return;
+    $h = kullanici_bul($ad);
+    if (!$h) { oturum_kapat(); return; }
+    oturum_yaz($h);
+}
 kalici_dene();
+oturum_tazele();
 // Çıkış: oturum ve bu cihazın kalıcı girişi kapanır.
 function oturum_kapat() { kalici_sil(); $_SESSION = []; session_destroy(); }
 
@@ -124,24 +258,51 @@ function rol() {
     return ($_SESSION['rol'] ?? 'asistan') === 'yonetici' ? 'yonetici' : 'asistan';
 }
 
-// Ana yönetici: .htyonetici.php hesabıyla girilmiş oturum. Ek yönetici hesaplarını yalnızca o açar ve siler.
-// Bu özellikten önce açılmış oturumlarda 'ana' bilgisi yoktur; o zaman yalnızca ana yönetici hesabı vardı.
-function ana_yonetici() { return rol() === 'yonetici' && (!array_key_exists('ana', $_SESSION) || !empty($_SESSION['ana'])); }
+function hesap_yetki() {
+    if (empty($_SESSION['ok'])) return null;
+    if (!empty($_SESSION['yetki'])) return (string)$_SESSION['yetki'];
+    if (($_SESSION['rol'] ?? '') === 'yonetici') return (!array_key_exists('ana', $_SESSION) || !empty($_SESSION['ana'])) ? 'admin' : 'basasistan';
+    return empty($_SESSION['ek']) ? 'ortak' : 'asistan';
+}
+
+// Ana yönetici (Admin): .htyonetici.php hesabıyla girilmiş oturum.
+function ana_yonetici() { return hesap_yetki() === 'admin'; }
+
+// Başasistan veya Admin: hesap açma (asistan/puantaj) ve klinik yönetimi yapabilir.
+function hesap_yonetim_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasistan'], true); }
+
+// Puantaj, rotasyon ve Eğitim ASM düzenleme / onay / belge indirme yetkisi: Admin, Başasistan ve Puantaj sorumlusu.
+function puantaj_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasistan', 'puantaj'], true); }
+
+// Puantaj ve rotasyon tam listesini görüntüleme yetkisi (Hocalar da görebilir).
+function puantaj_gor_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasistan', 'puantaj', 'hoca'], true); }
 
 // Oturum, herkesin ortak kullandığı asistan hesabıyla (.htsifre.php) mı açılmış?
-function ortak_asistan() { return rol() === 'asistan' && isset($_SESSION['kullanici']) && empty($_SESSION['ek']); }
+function ortak_asistan() { return hesap_yetki() === 'ortak'; }
 
-// Oturumu açan hesabın kaydı: ['dosya', 'ad', 'ek', 'hash']. Oturum bu bilgiyi taşımıyorsa (özellik gelmeden önce
-// açılmış) ya da hesap o arada silinmişse null.
+// Bireysel hesap ilk girişinde (ya da şifresi sıfırlandığında) yeni şifre belirlemek zorunda mı?
+function sifre_degismeli() { return !empty($_SESSION['ok']) && !empty($_SESSION['ek']) && !empty($_SESSION['ilk']); }
+
+// Oturumu açan hesabın kaydı.
 function oturum_hesabi() {
     $ad = $_SESSION['kullanici'] ?? null;
     if (!rol() || !is_string($ad) || $ad === '') return null;
-    return hesap_kaydi(rol() === 'yonetici', !empty($_SESSION['ek']), $ad);
+    return kullanici_bul($ad);
 }
 
-function giris_sart($yonetici = false) {
+// Ad Soyad'dan Türkçe harfleri sadeleştirerek kullanıcı adı üretir: "Kübra Köse" -> "kubra.kose"
+function kullanici_adi_uret($isim) {
+    $s = mb_strtolower(str_replace(['I', 'İ'], ['ı', 'i'], trim((string)$isim)), 'UTF-8');
+    $s = strtr($s, ['ı' => 'i', 'ş' => 's', 'ğ' => 'g', 'ü' => 'u', 'ö' => 'o', 'ç' => 'c', 'â' => 'a', 'î' => 'i', 'û' => 'u', "\u{307}" => '']);
+    $parca = preg_split('/[^a-z0-9]+/', $s, -1, PREG_SPLIT_NO_EMPTY);
+    if (!$parca) return '';
+    return substr(implode('.', $parca), 0, 40);
+}
+
+function giris_sart($yonetici = false, $sifre_sayfasi = false) {
     $r = rol();
     if (!$r) { header('Location: ./'); exit; }
+    if (!$sifre_sayfasi && sifre_degismeli()) { header('Location: sifre.php'); exit; }
     if ($yonetici && $r !== 'yonetici') { http_response_code(403); exit('Bu sayfa yalnızca yönetici hesabına açıktır.'); }
 }
 

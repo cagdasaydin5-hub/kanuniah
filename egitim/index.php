@@ -15,28 +15,13 @@ $hata = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $k = trim($_POST['k'] ?? '');
     $s = $_POST['s'] ?? '';
-    $rol = null; $ad = ''; $ek = false;
-    foreach (['yonetici' => YONETICI_CFG, 'asistan' => ASISTAN_CFG] as $r => $dosya) {
-        $c = hesap_oku($dosya);
-        if ($c && strcasecmp($c['kullanici'], $k) === 0 && password_verify($s, $c['hash'])) { $rol = $r; $ad = $c['kullanici']; break; }
-    }
-    $ana = $rol === 'yonetici';
-    if (!$rol) foreach (['yonetici' => EK_YONETICI_CFG, 'asistan' => EK_ASISTAN_CFG] as $r => $dosya) {
-        foreach (ek_hesaplar($dosya) as $ekad => $hash) {
-            if (strcasecmp($ekad, $k) === 0 && password_verify($s, $hash)) { $rol = $r; $ad = (string)$ekad; $ek = true; break 2; }
-        }
-    }
-    if ($rol) {
+    $hesap = kullanici_bul($k);
+    if ($hesap && password_verify($s, $hesap['hash'])) {
         session_regenerate_id(true);
-        $_SESSION['ok'] = 1;
-        $_SESSION['rol'] = $rol;
-        $_SESSION['ana'] = $ana;
-        // Kimin girdiği: sifre.php kişinin kendi şifresini değiştirirken kullanır.
-        $_SESSION['kullanici'] = $ad;
-        $_SESSION['ek'] = $ek;
+        oturum_yaz($hesap);
         // "Bu cihazda oturumu açık tut" işaretliyse cihaz çıkış yapana kadar açık kalır.
         if (!empty($_POST['h'])) kalici_ver(); else kalici_sil();
-        header('Location: ./');
+        header('Location: ' . (sifre_degismeli() ? 'sifre.php' : './'));
         exit;
     }
     sleep(1);
@@ -44,14 +29,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if (rol()) {
+    if (sifre_degismeli()) { header('Location: sifre.php'); exit; }
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);
-    $yon = rol() === 'yonetici'
-        ? '<a class="tile" href="yonetim.php"><b>Dosya yönetimi</b><span>Yükle, klasör aç, yeniden adlandır, taşı, sil · yalnızca yönetici</span></a>'
-        : '';
-    // Ortak asistan hesabının şifresini kişiler değiştiremez (yalnızca yönetici, panelden); ona kutu gösterilmez.
-    if (!ortak_asistan()) $yon = '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>Kendi hesabınızın şifresini yenileyin</span></a>' . $yon;
+    $yon = '';
+    if (!ortak_asistan()) {
+        $kim = trim(($_SESSION['isim'] ?? '') !== '' ? $_SESSION['isim'] : ($_SESSION['kullanici'] ?? ''));
+        $yetkiAd = YETKI_ADLARI[hesap_yetki()] ?? '';
+        $etiket = trim($kim . ($yetkiAd ? " · $yetkiAd" : ''));
+        $yon .= '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>' . ($etiket !== '' ? e($etiket) . ' · ' : '') . 'Kendi hesabınızın şifresini yenileyin</span></a>';
+    }
+    if (hesap_yonetim_yetkisi()) {
+        $yon .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Bireysel hesap açın, yetki tanımlayın veya geçici şifre sıfırlayın</span></a>';
+    }
+    if (rol() === 'yonetici') {
+        $yon .= '<a class="tile" href="yonetim.php"><b>Dosya yönetimi</b><span>Yükle, klasör aç, yeniden adlandır, taşı, sil · yalnızca yönetici</span></a>';
+    }
+    if (!empty($_SESSION['ana_mesaj'])) {
+        $bilgi = '<p class="callout" role="status">' . e($_SESSION['ana_mesaj']) . '</p>';
+        unset($_SESSION['ana_mesaj']);
+        $h = str_replace('<div class="grid">', $bilgi . "\n  " . '<div class="grid">', $h);
+    }
     echo str_replace('<!--YONETIM-->', $yon, $h);
     exit;
 }
