@@ -45,6 +45,13 @@ if (rol()) {
     if (hesap_yetki() === 'asistan') {
         $yon .= '<a class="tile" href="profil.php"><b>Profilim</b><span>Başlangıç tarihi, tamamladığınız rotasyonlar, şu anki yeriniz ve telefon</span></a>';
     }
+    if (hesap_yetki() === 'asistan' && !ortak_asistan()) {
+        $yon .= '<a class="tile" href="tez.php"><b>Tezim</b><span>Tez konusu, danışman, izlem, teslim süreleri ve dosyalar · yalnızca siz ve danışmanınız görür</span></a>';
+    } elseif (hesap_yetki() === 'hoca') {
+        $yon .= '<a class="tile" href="tez.php"><b>Tez danışmanlığı</b><span>Danışmanı olduğunuz asistanlar, geciken izlemler ve yaklaşan teslimler</span></a>';
+    } elseif (hesap_yetki() === 'admin') {
+        $yon .= '<a class="tile" href="tez.php"><b>Tez takibi</b><span>Tüm asistanların tez süreleri ve danışman atamaları · yalnızca admin</span></a>';
+    }
     if (hesap_yonetim_yetkisi()) {
         $yon .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Bireysel hesap açın, yetki tanımlayın veya şifre sıfırlayın</span></a>';
     }

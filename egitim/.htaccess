@@ -4,7 +4,7 @@ DirectoryIndex index.php
 <FilesMatch "^(icerik|giris|cerceve|sayfa-[a-z0-9-]+)\.html$">
   Require all denied
 </FilesMatch>
-# ortak.php, *-oku.php, puantaj-motor.php, puantaj-belge.php ve .ht* veri dosyaları doğrudan erişime kapalıdır
-<FilesMatch "^(\.ht.*|(ortak|akademik-oku|calisma-oku|sunum-oku|puantaj-motor|puantaj-belge)\.php)$">
+# ortak.php, *-oku.php, puantaj-motor.php, puantaj-belge.php, tez-motor.php ve .ht* veri dosyaları doğrudan erişime kapalıdır
+<FilesMatch "^(\.ht.*|(ortak|akademik-oku|calisma-oku|sunum-oku|puantaj-motor|puantaj-belge|tez-motor)\.php)$">
   Require all denied
 </FilesMatch>
