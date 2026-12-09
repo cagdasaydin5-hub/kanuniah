@@ -144,4 +144,48 @@ assert_true($onerTest[2] === 'elifban', 'Tek isimli çakışan ad soyad eklemeli
 assert_true($onerTest[3] === 'baris', 'Tekil isim yalnızca ilk adı almalı (baris)');
 assert_true($onerTest[4] === 'elifayucuncu', '3 kelimeli ek çakışmada 3. kelime eklenmeli (elifayucuncu)');
 
+// 7) Asistan profil formu (sentetik veri): doğrudan geçerlilik, kilitli kayıtlar, denetim kaydı, telefon gizliliği
+assert_true(pt_telefon_norm('+90 532 123 45 67') === '05321234567' && pt_telefon_norm('532 123 45 67') === '05321234567', 'Telefon 05XXXXXXXXX biçimine çevrilmeli');
+assert_true(pt_telefon_norm('0212 123 45 67') === '' && pt_telefon_norm('12345') === '', 'Cep olmayan / kısa numara reddedilmeli');
+$pd = pt_bos_veri();
+$pA = pt_kisi_bul_veya_ekle($pd, 'Profil Deneme Bir');
+$pB = pt_kisi_bul_veya_ekle($pd, 'Profil Deneme Iki');
+// İkinci kişi için puantaj sorumlusu zaten Acil rotasyonu ve başlangıç girmiş: bunlara dokunulmamalı
+foreach ($pd['asistanlar'] as &$pa) if ($pa['id'] === $pB) $pa['baslangic'] = '2025-03-01';
+unset($pa);
+$pd['rotasyonlar'][] = ['id' => 'rk', 'kisi_id' => $pB, 'bolum' => 'acil', 'bas' => '2025-05-01', 'plan_bitis' => '2025-05-31', 'elle_bitis' => '', 'not' => ''];
+$pForm = ['baslangic' => '2025-03-01', 'tamam' => ['ic_hastaliklari' => '1', 'acil' => '1'],
+          'bas' => ['ic_hastaliklari' => '2025-06-01', 'acil' => '2026-01-01'], 'bit' => ['ic_hastaliklari' => '2025-09-30', 'acil' => '2026-01-31'],
+          'nerede' => 'rotasyon', 'nerede_rot' => 'cocuk', 'asm_birim' => 'ORTAHİSAR 15', 'telefon' => '0532 123 45 67'];
+assert_true(pt_profil_uygula($pd, $pA, $pForm, 'deneme1') === null, 'Geçerli profil formu kabul edilmeli');
+assert_true(count(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA)) === 2, 'İşaretlenen 2 rotasyon puantaj kaydına yazılmalı');
+$prof = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA && $r['bolum'] === 'ic_hastaliklari'))[0];
+assert_true($prof['kaynak'] === 'profil' && $prof['bas'] === '2025-06-01' && $prof['plan_bitis'] === '2025-09-30', 'Rotasyon kaydı profil kaynaklı ve girilen aralıkta olmalı');
+$ka = array_values(array_filter($pd['asistanlar'], fn($a) => $a['id'] === $pA))[0];
+assert_true($ka['baslangic'] === '2025-03-01' && pt_profil_dolu($ka) && $ka['profil']['telefon'] === '05321234567', 'Başlangıç ve profil asistan kaydına yazılmalı');
+$logMetin = json_encode($pd['profil_log'], JSON_UNESCAPED_UNICODE);
+assert_true(count($pd['profil_log']) >= 5 && strpos($logMetin, '05321234567') === false && strpos($logMetin, '532 123') === false, 'Değişiklikler kayda alınmalı, telefon numarası kayda yazılmamalı');
+// Aynı form ikinci kez: değişiklik yok → yeni rotasyon/kayıt satırı eklenmemeli
+$logSayi = count($pd['profil_log']); $rotSayi = count($pd['rotasyonlar']);
+pt_profil_uygula($pd, $pA, $pForm, 'deneme1');
+assert_true($rotSayi === count($pd['rotasyonlar']) && $logSayi === count($pd['profil_log']), 'Değişmeyen form tekrar kaydedilince çoğalma/kayıt olmamalı');
+// Düzenleme: rotasyon tarihi değişir, işaret kalkınca profil kaynaklı kayıt kaldırılır
+$pForm['bit']['ic_hastaliklari'] = '2025-10-15'; unset($pForm['tamam']['acil']);
+pt_profil_uygula($pd, $pA, $pForm, 'deneme1');
+$kalan = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA));
+assert_true(count($kalan) === 1 && $kalan[0]['plan_bitis'] === '2025-10-15', 'Düzenleme tarihi güncellemeli, işareti kalkan rotasyon kaldırılmalı');
+// Kilitli: puantaj sorumlusunun kaydı ve başlangıcı ezilmez
+$pForm2 = $pForm; $pForm2['baslangic'] = '2020-01-01'; $pForm2['tamam'] = ['acil' => '1']; $pForm2['bas'] = ['acil' => '2024-01-01']; $pForm2['bit'] = ['acil' => '2024-01-31'];
+assert_true(pt_profil_uygula($pd, $pB, $pForm2, 'deneme2') === null, 'Kilitli alanlar yok sayılıp form kabul edilmeli');
+$kb = array_values(array_filter($pd['asistanlar'], fn($a) => $a['id'] === $pB))[0];
+$rb = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pB));
+assert_true($kb['baslangic'] === '2025-03-01' && count($rb) === 1 && $rb[0]['id'] === 'rk' && $rb[0]['bas'] === '2025-05-01', 'Puantaj sorumlusunun başlangıç ve rotasyon kaydı değişmemeli');
+// Hatalı form: kayıt değişmez
+$once = json_encode($pd);
+foreach ([['telefon' => '123'], ['nerede' => ''], ['nerede' => 'asm', 'asm_birim' => ''], ['nerede' => 'rotasyon', 'nerede_rot' => ''],
+          ['tamam' => ['deri' => '1'], 'bas' => ['deri' => '2025-01-01'], 'bit' => ['deri' => '2024-01-01']], ['asm_birim' => 'YOK 1']] as $bozuk) {
+    assert_true(is_string(pt_profil_uygula($pd, $pA, $bozuk + $pForm, 'deneme1')), 'Hatalı profil formu reddedilmeli');
+    assert_true(json_encode($pd) === $once, 'Reddedilen form hiçbir şeyi değiştirmemeli');
+}
+
 echo "Tüm PHP puantaj, rotasyon, yetki ve oryantasyon testleri geçti.\n";

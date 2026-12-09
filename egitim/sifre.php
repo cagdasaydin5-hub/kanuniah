@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     kalici_yenile();     // hesabın diğer cihazlardaki kalıcı girişleri düşer; bu cihaz açık kalır
     if ($zorunlu) {
         $_SESSION['ana_mesaj'] = 'Yeni şifreniz kaydedildi. Hoş geldiniz!';
-        header('Location: ./');
+        header('Location: ' . (profil_gerekli() ? 'profil.php' : './'));
         exit;
     }
     $don('Şifreniz değişti. Bundan sonra yeni şifrenizle giriş yapın.', true);

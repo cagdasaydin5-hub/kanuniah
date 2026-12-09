@@ -4,7 +4,7 @@
 // - Hoca: tüm listeleri ve özetleri görüntüler, belgeleri indirir.
 // - Bireysel Asistan: kendi aylık izin/rapor bildirimini yapar ve kendi 36 aylık rotasyon/ASM ilerlemesini görür.
 require __DIR__ . '/ortak.php';
-require __DIR__ . '/puantaj-motor.php';
+require_once __DIR__ . '/puantaj-motor.php';
 giris_sart();
 
 $duzenle = puantaj_yetkisi();
@@ -26,27 +26,6 @@ function pt_yonlendir($ym, $sekme, $mesaj) {
     $_SESSION['pt_mesaj'] = $mesaj;
     header('Location: puantaj.php?ay=' . rawurlencode($ym) . '&sekme=' . rawurlencode($sekme));
     exit;
-}
-
-// Giriş yapan bireysel kullanıcının asistan kaydını bulur
-function pt_oturum_kisisi($d) {
-    $kul = trim((string)($_SESSION['kullanici'] ?? ''));
-    $isim = trim((string)($_SESSION['isim'] ?? ''));
-    foreach ($d['asistanlar'] as $a) {
-        if ($kul !== '' && !empty($a['kullanici']) && strcasecmp($a['kullanici'], $kul) === 0) return $a;
-    }
-    if ($isim !== '') {
-        $hedef = kat_katla($isim);
-        foreach ($d['asistanlar'] as $a) {
-            if (kat_katla($a['ad']) === $hedef) return $a;
-        }
-    }
-    if ($kul !== '') {
-        foreach ($d['asistanlar'] as $a) {
-            if (kullanici_adi_uret($a['ad']) === strtolower($kul)) return $a;
-        }
-    }
-    return null;
 }
 
 // ---- POST İŞLEMLERİ ----
@@ -987,6 +966,32 @@ if ($sekme === 'kisiler') {
     $icerikGovde .= '<div class="or-baslik"><h2>Asistan kadrosu (' . count($d['asistanlar']) . ')</h2>'
         . (hesap_yonetim_yetkisi() ? '<a class="chip" href="hesaplar.php">Toplu hesap aç / Yetkileri yönet →</a>' : '') . '</div>'
         . '<div class="tablewrap"><table class="asi"><thead><tr><th>Sıra</th><th>Ad Soyad</th><th>T.C. Kimlik No</th><th>Hesap adı</th><th>Başlangıç</th><th>Durum / Ayrılış</th>' . ($duzenle ? '<th></th>' : '') . '</tr></thead><tbody>' . $kSatir . '</tbody></table></div>';
+
+    // Asistan profil formu bilgileri ve değişiklik kaydı: telefon yalnızca puantaj yetkililerine (admin, başasistan, puantaj sorumlusu) görünür
+    if ($duzenle) {
+        $pSatir = '';
+        foreach ($d['asistanlar'] as $a) {
+            $pr = $a['profil'] ?? [];
+            $yer = !empty($pr['nerede']) ? PT_PROFIL_NEREDE[$pr['nerede']] . (!empty($pr['nerede_rot']) ? ': ' . pt_rotasyon_kisa_ad($pr['nerede_rot']) : '') : '';
+            $pSatir .= '<tr><td><b>' . e($a['ad']) . '</b></td>'
+                . '<td>' . (pt_profil_dolu($a) ? e($yer) : '<span class="pt-rozet uyari">Form doldurulmadı</span>') . '</td>'
+                . '<td>' . e($pr['asm_birim'] ?? '') . '</td>'
+                . '<td class="mono">' . e(isset($pr['telefon']) ? pt_telefon_goster($pr['telefon']) : '') . '</td>'
+                . '<td>' . (!empty($pr['tarih']) ? e(date('d.m.Y H:i', (int)$pr['tarih'])) : '') . '</td></tr>';
+        }
+        $icerikGovde .= '<div class="or-baslik"><h2>Asistan profil bilgileri</h2></div>'
+            . '<p class="muted"><small>Asistanların profil formunda kendi girdiği bilgiler (başlangıç tarihi ve rotasyonlar yukarıdaki kayıtlara işlenir). Telefon yalnızca sizin yetkinizle görünür.</small></p>'
+            . '<div class="tablewrap"><table class="asi"><thead><tr><th>Ad Soyad</th><th>Şu an</th><th>Eğitim ASM birimi</th><th>Cep telefonu</th><th>Son güncelleme</th></tr></thead><tbody>'
+            . ($pSatir !== '' ? $pSatir : '<tr><td colspan="5" class="muted">Henüz kayıtlı asistan yok.</td></tr>') . '</tbody></table></div>';
+        $lSatir = '';
+        foreach (array_slice(array_reverse($d['profil_log']), 0, 60) as $l) {
+            $lSatir .= '<tr><td class="mono">' . e(date('d.m.Y H:i', (int)$l['zaman'])) . '</td><td>' . e($l['ad']) . '</td><td>' . e($l['alan']) . '</td>'
+                . '<td>' . e($l['eski'] !== '' ? $l['eski'] : '—') . '</td><td>' . e($l['yeni']) . '</td><td class="mono">' . e($l['kim']) . '</td></tr>';
+        }
+        $icerikGovde .= '<details style="margin:12px 0"><summary><b>Profil değişiklik kaydı</b> (son ' . min(60, count($d['profil_log'])) . ' / ' . count($d['profil_log']) . ')</summary>'
+            . '<div class="tablewrap"><table class="asi"><thead><tr><th>Zaman</th><th>Asistan</th><th>Alan</th><th>Önce</th><th>Sonra</th><th>Yapan hesap</th></tr></thead><tbody>'
+            . ($lSatir !== '' ? $lSatir : '<tr><td colspan="6" class="muted">Henüz değişiklik yok.</td></tr>') . '</tbody></table></div></details>';
+    }
 }
 
 sayfa('Puantaj ve rotasyon', '
