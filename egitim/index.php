@@ -41,7 +41,7 @@ if (rol()) {
         $yon .= '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>' . ($etiket !== '' ? e($etiket) . ' · ' : '') . 'Kendi hesabınızın şifresini yenileyin</span></a>';
     }
     if (hesap_yonetim_yetkisi()) {
-        $yon .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Bireysel hesap açın, yetki tanımlayın veya geçici şifre sıfırlayın</span></a>';
+        $yon .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Bireysel hesap açın, yetki tanımlayın veya şifre sıfırlayın</span></a>';
     }
     if (rol() === 'yonetici') {
         $yon .= '<a class="tile" href="yonetim.php"><b>Dosya yönetimi</b><span>Yükle, klasör aç, yeniden adlandır, taşı, sil · yalnızca yönetici</span></a>';

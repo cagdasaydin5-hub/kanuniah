@@ -290,13 +290,80 @@ function oturum_hesabi() {
     return kullanici_bul($ad);
 }
 
-// Ad Soyad'dan Türkçe harfleri sadeleştirerek kullanıcı adı üretir: "Kübra Köse" -> "kubra.kose"
-function kullanici_adi_uret($isim) {
+// Ad Soyad içindeki kelimeleri Türkçe karakterleri sadeleştirerek küçük harf ASCII dizisine çevirir.
+function kullanici_kelimeler($isim) {
     $s = mb_strtolower(str_replace(['I', 'İ'], ['ı', 'i'], trim((string)$isim)), 'UTF-8');
     $s = strtr($s, ['ı' => 'i', 'ş' => 's', 'ğ' => 'g', 'ü' => 'u', 'ö' => 'o', 'ç' => 'c', 'â' => 'a', 'î' => 'i', 'û' => 'u', "\u{307}" => '']);
-    $parca = preg_split('/[^a-z0-9]+/', $s, -1, PREG_SPLIT_NO_EMPTY);
-    if (!$parca) return '';
-    return substr(implode('.', $parca), 0, 40);
+    return preg_split('/[^a-z0-9]+/', $s, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+}
+
+// İlk adı tekil olanlar için "ad" ("baris"), ilk adı çakışanlar için iki isim ya da ad+soyad ("elifgokce", "elifay", "elifban") üretir.
+function kullanici_adi_uret($isim, $cakisanIlkAdlar = []) {
+    $w = kullanici_kelimeler($isim);
+    if (!$w) return '';
+    if (!empty($cakisanIlkAdlar[$w[0]]) && count($w) >= 2) {
+        return substr($w[0] . $w[1], 0, 40);
+    }
+    return substr($w[0], 0, 40);
+}
+
+// İsim listesi için mevcut isimler ve mevcut kullanıcı adlarıyla çakışmayacak kullanıcı adlarını önerir ([indeks => kullanici_adi]).
+function kullanici_adlari_oner($isimListesi, $mevcutIsimler = [], $mevcutKullanicilar = []) {
+    $tumKisi = [];
+    foreach ($mevcutIsimler as $ad) {
+        $k = trim(kat_katla($ad));
+        $w = kullanici_kelimeler($ad);
+        if ($k !== '' && $w) $tumKisi[$k] = $w;
+    }
+    foreach ($isimListesi as $ad) {
+        $k = trim(kat_katla($ad));
+        $w = kullanici_kelimeler($ad);
+        if ($k !== '' && $w && !isset($tumKisi[$k])) $tumKisi[$k] = $w;
+    }
+    $ilkSayi = [];
+    foreach ($tumKisi as $w) {
+        $ilkSayi[$w[0]] = ($ilkSayi[$w[0]] ?? 0) + 1;
+    }
+
+    $alinmis = [];
+    foreach ($mevcutKullanicilar as $k => $v) {
+        if (is_int($k)) $alinmis[strtolower((string)$v)] = '';
+        else $alinmis[strtolower((string)$k)] = trim(kat_katla((string)$v));
+    }
+
+    $onerilen = [];
+    foreach ($isimListesi as $idx => $isim) {
+        $w = kullanici_kelimeler($isim);
+        if (!$w) continue;
+        $adKey = trim(kat_katla($isim));
+        $ilk = substr($w[0], 0, 40);
+        $ilkCakisiyor = ($ilkSayi[$w[0]] ?? 0) > 1
+            || (isset($alinmis[$ilk]) && $alinmis[$ilk] !== $adKey)
+            || strlen($ilk) < 2;
+
+        if ($ilkCakisiyor && count($w) >= 2) {
+            $aday = substr($w[0] . $w[1], 0, 40);
+            if ((isset($alinmis[$aday]) || strlen($aday) < 2) && count($w) >= 3) {
+                $aday3 = substr($w[0] . $w[1] . $w[2], 0, 40);
+                if (!isset($alinmis[$aday3])) $aday = $aday3;
+            }
+        } else {
+            $aday = $ilk;
+        }
+
+        if (strlen($aday) < 2) {
+            $aday = substr(implode('', $w), 0, 40);
+            if (strlen($aday) < 2) continue;
+        }
+        if (isset($alinmis[$aday])) {
+            $baz = substr($aday, 0, 36);
+            for ($n = 2; isset($alinmis[$baz . $n]); $n++);
+            $aday = $baz . $n;
+        }
+        $alinmis[$aday] = $adKey;
+        $onerilen[$idx] = $aday;
+    }
+    return $onerilen;
 }
 
 function giris_sart($yonetici = false, $sifre_sayfasi = false) {

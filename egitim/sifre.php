@@ -17,7 +17,7 @@ function sifre_sayfa($govde, $zorunlu = false) {
         : '<p><a class="chip" href="./">‹ Eğitim</a></p>';
     $baslik = $zorunlu ? 'İlk giriş — Şifre belirle' : 'Şifre değiştir';
     $ust = $zorunlu
-        ? '<div class="eyebrow">Güvenlik adımı</div><h1>Yeni şifrenizi belirleyin</h1><p class="lede">İlk girişinizde (ya da şifreniz sıfırlandığında) size verilen geçici şifreyi değiştirmeniz gerekir.</p>'
+        ? '<div class="eyebrow">Güvenlik adımı</div><h1>Yeni şifrenizi belirleyin</h1><p class="lede">İlk girişinizde (ya da şifreniz sıfırlandığında) size verilen başlangıç şifresini kendi şifrenizle değiştirmeniz gerekir.</p>'
         : '<div class="eyebrow"><a href="./">Eğitim</a> › Şifre değiştir</div><h1>Şifre değiştir</h1>';
     sayfa($baslik, '<div class="page-head">' . $ust . '</div>' . $govde . $alt);
 }
@@ -81,7 +81,7 @@ sifre_sayfa($zorunluNot . ($tamam ? $kutu : '') . '
     <input type="hidden" name="t" value="' . csrf() . '">
     <p class="sub">Hesap: <b>' . e($hesap['ad']) . '</b>' . (!empty($hesap['isim']) ? ' (' . e($hesap['isim']) . ')' : '') . ($yetkiAd ? ' · ' . e($yetkiAd) : '') . '</p>' . ($tamam ? '' : $kutu) . '
     <input type="text" name="k" value="' . e($hesap['ad']) . '" autocomplete="username" hidden readonly>
-    <label>' . ($zorunlu ? 'Size verilen mevcut (geçici) şifre' : 'Mevcut şifre') . '<input name="m" type="password" autocomplete="current-password" required autofocus></label>
+    <label>' . ($zorunlu ? 'Size verilen başlangıç şifresi' : 'Mevcut şifre') . '<input name="m" type="password" autocomplete="current-password" required autofocus></label>
     <label>Yeni şifre (en az ' . SIFRE_ENAZ . ' karakter)<input name="s" type="password" autocomplete="new-password" minlength="' . SIFRE_ENAZ . '" maxlength="' . SIFRE_ENCOK . '" required></label>
     <label>Yeni şifre (tekrar)<input name="s2" type="password" autocomplete="new-password" minlength="' . SIFRE_ENAZ . '" maxlength="' . SIFRE_ENCOK . '" required></label>
     <button type="submit" class="btn">' . ($zorunlu ? 'Yeni şifreyi kaydet ve devam et' : 'Şifreyi değiştir') . '</button>

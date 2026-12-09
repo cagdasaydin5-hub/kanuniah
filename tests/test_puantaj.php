@@ -129,4 +129,19 @@ $orXlsx = or_excel_uret($orPlan, $orHaftalar, '2026-10-12');
 check_zip_xml($orXlsx, ['[Content_Types].xml', 'xl/workbook.xml', 'xl/worksheets/sheet1.xml', 'xl/worksheets/sheet2.xml'], 'oryantasyon.xlsx');
 assert_true(strpos($orXlsx, '1. Hafta') !== false && strpos($orXlsx, '4. Hafta') !== false, 'Oryantasyon Excel 1.-4. Hafta sütunlarını içermeli');
 
+// 6) Çakışmasız kullanıcı adı önerme kuralları (sentetik)
+$isimTest = [
+    'Elif Gökçe Örnek',
+    'Elif Ay',
+    'Elif Ban',
+    'Barış Örnek',
+    'Elif Ay Üçüncü',
+];
+$onerTest = kullanici_adlari_oner($isimTest, ['Elif Deneme', 'Elif Ay'], ['sercan' => '']);
+assert_true($onerTest[0] === 'elifgokce', '2 isimli çakışan ad ilk iki ismi birleştirmeli (elifgokce)');
+assert_true($onerTest[1] === 'elifay', 'Tek isimli çakışan ad soyad eklemeli (elifay)');
+assert_true($onerTest[2] === 'elifban', 'Tek isimli çakışan ad soyad eklemeli (elifban)');
+assert_true($onerTest[3] === 'baris', 'Tekil isim yalnızca ilk adı almalı (baris)');
+assert_true($onerTest[4] === 'elifayucuncu', '3 kelimeli ek çakışmada 3. kelime eklenmeli (elifayucuncu)');
+
 echo "Tüm PHP puantaj, rotasyon, yetki ve oryantasyon testleri geçti.\n";

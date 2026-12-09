@@ -61,13 +61,36 @@ function hp_sabit_cakisma($k) {
     return false;
 }
 
-function hp_bos_kullanici($baz, $mevcutHarita) {
-    if ($baz === '') return '';
-    $aday = $baz;
-    for ($n = 2; isset($mevcutHarita[strtolower($aday)]) || hp_sabit_cakisma($aday); $n++) {
-        $aday = substr($baz, 0, 36) . $n;
+// Çakışmasız kullanıcı adı önerisi için mevcut isimleri ve kullanıcı adlarını derler.
+function hp_mevcut_baglam($pd = null) {
+    $isimler = [];
+    $kullanicilar = [];
+    foreach ([YONETICI_CFG, ASISTAN_CFG] as $f) {
+        $h = hesap_oku($f);
+        if ($h && !empty($h['kullanici'])) {
+            $kullanicilar[strtolower((string)$h['kullanici'])] = '';
+        }
     }
-    return $aday;
+    foreach (tum_ek_hesaplar() as $ad => $m) {
+        $kullanicilar[strtolower($ad)] = $m['isim'];
+        if ($m['isim'] !== '') $isimler[] = $m['isim'];
+    }
+    if ($pd === null) $pd = hp_puantaj_oku();
+    foreach ($pd['asistanlar'] ?? [] as $a) {
+        if (($a['durum'] ?? 'aktif') === 'aktif' && !empty($a['ad'])) {
+            $isimler[] = $a['ad'];
+        }
+    }
+    return [$isimler, $kullanicilar];
+}
+
+// Bir asistan satırının zaten ana admin hesabına ait olup olmadığını tespit eder (ör. Çağdaş Aydın -> cagdas).
+function hp_admin_kisi_mi($adSoyad, $adminKul) {
+    if ($adminKul === '' || $adSoyad === '') return false;
+    $w = kullanici_kelimeler($adSoyad);
+    if (!$w) return false;
+    $birlesik = implode('', $w);
+    return $w[0] === $adminKul || ($w[0] . ($w[1] ?? '')) === $adminKul || $birlesik === $adminKul;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -77,12 +100,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($is === 'ekle') {
         $isim = trim(preg_replace('/\s+/u', ' ', (string)($_POST['isim'] ?? '')));
         $k = trim((string)($_POST['k'] ?? ''));
-        if ($k === '' && $isim !== '') $k = kullanici_adi_uret($isim);
+        if ($k === '' && $isim !== '') {
+            [$mevIsim, $mevKul] = hp_mevcut_baglam();
+            $oner = kullanici_adlari_oner([$isim], $mevIsim, $mevKul);
+            $k = $oner[0] ?? '';
+        }
         $s = (string)($_POST['s'] ?? '');
         $yetki = (string)($_POST['yetki'] ?? 'asistan');
         if (!isset($izinliYetkiler[$yetki])) hp_don('Bu yetki türünde hesap açma izniniz yok.');
         if (!preg_match('/^[\p{L}\p{N}._-]{2,40}$/u', $k)) hp_don('Kullanıcı adı 2–40 karakter olmalı ve boşluk içermemeli.');
-        if (strlen($s) < 4 || strlen($s) > 72) hp_don('Geçici başlangıç şifresi en az 4 karakter olmalı.');
+        if (strlen($s) < 4 || strlen($s) > 72) hp_don('Başlangıç şifresi en az 4 karakter olmalı.');
         if (hp_sabit_cakisma($k)) hp_don('Bu kullanıcı adı ana yönetici veya ortak asistan hesabında kullanılıyor.');
         $mevcut = kullanici_bul($k);
         if ($mevcut && $mevcut['ek'] && !$admin && in_array($mevcut['yetki'], ['basasistan', 'hoca'], true)) {
@@ -93,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($ok && $isim !== '') hp_puantaj_bagla($kayitAd, $isim);
         $etiket = YETKI_ADLARI[$yetki] ?? $yetki;
         hp_don($ok
-            ? ($mevcut ? "Hesap güncellendi ve ilk girişte şifre değiştirme açıldı: $kayitAd ($etiket)" : "Hesap açıldı: $kayitAd ($etiket) — İlk girişte kendi şifresini belirleyecek.")
+            ? ($mevcut ? "Hesap güncellendi: $kayitAd ($etiket) — İlk girişte yeni şifresini belirleyecek." : "Hesap açıldı: $kayitAd ($etiket) — Başlangıç şifresi kalıcıdır, ilk girişte kendi şifresini belirleyecek.")
             : 'Hesap kaydedilemedi.');
     }
 
@@ -112,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $hash = $mevcut['hash'];
         $ilk = $mevcut['ilk'];
         if ($yeniSifre !== '') {
-            if (strlen($yeniSifre) < 4 || strlen($yeniSifre) > 72) hp_don('Yeni geçici şifre en az 4 karakter olmalı.');
+            if (strlen($yeniSifre) < 4 || strlen($yeniSifre) > 72) hp_don('Yeni başlangıç şifresi en az 4 karakter olmalı.');
             $hash = password_hash($yeniSifre, PASSWORD_DEFAULT);
             $ilk = true;
         } elseif ($zorla) {
@@ -134,53 +161,89 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         hp_don(ek_hesap_sil($mevcut['ad']) ? "Hesap silindi: {$mevcut['ad']}" : 'Hesap silinemedi.');
     }
 
+    if ($is === 'toplu_secili') {
+        $s = (string)($_POST['s'] ?? '');
+        if (strlen($s) < 4 || strlen($s) > 72) hp_don('Başlangıç şifresi en az 4 karakter olmalı.');
+        $secilen = (array)($_POST['sec'] ?? []);
+        if (!$secilen) hp_don('Hesap açılacak en az bir kişi seçin.');
+
+        $adlar = (array)($_POST['ad'] ?? []);
+        $kullar = (array)($_POST['kul'] ?? []);
+        $roller = (array)($_POST['rol'] ?? []);
+
+        $acilan = [];
+        $uyarilar = [];
+        $ortakHash = password_hash($s, PASSWORD_DEFAULT);
+
+        foreach ($secilen as $idx) {
+            $isim = trim(preg_replace('/\s+/u', ' ', (string)($adlar[$idx] ?? '')));
+            $k = trim((string)($kullar[$idx] ?? ''));
+            $yetki = (string)($roller[$idx] ?? 'asistan');
+            if ($isim === '' || !isset($izinliYetkiler[$yetki])) continue;
+            if (!preg_match('/^[\p{L}\p{N}._-]{2,40}$/u', $k)) {
+                $uyarilar[] = "$isim (geçersiz kullanıcı adı: $k)";
+                continue;
+            }
+            if (hp_sabit_cakisma($k) || kullanici_bul($k)) {
+                $uyarilar[] = "$isim ($k kullanıcı adı zaten mevcut)";
+                continue;
+            }
+            if (ek_hesap_kaydet($k, $ortakHash, $yetki, ad_bas($isim), true)) {
+                hp_puantaj_bagla($k, $isim);
+                $etiket = YETKI_ADLARI[$yetki] ?? $yetki;
+                $acilan[] = ad_bas($isim) . ' → ' . $k . " ($etiket)";
+            } else {
+                $uyarilar[] = "$isim (kaydedilemedi)";
+            }
+        }
+        if ($acilan) $_SESSION['hp_toplu_sonuc'] = $acilan;
+        $ozet = count($acilan) . ' yeni hesap açıldı. Başlangıç şifresi kalıcıdır; herkes ilk girişte kendi yeni şifresini belirleyecek.';
+        if ($uyarilar) $ozet .= ' Atlananlar: ' . implode(', ', $uyarilar) . '.';
+        hp_don($ozet);
+    }
+
     if ($is === 'toplu') {
         $s = (string)($_POST['s'] ?? '');
         $yetki = (string)($_POST['yetki'] ?? 'asistan');
         if (!isset($izinliYetkiler[$yetki])) hp_don('Bu yetki türünde hesap açma izniniz yok.');
-        if (strlen($s) < 4 || strlen($s) > 72) hp_don('Geçici başlangıç şifresi en az 4 karakter olmalı.');
-        $kaynak = $_POST['kaynak'] ?? 'metin';
+        if (strlen($s) < 4 || strlen($s) > 72) hp_don('Başlangıç şifresi en az 4 karakter olmalı.');
+
         $isimler = [];
-        if ($kaynak === 'puantaj') {
-            $pd = hp_puantaj_oku();
-            foreach ($pd['asistanlar'] ?? [] as $a) {
-                if (($a['durum'] ?? 'aktif') !== 'aktif') continue;
-                if (!empty($a['kullanici']) && kullanici_bul($a['kullanici'])) continue;
-                $isimler[] = trim((string)($a['ad'] ?? ''));
-            }
-        } else {
-            foreach (preg_split('/\r?\n/', (string)($_POST['liste'] ?? '')) as $sat) {
-                $sat = trim(preg_replace('/\s+/u', ' ', $sat));
-                if ($sat !== '') $isimler[] = $sat;
-            }
+        foreach (preg_split('/\r?\n/', (string)($_POST['liste'] ?? '')) as $sat) {
+            $sat = trim(preg_replace('/\s+/u', ' ', $sat));
+            if ($sat !== '') $isimler[] = $sat;
         }
         if (!$isimler) hp_don('Hesap açılacak yeni kişi bulunamadı.');
+
         $mevcutlar = tum_ek_hesaplar();
-        $harita = [];
         $isimHarita = [];
         foreach ($mevcutlar as $ad => $m) {
-            $harita[strtolower($ad)] = true;
             if ($m['isim'] !== '') $isimHarita[kat_katla($m['isim'])] = $ad;
         }
-        $acilan = [];
+        [$mevIsim, $mevKul] = hp_mevcut_baglam();
+        $adayListe = [];
         $atlanan = 0;
-        $ortakHash = password_hash($s, PASSWORD_DEFAULT);
-        foreach ($isimler as $isim) {
+        foreach ($isimler as $i => $isim) {
             $anahtar = kat_katla($isim);
             if ($anahtar === '  ') continue;
             if (isset($isimHarita[$anahtar])) { $atlanan++; continue; }
-            $baz = kullanici_adi_uret($isim);
-            if (strlen($baz) < 2) continue;
-            $k = hp_bos_kullanici($baz, $harita);
+            $adayListe[$i] = $isim;
+        }
+        $onerilen = kullanici_adlari_oner($adayListe, $mevIsim, $mevKul);
+
+        $acilan = [];
+        $ortakHash = password_hash($s, PASSWORD_DEFAULT);
+        foreach ($adayListe as $i => $isim) {
+            $k = $onerilen[$i] ?? '';
+            if ($k === '' || hp_sabit_cakisma($k) || kullanici_bul($k)) { $atlanan++; continue; }
             if (ek_hesap_kaydet($k, $ortakHash, $yetki, ad_bas($isim), true)) {
-                $harita[strtolower($k)] = true;
-                $isimHarita[$anahtar] = $k;
+                $isimHarita[kat_katla($isim)] = $k;
                 hp_puantaj_bagla($k, $isim);
                 $acilan[] = ad_bas($isim) . ' → ' . $k;
             }
         }
-        $_SESSION['hp_toplu_sonuc'] = $acilan;
-        hp_don(count($acilan) . ' yeni hesap açıldı' . ($atlanan ? " ($atlanan kişinin zaten hesabı vardı, atlandı)" : '') . '. İlk girişte herkes kendi şifresini belirleyecek.');
+        if ($acilan) $_SESSION['hp_toplu_sonuc'] = $acilan;
+        hp_don(count($acilan) . ' yeni hesap açıldı' . ($atlanan ? " ($atlanan kişinin zaten hesabı vardı, atlandı)" : '') . '. Başlangıç şifresi kalıcıdır; herkes ilk girişte kendi yeni şifresini belirleyecek.');
     }
 
     hp_don('Bilinmeyen işlem.');
@@ -191,7 +254,7 @@ $mesaj = $_SESSION['hp_mesaj'] ?? ''; unset($_SESSION['hp_mesaj']);
 $topluSonuc = $_SESSION['hp_toplu_sonuc'] ?? []; unset($_SESSION['hp_toplu_sonuc']);
 $kutu = $mesaj !== '' ? '<p class="callout" role="status">' . e($mesaj) . '</p>' : '';
 if ($topluSonuc) {
-    $kutu .= '<div class="callout"><b>Yeni açılan kullanıcı adları:</b><pre class="mono" style="margin:8px 0 0;white-space:pre-wrap;font-size:13px">' . e(implode("\n", $topluSonuc)) . '</pre></div>';
+    $kutu .= '<div class="callout"><b>Yeni açılan hesaplar:</b><pre class="mono" style="margin:8px 0 0;white-space:pre-wrap;font-size:13px">' . e(implode("\n", $topluSonuc)) . '</pre></div>';
 }
 
 $yetkiSecenek = function ($secili = 'asistan') use ($izinliYetkiler) {
@@ -202,14 +265,49 @@ $yetkiSecenek = function ($secili = 'asistan') use ($izinliYetkiler) {
     return $h;
 };
 
-// Puantaj listesinde henüz hesabı olmayan aktif asistan sayısı
+// Puantaj listesinde henüz bireysel hesabı olmayan aktif asistanları derle
 $pd = hp_puantaj_oku();
-$hesapsizSayi = 0;
+[$tumIsimler, $tumKullanicilar] = hp_mevcut_baglam($pd);
+$hesaplar = tum_ek_hesaplar();
+$mevcutIsimAnahtar = [];
+foreach ($hesaplar as $ad => $h) {
+    if ($h['isim'] !== '') $mevcutIsimAnahtar[kat_katla($h['isim'])] = $ad;
+}
+$adminHesap = hesap_oku(YONETICI_CFG);
+$adminKul = strtolower((string)($adminHesap['kullanici'] ?? ''));
+
+$bekleyenAsistanlar = [];
 foreach ($pd['asistanlar'] ?? [] as $a) {
-    if (($a['durum'] ?? 'aktif') === 'aktif' && (empty($a['kullanici']) || !kullanici_bul($a['kullanici']))) $hesapsizSayi++;
+    if (($a['durum'] ?? 'aktif') !== 'aktif') continue;
+    $ad = trim((string)($a['ad'] ?? ''));
+    if ($ad === '') continue;
+    if (!empty($a['kullanici']) && kullanici_bul($a['kullanici'])) continue;
+    if (isset($mevcutIsimAnahtar[kat_katla($ad)])) continue;
+    $bekleyenAsistanlar[] = $ad;
 }
 
-$hesaplar = tum_ek_hesaplar();
+$bekleyenOnerilen = kullanici_adlari_oner($bekleyenAsistanlar, $tumIsimler, $tumKullanicilar);
+$hesapsizSayi = count($bekleyenAsistanlar);
+
+// Tekli hesap formundaki JS için çakışan ilk isimler listesi
+$benzersizIsim = [];
+foreach ($tumIsimler as $ti) {
+    $k = trim(kat_katla($ti));
+    if ($k !== '' && !isset($benzersizIsim[$k])) $benzersizIsim[$k] = $ti;
+}
+$ilkAdSayac = [];
+foreach ($benzersizIsim as $ti) {
+    $w = kullanici_kelimeler($ti);
+    if ($w) $ilkAdSayac[$w[0]] = ($ilkAdSayac[$w[0]] ?? 0) + 1;
+}
+$cakisanIlkAdlar = [];
+foreach ($ilkAdSayac as $ilk => $n) {
+    if ($n > 1) $cakisanIlkAdlar[$ilk] = true;
+}
+foreach (array_keys($tumKullanicilar) as $tk) {
+    $cakisanIlkAdlar[$tk] = true;
+}
+
 $satirlar = '';
 $sayac = ['basasistan' => 0, 'hoca' => 0, 'puantaj' => 0, 'asistan' => 0];
 foreach ($hesaplar as $ad => $h) {
@@ -225,7 +323,7 @@ foreach ($hesaplar as $ad => $h) {
         $isimHucre = '<input name="isim" form="hf-' . md5($ad) . '" value="' . e($h['isim']) . '" placeholder="Ad Soyad" style="min-width:150px">';
         $islemHucre = '<form id="hf-' . md5($ad) . '" method="post" class="pt-satir-form">'
             . '<input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="guncelle"><input type="hidden" name="k" value="' . e($ad) . '">'
-            . '<input type="text" name="s" placeholder="Yeni geçici şifre" style="width:135px" autocomplete="off">'
+            . '<input type="text" name="s" placeholder="Yeni başlangıç şifresi" style="width:150px" autocomplete="off">'
             . (!$h['ilk'] ? '<label class="pt-kucuk-sec"><input type="checkbox" name="zorla" value="1"> Şifre yeniletsin</label>' : '')
             . '<button class="chip" type="submit">Kaydet</button></form> '
             . '<form method="post" style="display:inline"><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="sil"><input type="hidden" name="k" value="' . e($ad) . '">'
@@ -252,23 +350,47 @@ foreach (['basasistan' => 'Başasistan', 'hoca' => 'Hoca', 'puantaj' => 'Puantaj
 }
 $ozetMetin = $ozetParca ? implode(' · ', $ozetParca) : 'Henüz hesap yok';
 
-$puantajTopluKutu = $hesapsizSayi > 0 ? '
-    <form method="post">
-      <input type="hidden" name="t" value="' . $t . '">
-      <input type="hidden" name="is" value="toplu">
-      <input type="hidden" name="kaynak" value="puantaj">
-      <input type="hidden" name="yetki" value="asistan">
-      <b>Puantaj listesindeki asistanlara toplu hesap aç (' . $hesapsizSayi . ' kişi)</b>
-      <input type="text" name="s" placeholder="Ortak geçici şifre (ör. kanuni2026)" required minlength="4" autocomplete="off" style="min-width:230px">
-      <button class="chip" type="submit">Hepsine hesap aç</button>
-      <small>Puantaj listesinde kayıtlı olup henüz hesabı olmayan aktif asistanlara otomatik <code>ad.soyad</code> kullanıcı adıyla hesap açar. Herkes ilk girişinde kendi yeni şifresini belirler.</small>
-    </form>' : '';
+$puantajTopluKutu = '';
+if ($hesapsizSayi > 0) {
+    $onizlemeSatir = '';
+    foreach ($bekleyenAsistanlar as $i => $ad) {
+        $onerKul = $bekleyenOnerilen[$i] ?? '';
+        $adminMi = hp_admin_kisi_mi($ad, $adminKul);
+        $chk = $adminMi ? '' : ' checked';
+        $not = $adminMi ? ' <span class="pt-rozet">Admin hesabınız var</span>' : '';
+        $onizlemeSatir .= '<tr>'
+            . '<td style="text-align:center"><input type="checkbox" name="sec[]" value="' . $i . '"' . $chk . '></td>'
+            . '<td><b>' . e($ad) . '</b>' . $not . '<input type="hidden" name="ad[' . $i . ']" value="' . e($ad) . '"></td>'
+            . '<td><input name="kul[' . $i . ']" value="' . e($onerKul) . '" class="mono" style="min-width:155px" required pattern="[A-Za-z0-9._-]{2,40}"></td>'
+            . '<td><select name="rol[' . $i . ']">' . $yetkiSecenek('asistan') . '</select></td>'
+            . '</tr>';
+    }
+    $puantajTopluKutu = '
+    <details class="kat" open style="margin:0">
+      <summary><b>Puantaj listesindeki asistanlara toplu hesap aç</b><span class="c">' . $hesapsizSayi . ' kişi · önizleme ve düzenleme</span></summary>
+      <form method="post" style="display:block;border:0;padding:10px 0 12px;margin:0;border-top:1px solid var(--line)">
+        <input type="hidden" name="t" value="' . $t . '">
+        <input type="hidden" name="is" value="toplu_secili">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+          <input type="text" name="s" placeholder="Başlangıç şifresi (en az 4 karakter)" required minlength="4" autocomplete="off" style="min-width:255px">
+          <button class="chip" type="submit">Seçilenlere hesap aç</button>
+          <small style="flex-basis:100%">Başlangıç şifresi kalıcıdır, süresi dolmaz; herkes ilk girişinde kendi şifresini belirler. Kullanıcı adını veya yetkiyi (ör. Kübra Köse için Puantaj Sorumlusu) tablodan açmadan önce değiştirebilirsiniz.</small>
+        </div>
+        <div class="tablewrap">
+          <table class="asi">
+            <thead><tr><th style="width:42px;text-align:center">Aç</th><th>Ad Soyad</th><th>Kullanıcı adı</th><th>Yetki</th></tr></thead>
+            <tbody>' . $onizlemeSatir . '</tbody>
+          </table>
+        </div>
+      </form>
+    </details>';
+}
 
 sayfa('Hesaplar ve yetkiler', '
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Hesaplar ve yetkiler</div>
     <h1>Hesaplar ve yetkiler</h1>
-    <p class="lede">Kişiye özel giriş hesapları. Yeni açılan veya şifresi sıfırlanan her hesap, ilk girişinde yeni şifre belirlemek zorundadır. Ortak asistan hesabı bundan etkilenmez.</p>
+    <p class="lede">Kişiye özel giriş hesapları. Verilen başlangıç şifreleri kalıcıdır, süresi dolmaz; her kullanıcı ilk girişinde kendi şifresini belirler. Ortak asistan hesabı bundan etkilenmez.</p>
   </div>' . $kutu . '
 
   <details class="kat kural">
@@ -290,9 +412,9 @@ sayfa('Hesaplar ve yetkiler', '
       <input name="isim" id="hp-isim" placeholder="Ad Soyad (ör. Kübra Köse)" autocomplete="off">
       <input name="k" id="hp-kul" placeholder="Kullanıcı adı (boşsa otomatik)" autocomplete="off">
       <select name="yetki" aria-label="Yetki">' . $yetkiSecenek('asistan') . '</select>
-      <input type="text" name="s" placeholder="Geçici şifre (en az 4 kr.)" required minlength="4" autocomplete="off">
+      <input type="text" name="s" placeholder="Başlangıç şifresi (en az 4 karakter)" required minlength="4" autocomplete="off" style="min-width:235px">
       <button class="chip" type="submit">Hesap aç</button>
-      <small>Ad Soyad yazarsanız kullanıcı adı (<code>ad.soyad</code>) otomatik üretilir ve puantaj listesindeki kaydıyla eşleşir. Kişi ilk girişinde en az 8 karakterli yeni şifre belirler.</small>
+      <small>Tek ada sahip kişilerde otomatik <code>ad</code> (ör. <code>baris</code>), aynı adda başka biri varsa iki isim veya ad+soyad (ör. <code>elifgokce</code>, <code>elifay</code>, <code>elifban</code>) önerilir. Başlangıç şifresi kalıcıdır, süresi dolmaz; kişi ilk girişte kendi şifresini belirler.</small>
     </form>' . $puantajTopluKutu . '
     <details class="kat" style="margin:0">
       <summary><b>İsim listesi yapıştırarak toplu hesap aç</b><span class="c">Asistanlar veya hocalar için</span></summary>
@@ -302,8 +424,9 @@ sayfa('Hesaplar ve yetkiler', '
         <input type="hidden" name="kaynak" value="metin">
         <textarea name="liste" rows="5" placeholder="Her satıra bir Ad Soyad yazın veya yapıştırın" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)" required></textarea>
         <select name="yetki" aria-label="Yetki">' . $yetkiSecenek('asistan') . '</select>
-        <input type="text" name="s" placeholder="Ortak geçici şifre (ör. kanuni2026)" required minlength="4" autocomplete="off" style="min-width:230px">
+        <input type="text" name="s" placeholder="Başlangıç şifresi (en az 4 karakter)" required minlength="4" autocomplete="off" style="min-width:255px">
         <button class="chip" type="submit">Toplu hesap aç</button>
+        <small>Kullanıcı adları otomatik olarak çakışmasız üretilir (<code>ad</code>, çakışma varsa <code>ikincilad</code>/<code>adsoyad</code>). Başlangıç şifresi kalıcıdır; herkes ilk girişinde kendi şifresini belirler.</small>
       </form>
     </details>
   </div>
@@ -319,14 +442,17 @@ sayfa('Hesaplar ve yetkiler', '
   <script>
   (function(){
     var isim=document.getElementById("hp-isim"), kul=document.getElementById("hp-kul"), elle=false;
+    var cakisan=' . json_encode($cakisanIlkAdlar) . ';
     if(!isim||!kul)return;
     kul.addEventListener("input",function(){elle=kul.value.trim()!=="";});
     isim.addEventListener("input",function(){
       if(elle)return;
       var s=isim.value.replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase();
       var m={"ı":"i","ş":"s","ğ":"g","ü":"u","ö":"o","ç":"c","â":"a","î":"i","û":"u"};
-      s=s.replace(/[ışğüöçâîû]/g,function(c){return m[c]||c;}).replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"");
-      kul.value=s.slice(0,40);
+      var w=s.replace(/[ışğüöçâîû]/g,function(c){return m[c]||c;}).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);
+      if(!w.length){kul.value="";return;}
+      var u=(cakisan[w[0]]&&w.length>=2)?(w[0]+w[1]):w[0];
+      kul.value=u.slice(0,40);
     });
   })();
   </script>');
