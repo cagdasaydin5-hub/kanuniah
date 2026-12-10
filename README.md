@@ -205,6 +205,18 @@ yürürlükteki (üstü çizili olmayan) metinden hazırlanmıştır.
 - Mevcut veriye dokunulmaz: puantaj sorumlusunun girdiği başlangıç tarihi ve rotasyon kayıtları formda salt okunur görünür, asistan bunları ezemez (değişiklik puantaj yetkilisinden). Yalnızca profil formunun kendi yazdığı kayıtlar asistan tarafından düzenlenir/kaldırılır.
 - Telefon yalnızca admin, başasistan ve puantaj sorumlusuna görünür (Puantaj › Kişiler › "Asistan profil bilgileri"); hoca görmez.
 
+## Tez takibi (`egitim/tez.php`)
+
+Tıpta ve Diş Hekimliğinde Uzmanlık Eğitimi Yönetmeliği Md. 17/2-d, 19, 20, 21 özetine göre tez süreleri. Hukuki yorum değildir; resmî metinle teyit edilmeli (13.9.2025 değişikliği tez maddesi için henüz kontrol edilmedi).
+
+- **Kim görür:** asistan kendi tezini, hoca yalnız danışmanı olduğu asistanları, admin hepsini. Başasistan, puantaj sorumlusu ve ortak hesap göremez. Yetki kontrolü `tz_erisim()` (`tez-motor.php`).
+- **Danışman:** hoca hesaplarından seçilir (en çok 3). Asistan yalnız ilk seçimi yapar; sonraki değişiklik admin'indir (Md. 19/3).
+- **Süreler** (`tz_hesapla()`): puantajdaki asistan başlangıç tarihi + `TZ_EGITIM_AY` (36). Konu ve danışman: ilk yarı (18. ay) bitmeden; danışman izlemi: son izlemden (yoksa atanma tarihinden) 3 ay sonra, danışman tarih + kısa not girer; teslim: eğitim bitiminden 3 ay önce; jüri incelemesi: tesliminden 1 ay; düzeltme: sonuç tarihinden 6 ay (ya da elle girilen son tarih). "Yaklaşıyor" eşikleri `tez-motor.php` başındaki `TZ_UYARI_*` sabitleridir.
+- **Veri:** `egitim/.httez.php` (sunucuda, depoda yok, 0600; asistan `id`'sine bağlı). Puantaj ve hesap dosyalarına yazılmaz; puantaj yalnız okunur. Her alan değişikliği kayıtta günlüğe yazılır. Tez sonucu (kabul/düzeltme/ret) ve sonuç tarihini yalnız danışman ve admin girer; asistan görür, değiştiremez.
+- **Dosyalar:** `egitim/tezdepo/` (varsayılan; `Require all denied`, rastgele ve uzantısız adlarla) ya da `KAH_TEZ_DEPO` ortam değişkeniyle gösterilen **web kökü dışındaki** klasör (tercih edilir). Yalnız `tez-indir.php` üzerinden, yetki denetiminden sonra, her zaman "indirme" olarak verilir. Sınır: dosya başına 20 MB, tez başına 40 dosya / 400 MB; izinli türler `TZ_UZANTILAR` (içerik imzası uzantıyla uyuşmalı). Yükleme ekranında "hasta verisi içeren dosyaları yalnızca anonimleştirilmiş yükleyin" uyarısı vardır. Yükleme boyutu için `egitim/.user.ini`.
+- **Kurum kuralları:** etik kurul, yayın şartı ve yazım kuralları için sabit metin yoktur (yönetmelikte yok). Trabzon Üniversitesi kuralları `TZ_KURAL_METINLERI` içine yazılınca sayfada görünür; boşken "eklenecek" yazar.
+- Test: `php tests/test_tez.php`.
+
 ## Şifre değiştirme (`egitim/sifre.php`)
 
 - Giriş yapan kişi kendi hesabının şifresini değiştirir: mevcut şifre + yeni şifre (iki kez; 8–72 karakter, mevcut şifreden ve kullanıcı adından farklı). Eğitim sayfasındaki "Şifre değiştir" kutusundan açılır.
