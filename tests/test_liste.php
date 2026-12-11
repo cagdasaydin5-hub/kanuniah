@@ -49,4 +49,35 @@ assert_true(strpos(json_encode($d['liste_log']), '10000000146') === false, 'Eri�
 assert_true(strpos(file_get_contents(dirname(__DIR__) . '/egitim/asistan-listesi.php'), "li_log('indirdi'") !== false && strpos(file_get_contents(dirname(__DIR__) . '/egitim/asistan-listesi.php'), "li_log('görüntüledi'") !== false, 'Görüntüleme ve indirme kayda yazılıyor');
 $rm = new ReflectionFunction('li_log'); $kaynak = implode('', array_slice(file($rm->getFileName()), $rm->getStartLine() - 1, $rm->getEndLine() - $rm->getStartLine() + 1));
 assert_true(strpos($kaynak, "'tc'") === false && strpos($kaynak, 'telefon') === false, 'li_log TC/telefon yazmaz');
+// ---- Yapıştırma: ayrıştırma ve doğrulama (yalnız sahte TC'ler) ----
+$metin = "Deneme ASİSTAN Bir\t15.02.2026\t10000000146\t532 123 45 67\tASİSTAN\t\t\n"
+       . "Sahte KİŞİ İki\t01.03.2026\t11111111110\t5329998877\tASİSTAN\n"
+       . "\n"
+       . "Hatalı TC Üç\t01.03.2026\t12345678901\t5321112233\n"
+       . "Hatalı Tarih\t31.02.2026\t12345678950\t5321112233\n"
+       . "Tekrar TC Beş\t01.03.2026\t10000000146\t5321112233\n"
+       . "Telefonsuz Altı\t01.03.2026\t12345678950\t12\n"
+       . "Tek\t01.03.2026\t12345678950\t5321112233\n";
+$ham = li_yapistir_coz($metin);
+assert_true(count($ham) === 7 && $ham[0]['ad'] === 'Deneme ASİSTAN Bir' && $ham[0]['tarih'] === '15.02.2026' && $ham[0]['tel'] === '532 123 45 67', 'Satırlar sütunlara ayrılır, boş sekmeler yok sayılır');
+$d2 = pt_bos_veri();
+$dg = li_dogrula($ham, $d2);
+assert_true($dg[0]['ok'] && $dg[0]['ad'] === 'Deneme Asistan Bir' && $dg[0]['baslangic'] === '2026-02-15' && $dg[0]['tel'] === '05321234567', 'Geçerli satır doğrulanır ve normalleştirilir');
+assert_true($dg[1]['ok'] && $dg[1]['tel'] === '05329998877', '10 haneli 5xx telefon 05xx olur');
+assert_true(!$dg[2]['ok'] && !$dg[3]['ok'] && !$dg[5]['ok'] && !$dg[6]['ok'], 'Geçersiz TC / tarih / telefon / tek sözcüklü ad eklenmez');
+assert_true(!$dg[4]['ok'] && in_array('Bu T.C. zaten kayıtlı', $dg[4]['hata'], true), 'Aynı listede tekrar eden TC eklenmez');
+// Kayıtlı TC ve ad
+li_kayit_ekle($d2, $dg[0], 'deneme');
+$kk = $d2['asistanlar'][0];
+assert_true($kk['tc'] === '10000000146' && $kk['baslangic'] === '2026-02-15' && $kk['kullanici'] === 'deneme' && $kk['profil']['telefon'] === '05321234567' && empty($kk['profil']['tarih']), 'Puantaj kaydı TC, telefon ve başlangıçla açılır; profil formu yine istenir');
+assert_true(!pt_profil_dolu($kk), 'Eklenen asistana profil formu gösterilir');
+$tekrar = li_dogrula([['no' => 1, 'ad' => 'Başka Kişi', 'tarih' => '01.01.2026', 'tc' => '10000000146', 'tel' => '5321234567', 'birim' => '']], $d2);
+assert_true(!$tekrar[0]['ok'], 'Kayıtlı TC tekrar eklenmez');
+$tekrar = li_dogrula([['no' => 1, 'ad' => 'Deneme Asistan Bir', 'tarih' => '01.01.2026', 'tc' => '11111111110', 'tel' => '5321234567', 'birim' => '']], $d2);
+assert_true(!$tekrar[0]['ok'], 'Kayıtlı ad tekrar eklenmez');
+$b = li_dogrula([['no' => 1, 'ad' => 'Birim Deneme', 'tarih' => '2026-01-05', 'tc' => '11111111110', 'tel' => '5321234567', 'birim' => 'YOK 9']], pt_bos_veri());
+assert_true(!$b[0]['ok'], 'Geçersiz birim reddedilir');
+assert_true(li_tarih_coz('5.1.2026') === '2026-01-05' && li_tarih_coz('2026-01-05') === '2026-01-05' && li_tarih_coz('32.01.2026') === '', 'Tarih biçimleri');
+$sf = li_gecici_sifre(); assert_true(strlen($sf) === 8 && preg_match('/^[a-zA-Z2-9]+$/', $sf) && !preg_match('/[0O1lI]/', $sf), 'Geçici şifre okunaklı karakterlerden');
+assert_true(li_gecici_sifre() !== li_gecici_sifre(), 'Geçici şifreler her seferinde farklı');
 echo "Asistan listesi testleri geçti.\n";
