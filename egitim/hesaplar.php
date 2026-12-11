@@ -170,7 +170,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $ok = ek_hesap_kaydet($mevcut['ad'], $hash, $yetki, $isim, $ilk);
         if ($ok && $isim !== '') hp_puantaj_bagla($mevcut['ad'], $isim);
-        hp_don($ok ? "{$mevcut['ad']} hesabı güncellendi." : 'Güncellenemedi.');
+        $not = $ok && $ilk && !$mevcut['ilk'] ? ' Açık oturumu varsa bir sonraki sayfada, yoksa girişte şifresini değiştirmesi istenecek.' : '';
+        hp_don($ok ? "{$mevcut['ad']} hesabı güncellendi." . $not : 'Güncellenemedi.');
     }
 
     if ($is === 'sil') {
@@ -294,7 +295,7 @@ foreach ($hesaplar as $ad => $h) {
     $sayac[$y] = ($sayac[$y] ?? 0) + 1;
     $duzenleyebilir = $admin || !in_array($y, ['basasistan', 'hoca'], true);
     $durumEtiket = $h['ilk']
-        ? '<span class="pt-rozet uyari">İlk girişte şifre değiştirecek</span>'
+        ? '<span class="pt-rozet uyari">Şifre değiştirecek</span>'
         : '<span class="pt-rozet tamam">Şifresini değiştirdi</span>';
 
     if ($duzenleyebilir) {
@@ -303,7 +304,7 @@ foreach ($hesaplar as $ad => $h) {
         $islemHucre = '<form id="hf-' . md5($ad) . '" method="post" class="pt-satir-form">'
             . '<input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="guncelle"><input type="hidden" name="k" value="' . e($ad) . '">'
             . '<input type="text" name="s" placeholder="Yeni başlangıç şifresi" style="width:150px" autocomplete="off">'
-            . (!$h['ilk'] ? '<label class="pt-kucuk-sec"><input type="checkbox" name="zorla" value="1"> Şifre yeniletsin</label>' : '')
+            . (!$h['ilk'] ? '<label class="pt-kucuk-sec"><input type="checkbox" name="zorla" value="1"> Sonraki girişte şifresini değiştirsin</label>' : '')
             . '<button class="chip" type="submit">Kaydet</button></form> '
             . '<form method="post" style="display:inline"><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="sil"><input type="hidden" name="k" value="' . e($ad) . '">'
             . '<button class="chip sil" onclick="return confirm(\'' . e(addslashes($ad)) . ' hesabı silinsin mi?\')">Sil</button></form>';

@@ -1,0 +1,30 @@
+<?php
+// "Şifre değiştirsin" bayrağı: hesapta 'ilk' açılınca açık oturum da bir sonraki istekte şifre değiştirmeye zorlanır.
+// Yalnızca sahte hesaplar; hesap dosyaları geçici yazılır ve test sonunda silinir (var olan dosyaya dokunulmaz).
+define('PT_TEST_MOD', true);
+$_SERVER['SCRIPT_FILENAME'] = __FILE__;
+$egitim = dirname(__DIR__) . '/egitim';
+require $egitim . '/ortak.php';
+function assert_true($c, $m) { if (!$c) { fwrite(STDERR, "FAIL: $m\n"); exit(1); } }
+if (is_file(EK_ASISTAN_CFG) || is_file(EK_YONETICI_CFG)) { echo "Hesap dosyaları var; test atlandı.\n"; exit(0); }
+register_shutdown_function(function () { foreach ([EK_ASISTAN_CFG, EK_YONETICI_CFG] as $f) if (is_file($f)) @unlink($f); });
+
+$h = password_hash('Deneme-Sifre-1', PASSWORD_DEFAULT);
+assert_true(ek_hesap_kaydet('deneme.asistan', $h, 'asistan', 'Deneme Asistan', false), 'Hesap kaydedilir');
+$_SESSION = [];
+oturum_yaz(kullanici_bul('deneme.asistan'));
+assert_true(!sifre_degismeli(), 'Şifresini belirlemiş hesap şifre değiştirmeye zorlanmaz');
+// Yönetici "sonraki girişte şifresini değiştirsin" der: hesabın ilk bayrağı açılır, şifre aynı kalır
+$m = kullanici_bul('deneme.asistan');
+assert_true(ek_hesap_kaydet($m['ad'], $m['hash'], $m['yetki'], $m['isim'], true), 'Bayrak açılır');
+$yeni = kullanici_bul('deneme.asistan');
+assert_true($yeni['ilk'] === true && password_verify('Deneme-Sifre-1', $yeni['hash']), 'Bayrak dosyada açık, şifre değişmedi');
+// Açık oturum bir sonraki istekte hesabın güncel değerini okur
+assert_true(!sifre_degismeli(), 'Oturum henüz tazelenmedi');
+oturum_tazele();
+assert_true(sifre_degismeli(), 'Açık oturum, bir sonraki istekte şifre değiştirmeye yönlenir');
+// Şifre değiştirilince bayrak kalkar
+ek_hesap_kaydet($m['ad'], password_hash('Yeni-Sifre-22', PASSWORD_DEFAULT), $m['yetki'], $m['isim'], false);
+oturum_tazele();
+assert_true(!sifre_degismeli(), 'Şifre değişince zorlama kalkar');
+echo "Hesap şifre bayrağı testleri geçti.\n";
