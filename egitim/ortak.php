@@ -277,6 +277,13 @@ function puantaj_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasista
 // Puantaj ve rotasyon tam listesini görüntüleme yetkisi (Hocalar da görebilir).
 function puantaj_gor_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasistan', 'puantaj', 'hoca'], true); }
 
+// Asistan gibi işlem gören bireysel hesap mı? Asistan, başasistan ve puantaj sorumlusu kendi adına açılmış hesaplarla
+// asistanın gördüğü her şeyi görür (Profilim, Tezim, profil formu, puantajda kendi kaydı). Admin, hoca ve ortak hesap hariç.
+// Asistan kontrolleri tek yerden buradan geçer; yetki karşılaştırmasını başka yerde tekrarlamayın.
+function asistan_sayilir() {
+    return !empty($_SESSION['ok']) && !empty($_SESSION['ek']) && in_array(hesap_yetki(), ['asistan', 'basasistan', 'puantaj'], true);
+}
+
 // Oturum, herkesin ortak kullandığı asistan hesabıyla (.htsifre.php) mı açılmış?
 function ortak_asistan() { return hesap_yetki() === 'ortak'; }
 
@@ -371,7 +378,7 @@ function kullanici_adlari_oner($isimListesi, $mevcutIsimler = [], $mevcutKullani
 // oturum boyunca bir daha sorulmaz (geçilirse bir sonraki girişte yine sorulur). Hesabı puantaj listesiyle eşleşmeyen
 // ve ismi olmayan hesaplar için form açılmaz.
 function profil_gerekli() {
-    if (empty($_SESSION['ok']) || empty($_SESSION['ek']) || hesap_yetki() !== 'asistan' || sifre_degismeli()) return false;
+    if (!asistan_sayilir() || sifre_degismeli()) return false;
     if (!empty($_SESSION['profil_tamam']) || !empty($_SESSION['profil_gec'])) return false;
     require_once __DIR__ . '/puantaj-motor.php';
     $ben = pt_oturum_kisisi(pt_oku());

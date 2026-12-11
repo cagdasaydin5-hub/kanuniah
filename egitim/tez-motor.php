@@ -161,14 +161,14 @@ function tz_hoca_hesaplari() {
     foreach (tum_ek_hesaplar() as $ad => $m) if ($m['yetki'] === 'hoca') $o[$ad] = $m['isim'] !== '' ? $m['isim'] : $ad;
     return $o;
 }
-// Oturumdaki kişi: admin | hoca | asistan (kendi asistan kaydıyla eşleşmiş bireysel asistan). Diğerleri null:
-// başasistan, puantaj sorumlusu ve ortak hesap tez bilgisini göremez (kural: yalnız asistan ve danışmanı; yönetici hariç).
+// Oturumdaki kişi: admin | hoca | asistan (kendi asistan kaydıyla eşleşmiş bireysel asistan; başasistan ve puantaj
+// sorumlusu da asistan_sayilir() ile bu role girer, yalnız kendi tezlerini görürler). Ortak hesap null: tez bilgisini göremez.
 function tz_kim($pd = null) {
     $y = hesap_yetki();
     $kul = (string)($_SESSION['kullanici'] ?? '');
     if ($y === 'admin') return ['rol' => 'admin', 'kullanici' => $kul, 'asistan_id' => ''];
     if ($y === 'hoca') return ['rol' => 'hoca', 'kullanici' => $kul, 'asistan_id' => ''];
-    if ($y === 'asistan' && !empty($_SESSION['ek'])) {
+    if (asistan_sayilir()) {
         $ben = pt_oturum_kisisi($pd ?? pt_oku());
         if ($ben) return ['rol' => 'asistan', 'kullanici' => $kul, 'asistan_id' => (string)$ben['id']];
     }

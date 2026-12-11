@@ -3,7 +3,7 @@
 //   Asistan : kendi tez sayfası (konu, danışman, tarihler, dosyalar, süre uyarıları)
 //   Hoca    : danışmanı olduğu asistanların listesi, geciken izlemler, yaklaşan teslimler, izlem girişi, dosya ve not
 //   Admin   : tüm asistanlar; danışmanları değiştirebilir
-// Başasistan, puantaj sorumlusu ve ortak hesap tezleri göremez. Mantık tez-motor.php'dedir.
+// Başasistan ve puantaj sorumlusu asistan gibi yalnız kendi tezini görür; ortak hesap göremez. Mantık tez-motor.php'dedir.
 require __DIR__ . '/ortak.php';
 require_once __DIR__ . '/puantaj-motor.php';
 require __DIR__ . '/tez-motor.php';
@@ -53,7 +53,7 @@ $kim = tz_kim($pd);
 if (!$kim) {
     tez_sayfa(tez_basi('Tez takibi', 'Tez takibi') . '<p class="callout">Tez bilgileri yalnızca ilgili asistan, danışmanı olan hoca ve admin tarafından görülebilir.'
         . (ortak_asistan() ? ' Ortak asistan hesabıyla giriş yaptınız; <a href="./?cikis=1">çıkış yapıp</a> kendi hesabınızla girin.' : '')
-        . (hesap_yetki() === 'asistan' ? ' Hesabınız puantaj listesindeki kaydınızla eşleşmemiş; başasistan veya puantaj sorumlusuna bildirin.' : '') . '</p>' . tez_geri());
+        . (asistan_sayilir() ? ' Hesabınız puantaj listesindeki kaydınızla eşleşmemiş; başasistan veya puantaj sorumlusuna bildirin.' : '') . '</p>' . tez_geri());
 }
 
 $asistanlar = [];

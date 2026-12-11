@@ -146,7 +146,7 @@ assert_true(!tz_erisim(null, $t, 'A1'), 'Kimliksiz erişemez');
 assert_true(!tz_erisim(['rol' => 'basasistan', 'kullanici' => 'b', 'asistan_id' => ''], $t, 'A1'), 'Başasistan rolü tanınmaz');
 assert_true(!tz_erisim(['rol' => 'asistan', 'kullanici' => 'x', 'asistan_id' => ''], $t, ''), 'Boş asistan kimliği eşleşmez');
 
-// Oturumdan kim: başasistan / puantaj / ortak hesap tez göremez
+// Oturumdan kim: asistan, başasistan ve puantaj sorumlusu (kendi kaydıyla) görür; ortak hesap göremez
 $pd = pt_bos_veri();
 $kid = pt_kisi_bul_veya_ekle($pd, 'Test Tez Asistan', '10000000099');
 $pd['asistanlar'][0]['kullanici'] = 'testtez';
@@ -158,8 +158,32 @@ oturum_kur('asistan', 'baskasi', true, 'Baska Kisi');
 assert_true(tz_kim($pd) === null, 'Puantajla eşleşmeyen asistan tez sayfası alamaz');
 oturum_kur('asistan', 'ortak', false);
 assert_true(tz_kim($pd) === null, 'Ortak hesap tez göremez');
-oturum_kur('basasistan', 'bas'); assert_true(tz_kim($pd) === null, 'Başasistan tez göremez');
-oturum_kur('puantaj', 'pt'); assert_true(tz_kim($pd) === null, 'Puantaj sorumlusu tez göremez');
+// Başasistan ve puantaj sorumlusu asistan sayılır: kendi puantaj kaydıyla eşleşirse kendi tezlerini görür, eşleşmezse null.
+$pd['asistanlar'][] = ['id' => 'B1', 'ad' => 'Test Basasistan', 'kullanici' => 'bas', 'baslangic' => '2025-03-01'];
+$pd['asistanlar'][] = ['id' => 'P1', 'ad' => 'Test Puantajci', 'kullanici' => 'pt', 'baslangic' => '2025-03-01'];
+oturum_kur('basasistan', 'bas'); $k = tz_kim($pd);
+assert_true($k && $k['rol'] === 'asistan' && $k['asistan_id'] === 'B1', 'Başasistan kendi kaydıyla eşleşip asistan gibi tez görür');
+assert_true(tz_erisim($k, tz_bos(), 'B1') && !tz_erisim($k, tz_bos(), $kid), 'Başasistan yalnız kendi tezine erişir');
+oturum_kur('puantaj', 'pt'); $k = tz_kim($pd);
+assert_true($k && $k['rol'] === 'asistan' && $k['asistan_id'] === 'P1', 'Puantaj sorumlusu kendi kaydıyla eşleşip asistan gibi tez görür');
+oturum_kur('basasistan', 'eslesmeyen'); assert_true(tz_kim($pd) === null, 'Puantajla eşleşmeyen başasistan tez göremez');
+oturum_kur('puantaj', 'eslesmeyen'); assert_true(tz_kim($pd) === null, 'Puantajla eşleşmeyen puantaj sorumlusu tez göremez');
+oturum_kur('basasistan', 'bas', false); assert_true(tz_kim($pd) === null, 'Ek hesap olmayan oturum asistan sayılmaz');
+// asistan_sayilir(): tek karar noktası
+foreach ([['asistan', true, true], ['basasistan', true, true], ['puantaj', true, true], ['hoca', true, false], ['admin', false, false], ['ortak', false, false], ['asistan', false, false]] as [$y, $ek, $bek]) {
+    oturum_kur($y, 'x', $ek);
+    assert_eq(asistan_sayilir(), $bek, "asistan_sayilir() $y ek=" . var_export($ek, true));
+}
+$_SESSION = [];
+assert_true(!asistan_sayilir(), 'Oturumsuz asistan sayılmaz');
+// İlk giriş profil formu (profil_gerekli): asistan, başasistan ve puantaj için; admin, hoca ve ortak hesap için değil.
+foreach (['asistan' => true, 'basasistan' => true, 'puantaj' => true, 'hoca' => false] as $y => $beklenen) {
+    oturum_kur($y, 'eslesmeyen', true, 'Profil Deneme');
+    assert_eq(profil_gerekli(), $beklenen, "profil_gerekli() $y");
+}
+oturum_kur('admin', 'yonetici', false, 'Profil Deneme'); assert_true(!profil_gerekli(), 'Admin profil formuna yönlenmez');
+oturum_kur('ortak', 'ortak', false, 'Profil Deneme'); assert_true(!profil_gerekli(), 'Ortak hesap profil formuna yönlenmez');
+$_SESSION = [];
 oturum_kur('hoca', 'hoca1'); assert_eq(tz_kim($pd)['rol'], 'hoca', 'Hoca rolü');
 oturum_kur('admin', 'yonetici', false); assert_eq(tz_kim($pd)['rol'], 'admin', 'Admin rolü');
 $_SESSION = [];

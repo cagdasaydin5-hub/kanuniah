@@ -35,35 +35,37 @@ if (rol()) {
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);
-    $yon = '';
+    $klinik = '';
+    $hesapGrup = '';
     if (!ortak_asistan()) {
         $kim = trim(($_SESSION['isim'] ?? '') !== '' ? $_SESSION['isim'] : ($_SESSION['kullanici'] ?? ''));
         $yetkiAd = YETKI_ADLARI[hesap_yetki()] ?? '';
         $etiket = trim($kim . ($yetkiAd ? " · $yetkiAd" : ''));
-        $yon .= '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>' . ($etiket !== '' ? e($etiket) . ' · ' : '') . 'Kendi hesabınızın şifresini yenileyin</span></a>';
+        $hesapGrup .= '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>' . ($etiket !== '' ? e($etiket) : 'Hesabınızın şifresini yenileyin') . '</span></a>';
     }
-    if (hesap_yetki() === 'asistan') {
-        $yon .= '<a class="tile" href="profil.php"><b>Profilim</b><span>Başlangıç tarihi, tamamladığınız rotasyonlar, şu anki yeriniz ve telefon</span></a>';
-    }
-    if (hesap_yetki() === 'asistan' && !ortak_asistan()) {
-        $yon .= '<a class="tile" href="tez.php"><b>Tezim</b><span>Tez konusu, danışman, izlem, teslim süreleri ve dosyalar · yalnızca siz ve danışmanınız görür</span></a>';
+    // Asistan, başasistan ve puantaj sorumlusu (kendi adına açılmış hesaplar) asistan_sayilir() ile aynı kutuları görür.
+    if (asistan_sayilir()) {
+        $klinik .= '<a class="tile" href="tez.php"><b>Tezim</b><span>Tez konusu, danışman, izlem ve teslim süreleri</span></a>';
+        $klinik .= '<a class="tile" href="profil.php"><b>Profilim</b><span>Başlangıç, rotasyonlar, şu anki yeriniz, telefon</span></a>';
     } elseif (hesap_yetki() === 'hoca') {
-        $yon .= '<a class="tile" href="tez.php"><b>Tez danışmanlığı</b><span>Danışmanı olduğunuz asistanlar, geciken izlemler ve yaklaşan teslimler</span></a>';
+        $klinik .= '<a class="tile" href="tez.php"><b>Tez danışmanlığı</b><span>Danışmanı olduğunuz asistanlar, geciken izlemler</span></a>';
     } elseif (hesap_yetki() === 'admin') {
-        $yon .= '<a class="tile" href="tez.php"><b>Tez takibi</b><span>Tüm asistanların tez süreleri ve danışman atamaları · yalnızca admin</span></a>';
+        $klinik .= '<a class="tile" href="tez.php"><b>Tez takibi</b><span>Tüm asistanların tez süreleri ve danışmanları</span></a>';
     }
     if (hesap_yonetim_yetkisi()) {
-        $yon .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Bireysel hesap açın, yetki tanımlayın veya şifre sıfırlayın</span></a>';
+        $hesapGrup .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Hesap açın, yetki verin, şifre sıfırlayın</span></a>';
     }
     if (rol() === 'yonetici') {
-        $yon .= '<a class="tile" href="yonetim.php"><b>Dosya yönetimi</b><span>Yükle, klasör aç, yeniden adlandır, taşı, sil · yalnızca yönetici</span></a>';
+        $hesapGrup .= '<a class="tile" href="yonetim.php"><b>Dosya yönetimi</b><span>Yükle, klasör aç, taşı, sil · yalnız yönetici</span></a>';
     }
     if (!empty($_SESSION['ana_mesaj'])) {
         $bilgi = '<p class="callout" role="status">' . e($_SESSION['ana_mesaj']) . '</p>';
         unset($_SESSION['ana_mesaj']);
-        $h = str_replace('<div class="grid">', $bilgi . "\n  " . '<div class="grid">', $h);
+        $h = str_replace('<!--BILGI-->', $bilgi, $h);
     }
-    echo str_replace('<!--YONETIM-->', $yon, $h);
+    $h = str_replace(['<!--BILGI-->', '<!--KLINIK-->', '<!--HESAP-->'], ['', $klinik, $hesapGrup], $h);
+    // Kutusu kalmayan grubun başlığı gösterilmez.
+    echo preg_replace('~<section class="grup"[^>]*>\s*<h2[^>]*>[^<]*</h2>\s*<div class="grid">\s*</div>\s*</section>\s*~u', '', $h);
     exit;
 }
 

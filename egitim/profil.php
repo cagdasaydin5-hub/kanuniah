@@ -13,7 +13,7 @@ function profil_sayfa($govde) {
         . '<p><a class="chip" href="./">‹ Eğitim</a></p>');
 }
 
-if (ortak_asistan() || hesap_yetki() !== 'asistan') {
+if (!asistan_sayilir()) {
     profil_sayfa('<p class="callout">Profil formu, kendi adınıza açılmış asistan hesapları içindir.'
         . (ortak_asistan() ? ' Ortak asistan hesabıyla giriş yaptınız; <a href="./?cikis=1">çıkış yapıp</a> kendi hesabınızla girin.' : '') . '</p>');
 }
