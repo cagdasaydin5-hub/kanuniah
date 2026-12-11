@@ -10,277 +10,10 @@ if (!defined('PT_TEST_MOD')) {
     arsiv_hazirla();
 }
 
-const OR_JSON = ARSIV . '/.oryantasyon.json';
-const OR_KLASOR = 'Oryantasyon';
-const POL_SINIR = 2;
-const BLOK = [
-    'E' => ['ad' => 'Evde Sağlık + GETAT', 'hafta' => 2, 'sinir' => 0],
-    'O' => ['ad' => 'Obezite Polikliniği', 'hafta' => 1, 'sinir' => POL_SINIR],
-    'A' => ['ad' => 'Aşı ve Aile Hekimliği Polikliniği', 'hafta' => 1, 'sinir' => POL_SINIR],
-];
-const SIRALAR = ['EOA', 'EAO', 'OEA', 'AEO', 'OAE', 'AOE']; // ilki varsayılan
-
+require_once __DIR__ . '/puantaj-motor.php';
+require_once __DIR__ . '/oryantasyon-motor.php';
 if (!defined('PT_TEST_MOD') && !is_dir(tam_yol(OR_KLASOR))) @mkdir(tam_yol(OR_KLASOR), 0755, true);
 
-function or_oku() { $d = is_file(OR_JSON) ? json_decode(file_get_contents(OR_JSON), true) : null; return is_array($d) ? $d + ['kisiler' => []] : ['kisiler' => []]; }
-function or_yaz($d) { $d['guncelleme'] = time(); return file_put_contents(OR_JSON, json_encode($d, JSON_UNESCAPED_UNICODE), LOCK_EX) !== false; }
-function gun_ekle($ymd, $n) { return date('Y-m-d', strtotime(sprintf("%s %+d day", $ymd, $n))); }
-
-// Bir sıranın bloklarını tarihleriyle çıkar: [[kod, bas, son(dahil)], …]
-function bloklar($bas, $sira) {
-    $out = []; $t = $bas;
-    foreach (str_split($sira) as $k) { $n = BLOK[$k]['hafta'] * 7; $out[] = [$k, $t, gun_ekle($t, $n - 1)]; $t = gun_ekle($t, $n); }
-    return $out;
-}
-// Aynı sırayı hafta hafta açar: [[kod, hafta başı, hafta sonu(dahil)], …] (2 haftalık blok iki satır olur)
-function hafta_hafta($bas, $sira) {
-    $out = [];
-    foreach (bloklar($bas, $sira) as [$k, $b, $s]) {
-        for ($t = $b; $t <= $s; $t = gun_ekle($t, 7)) $out[] = [$k, $t, min($s, gun_ekle($t, 6))];
-    }
-    return $out;
-}
-// Sınırlı birimlerde gün gün doluluk; $ekle verilirse sayar, yoksa aşımı döndürür.
-function asim(&$dol, $bl, $ekle = false) {
-    $a = 0;
-    foreach ($bl as [$k, $b, $s]) {
-        if (!BLOK[$k]['sinir']) continue;
-        for ($t = $b; $t <= $s; $t = gun_ekle($t, 1)) {
-            if (date('N', strtotime($t)) > 5) continue; // hafta sonu sayılmaz
-            if ($ekle) $dol[$k][$t] = ($dol[$k][$t] ?? 0) + 1;
-            else $a += max(0, ($dol[$k][$t] ?? 0) + 1 - BLOK[$k]['sinir']);
-        }
-    }
-    return $a;
-}
-// Herkesin sırasını hesapla: sabitler önce, otomatikler başlangıç tarihine göre ilk uyan sırayı alır.
-function planla($kisiler) {
-    usort($kisiler, function ($x, $y) { return [$x['bas'], $x['ad']] <=> [$y['bas'], $y['ad']]; });
-    $dol = [];
-    foreach ($kisiler as &$k) if ($k['sira'] !== 'oto') { $k['hesap'] = $k['sira']; $k['asim'] = asim($dol, bloklar($k['bas'], $k['sira'])); asim($dol, bloklar($k['bas'], $k['sira']), true); }
-    unset($k);
-    foreach ($kisiler as &$k) {
-        if ($k['sira'] !== 'oto') continue;
-        $en = null;
-        foreach (SIRALAR as $s) { $a = asim($dol, bloklar($k['bas'], $s)); if ($en === null || $a < $en[1]) $en = [$s, $a]; if ($a === 0) break; }
-        $k['hesap'] = $en[0]; $k['asim'] = $en[1];
-        asim($dol, bloklar($k['bas'], $en[0]), true);
-    }
-    unset($k);
-    return $kisiler;
-}
-// İş günü sonu: blok hafta sonunda biterse önceki Cuma
-function is_sonu($ymd) { while (date('N', strtotime($ymd)) > 5) $ymd = gun_ekle($ymd, -1); return $ymd; }
-function t($ymd) { return tarih(strtotime($ymd)); }
-function hafta_basi($ymd) { return gun_ekle($ymd, 1 - (int)date('N', strtotime($ymd))); }
-function kisa_aralik($bas, $son) {
-    $ay = ['', 'Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-    $t1 = strtotime($bas); $t2 = strtotime($son);
-    $g1 = date('j', $t1); $a1 = $ay[(int)date('n', $t1)]; $y1 = date('Y', $t1);
-    $g2 = date('j', $t2); $a2 = $ay[(int)date('n', $t2)]; $y2 = date('Y', $t2);
-    if ($y1 === $y2 && $a1 === $a2) return "$g1 – $g2 $a2 $y2";
-    if ($y1 === $y2) return "$g1 $a1 – $g2 $a2 $y2";
-    return "$g1 $a1 $y1 – $g2 $a2 $y2";
-}
-
-// Hangi hafta kimler nerede: takvim haftaları (Pzt–Cuma) bazında özet
-function haftalik_ozet($plan, $bugun) {
-    if (!$plan) return [];
-    $ilk = null; $son = null; $blokHarita = [];
-    foreach ($plan as $i => $k) {
-        $bl = bloklar($k['bas'], $k['hesap']);
-        $blokHarita[$i] = $bl;
-        foreach ($bl as [, $b, $s]) {
-            if ($ilk === null || $b < $ilk) $ilk = $b;
-            if ($son === null || $s > $son) $son = $s;
-        }
-    }
-    $out = [];
-    for ($pzt = hafta_basi($ilk); $pzt <= $son; $pzt = gun_ekle($pzt, 7)) {
-        $cum = gun_ekle($pzt, 4);
-        $pzr = gun_ekle($pzt, 6);
-        $birimler = ['E' => [], 'O' => [], 'A' => []];
-        foreach ($plan as $i => $k) {
-            foreach ($blokHarita[$i] as [$kod, $b, $s]) {
-                if (max($b, $pzt) <= min($s, $cum) && !in_array($k['ad'], $birimler[$kod], true)) {
-                    $birimler[$kod][] = $k['ad'];
-                }
-            }
-        }
-        if (!$birimler['E'] && !$birimler['O'] && !$birimler['A']) continue;
-        $durum = ($pzt <= $bugun && $bugun <= $pzr) ? 'simdi' : ($pzr < $bugun ? 'gecmis' : 'gelecek');
-        $out[] = [
-            'pzt' => $pzt,
-            'cum' => $cum,
-            'aralik' => kisa_aralik($pzt, $cum),
-            'durum' => $durum,
-            'birimler' => $birimler,
-        ];
-    }
-    return $out;
-}
-
-// ---- Excel (.xlsx) çıktısı (eklentisiz, saf PHP OOXML) ----
-function xlsx_xml($s) { return htmlspecialchars((string)$s, ENT_XML1 | ENT_QUOTES, 'UTF-8'); }
-function xlsx_col($i) {
-    $c = '';
-    for ($n = $i; $n >= 0; $n = intdiv($n, 26) - 1) $c = chr(65 + ($n % 26)) . $c;
-    return $c;
-}
-function xlsx_sheet($baslik, $alt, $kolonlar, $satirlar) {
-    $son = xlsx_col(count($kolonlar) - 1);
-    $cols = '';
-    foreach ($kolonlar as $i => $w) $cols .= '<col min="' . ($i + 1) . '" max="' . ($i + 1) . '" width="' . $w . '" customWidth="1"/>';
-    $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-        . '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
-        . '<sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
-        . '<sheetFormatPr defaultRowHeight="18"/>'
-        . '<cols>' . $cols . '</cols><sheetData>'
-        . '<row r="1" ht="24" customHeight="1"><c r="A1" t="inlineStr" s="1"><is><t>' . xlsx_xml($baslik) . '</t></is></c></row>'
-        . '<row r="2" ht="18" customHeight="1"><c r="A2" t="inlineStr" s="2"><is><t>' . xlsx_xml($alt) . '</t></is></c></row>'
-        . '<row r="3" ht="8" customHeight="1"/>';
-    $r = 4;
-    foreach ($satirlar as $sat) {
-        $st = $sat['s'];
-        $xml .= '<row r="' . $r . '"' . ($r === 4 ? ' ht="24" customHeight="1"' : '') . '>';
-        foreach ($sat['v'] as $i => $val) {
-            $ref = xlsx_col($i) . $r;
-            $xml .= '<c r="' . $ref . '" t="inlineStr" s="' . $st . '"><is><t xml:space="preserve">' . xlsx_xml($val) . '</t></is></c>';
-        }
-        $xml .= '</row>';
-        $r++;
-    }
-    $xml .= '</sheetData>'
-        . '<mergeCells count="2"><mergeCell ref="A1:' . $son . '1"/><mergeCell ref="A2:' . $son . '2"/></mergeCells>'
-        . '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
-        . '<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>'
-        . '</worksheet>';
-    return $xml;
-}
-function xlsx_zip($dosyalar) {
-    $body = ''; $cd = ''; $off = 0; $cnt = 0;
-    foreach ($dosyalar as $ad => $veri) {
-        $crc = crc32($veri); $len = strlen($veri); $nlen = strlen($ad);
-        $lh = pack('VvvvvvVVVvv', 0x04034b50, 20, 0x0800, 0, 0, 0, $crc, $len, $len, $nlen, 0) . $ad;
-        $body .= $lh . $veri;
-        $cd .= pack('VvvvvvvVVVvvvvvVV', 0x02014b50, 20, 20, 0x0800, 0, 0, 0, $crc, $len, $len, $nlen, 0, 0, 0, 0, 0, $off) . $ad;
-        $off += strlen($lh) + $len;
-        $cnt++;
-    }
-    $eocd = pack('VvvvvVVv', 0x06054b50, 0, 0, $cnt, $cnt, strlen($cd), $off, 0);
-    return $body . $cd . $eocd;
-}
-function or_excel_uret($plan, $haftalar, $bugun) {
-    $alt = 'Oluşturulma: ' . t($bugun);
-    $durumAd = ['simdi' => 'Bu hafta', 'gelecek' => 'Planlandı', 'gecmis' => 'Tamamlandı'];
-
-    // Sayfa 1: Haftalık Özet
-    $hSatir = [['s' => 3, 'v' => ['Hafta', 'Durum', BLOK['E']['ad'], BLOK['O']['ad'], BLOK['A']['ad']]]];
-    foreach ($haftalar as $h) {
-        $st = $h['durum'] === 'simdi' ? 4 : ($h['durum'] === 'gecmis' ? 5 : 0);
-        $hSatir[] = ['s' => $st, 'v' => [
-            $h['aralik'],
-            $durumAd[$h['durum']],
-            $h['birimler']['E'] ? implode("\n", $h['birimler']['E']) : '—',
-            $h['birimler']['O'] ? implode("\n", $h['birimler']['O']) : '—',
-            $h['birimler']['A'] ? implode("\n", $h['birimler']['A']) : '—',
-        ]];
-    }
-    $s1 = xlsx_sheet('Trabzon Kanuni EAH Aile Hekimliği — Oryantasyon Haftalık Özet', $alt, [26, 14, 32, 32, 36], $hSatir);
-
-    // Sayfa 2: Kişi Bazlı Program
-    $kSatir = [['s' => 3, 'v' => ['Ad Soyad', 'Resmi Başlangıç', 'Oryantasyon Başlangıcı', '1. Hafta', '2. Hafta', '3. Hafta', '4. Hafta', 'Durum']]];
-    $aktif = []; $tamam = [];
-    foreach ($plan as $k) {
-        $bl = bloklar($k['bas'], $k['hesap']);
-        $son = is_sonu(end($bl)[2]);
-        $bitti = $son < $bugun;
-        $huc = [];
-        foreach (hafta_hafta($k['bas'], $k['hesap']) as [$kod, $b, $s]) $huc[] = BLOK[$kod]['ad'] . "\n" . kisa_aralik($b, is_sonu($s));
-        $row = ['s' => $bitti ? 5 : 0, 'v' => [
-            $k['ad'],
-            t($k['resmi'] ?? $k['bas']),
-            t($k['bas']),
-            $huc[0] ?? '',
-            $huc[1] ?? '',
-            $huc[2] ?? '',
-            $huc[3] ?? '',
-            $bitti ? 'Tamamlandı' : 'Devam ediyor',
-        ]];
-        if ($bitti) $tamam[] = $row; else $aktif[] = $row;
-    }
-    foreach (array_merge($aktif, array_reverse($tamam)) as $r) $kSatir[] = $r;
-    $s2 = xlsx_sheet('Trabzon Kanuni EAH Aile Hekimliği — Oryantasyon Kişi Bazlı Program', $alt, [24, 22, 22, 28, 28, 28, 28, 14], $kSatir);
-
-    $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-        . '<fonts count="4">'
-        . '<font><sz val="11"/><color rgb="FF1A1A1A"/><name val="Calibri"/></font>'
-        . '<font><b/><sz val="13"/><color rgb="FF1E4D3B"/><name val="Calibri"/></font>'
-        . '<font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/></font>'
-        . '<font><b/><sz val="11"/><color rgb="FF1E4D3B"/><name val="Calibri"/></font>'
-        . '</fonts>'
-        . '<fills count="4">'
-        . '<fill><patternFill patternType="none"/></fill>'
-        . '<fill><patternFill patternType="gray125"/></fill>'
-        . '<fill><patternFill patternType="solid"><fgColor rgb="FFE3EFEA"/></patternFill></fill>'
-        . '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F7F4"/></patternFill></fill>'
-        . '</fills>'
-        . '<borders count="2">'
-        . '<border><left/><right/><top/><bottom/><diagonal/></border>'
-        . '<border>'
-        . '<left style="thin"><color rgb="FFD6D1C7"/></left>'
-        . '<right style="thin"><color rgb="FFD6D1C7"/></right>'
-        . '<top style="thin"><color rgb="FFD6D1C7"/></top>'
-        . '<bottom style="thin"><color rgb="FFD6D1C7"/></bottom>'
-        . '<diagonal/>'
-        . '</border>'
-        . '</borders>'
-        . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        . '<cellXfs count="6">'
-        . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
-        . '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
-        . '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
-        . '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
-        . '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
-        . '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
-        . '</cellXfs>'
-        . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
-        . '</styleSheet>';
-
-    return xlsx_zip([
-        '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '</Types>',
-        '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-            . '</Relationships>',
-        'xl/workbook.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets>'
-            . '<sheet name="Haftalık Özet" sheetId="1" r:id="rId1"/>'
-            . '<sheet name="Kişi Bazlı Program" sheetId="2" r:id="rId2"/>'
-            . '</sheets>'
-            . '</workbook>',
-        'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>'
-            . '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-            . '</Relationships>',
-        'xl/styles.xml' => $styles,
-        'xl/worksheets/sheet1.xml' => $s1,
-        'xl/worksheets/sheet2.xml' => $s2,
-    ]);
-}
 if (defined('PT_TEST_MOD')) return;
 
 $mesaj = '';
@@ -297,6 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
         elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $resmi) || !strtotime($resmi)) $mesaj = 'Resmi başlangıç tarihini seçin.';
         elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bas) || !strtotime($bas)) $mesaj = 'Oryantasyon başlangıç tarihini seçin.';
         else { $d['kisiler'][] = ['id' => bin2hex(random_bytes(4)), 'ad' => $ad, 'resmi' => $resmi, 'bas' => $bas, 'sira' => $sira]; $mesaj = or_yaz($d) ? "$ad eklendi." : 'Kaydedilemedi.'; }
+    } elseif (in_array($is, ['sira', 'sil', 'oto_haric', 'oto_geri'], true) && strpos((string)($_POST['id'] ?? ''), 'p-') === 0) {
+        // Puantajdan otomatik gelen kişi: çıkar / geri al / sıra sabitle (kayıt puantajdadır, burada yalnızca tercih saklanır)
+        $id = (string)$_POST['id'];
+        $d['haric'] = array_values(array_diff((array)($d['haric'] ?? []), [$id]));
+        if ($is === 'sil' || $is === 'oto_haric') { $d['haric'][] = $id; $mesaj = 'Otomatik kayıt oryantasyondan çıkarıldı (aşağıdan geri alınabilir).'; }
+        elseif ($is === 'oto_geri') $mesaj = 'Oryantasyon listesine geri alındı.';
+        elseif (isset($_POST['sira'])) { $s = $_POST['sira']; $d['oto_ayar'][$id]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto'; $mesaj = 'Sıra kaydedildi.'; }
+        if (!or_yaz($d)) $mesaj = 'Kaydedilemedi.';
     } elseif ($is === 'sira' || $is === 'sil') {
         $id = $_POST['id'] ?? '';
         foreach ($d['kisiler'] as $i => $k) if ($k['id'] === $id) {
@@ -337,8 +78,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
 }
 
 $d = or_oku();
-$plan = planla($d['kisiler']);
 $bugun = date('Y-m-d');
+$pd = pt_oku();
+$plan = planla(or_birlesik($d, $pd, $bugun));
+$otoAdaylar = or_oto_adaylar($d, $pd, $bugun);
 $haftalar = haftalik_ozet($plan, $bugun);
 
 if (isset($_GET['excel'])) {
@@ -389,14 +132,17 @@ foreach ($plan as $k) {
     }
     if ($k['asim']) $uyari[] = $k['ad'];
     $resmi_t = $k['resmi'] ?? $k['bas'];
-    $resmiHucre = $yon
+    $oto = !empty($k['oto']);
+    $resmiHucre = $oto
+        ? '<td>' . e(t($resmi_t)) . '<br><small class="muted">puantajdan</small></td>'
+        : ($yon
         ? '<td><div>' . e(t($resmi_t)) . '</div><form method="post" class="or-tarih-form"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><input type="hidden" name="is" value="sira"><input type="date" name="resmi" value="' . e($resmi_t) . '" aria-label="Resmi başlangıç tarihini değiştir" onchange="this.form.submit()"></form></td>'
-        : '<td>' . e(t($resmi_t)) . '</td>';
+        : '<td>' . e(t($resmi_t)) . '</td>');
     $islem = $yon
         ? '<td class="or-islem">' . $siraMenu($k['id'], $k['sira']) . '</td>'
-          . '<td class="or-sil"><form method="post"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><button class="chip sil" name="is" value="sil" onclick="return confirm(\'' . e(addslashes($k['ad'])) . ' programdan çıkarılsın mı?\')">Sil</button></form></td>'
+          . '<td class="or-sil"><form method="post"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><button class="chip sil" name="is" value="sil" onclick="return confirm(\'' . e(addslashes($k['ad'])) . ' programdan çıkarılsın mı?' . ($oto ? ' (Puantaj kaydı silinmez; geri alınabilir.)' : '') . '\')">' . ($oto ? 'Çıkar' : 'Sil') . '</button></form></td>'
         : '';
-    $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($k['asim'] ? ' <small class="or-uyari">(poliklinik sınırı aşılıyor)</small>' : '') . '</td>' . $resmiHucre . $hucre . $islem . '</tr>';
+    $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($oto ? ' <span class="ak-et" title="Puantajdaki başlangıç tarihinden otomatik eklendi">otomatik</span>' : '') . ($k['asim'] ? ' <small class="or-uyari">(poliklinik sınırı aşılıyor)</small>' : '') . '</td>' . $resmiHucre . $hucre . $islem . '</tr>';
     if ($son < $bugun) $biten = $satir . $biten; else $suren .= $satir;
 }
 $bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>1. hafta</th><th>2. hafta</th><th>3. hafta</th><th>4. hafta</th>' . ($yon ? '<th>Sıra</th><th></th>' : '') . '</tr></thead>';
@@ -428,6 +174,31 @@ $haftaTablo = $hAktif !== ''
 $haftaGecmis = $hGecmis !== ''
     ? '<details class="kat"><summary><b>Geçmiş haftalar</b><span class="c">' . $hGecmisSayi . ' hafta</span></summary><div class="tablewrap"><table class="asi ak or-hafta">' . $hBas . '<tbody>' . $hGecmis . '</tbody></table></div></details>'
     : '';
+// Yönetici paneli: puantajdan otomatik eklenenler ve çıkarılanlar
+$otoPanel = '';
+if ($yon && $otoAdaylar) {
+    $satir = ''; $haricSatir = '';
+    foreach ($otoAdaylar as $o) {
+        $bit = gun_ekle($o['bas'], OR_GUN - 1);
+        $durum = $o['haric'] ? 'Çıkarıldı' : ($bugun < $o['bas'] ? 'Planlandı' : ($bugun <= $bit ? 'Oryantasyonda' : 'Tamamlandı'));
+        $form = '<form method="post" style="display:inline"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($o['id']) . '">'
+            . '<button class="chip' . ($o['haric'] ? '' : ' sil') . '" name="is" value="' . ($o['haric'] ? 'oto_geri' : 'oto_haric') . '">' . ($o['haric'] ? 'Geri al' : 'Çıkar') . '</button></form>';
+        $r = '<tr><td><b>' . e($o['ad']) . '</b></td><td>' . e(t($o['bas'])) . '</td><td>' . e(t($bit)) . '</td><td>' . e($durum) . '</td><td>' . $form . '</td></tr>';
+        if ($o['haric']) $haricSatir .= $r; else $satir .= $r;
+    }
+    $otoPanel = '<details class="kat"' . ($satir !== '' ? ' open' : '') . '><summary><b>Puantajdan otomatik eklenenler</b><span class="c">' . count($otoAdaylar) . ' kişi</span></summary>'
+        . '<p class="muted"><small>Puantaj kaydında başlangıç tarihi olan aktif asistanlar, başlangıçtan itibaren ilk 4 hafta oryantasyonda sayılır; süre bitince kendiliğinden tamamlananlara geçer. Çıkardığınız kişi puantajdan silinmez.</small></p>'
+        . '<div class="tablewrap"><table class="asi"><thead><tr><th>Ad</th><th>Başlangıç</th><th>4. hafta sonu</th><th>Durum</th><th></th></tr></thead><tbody>' . $satir . $haricSatir . '</tbody></table></div></details>';
+}
+// Asistanın kendi haftası
+$benKutu = '';
+$benK = pt_oturum_kisisi($pd);
+$benIsim = $benK['ad'] ?? trim((string)($_SESSION['isim'] ?? ''));
+if ($benIsim !== '') {
+    $b = or_benim($plan, $bugun, $benIsim, $benK['id'] ?? '');
+    if ($b && $b['durum'] === 'simdi') $benKutu = '<p class="callout" role="status"><b>Oryantasyondasınız: ' . $b['hafta'] . '. hafta</b> · ' . e($b['ad']) . ' · ' . e($b['aralik']) . '<br><small>Oryantasyonunuz ' . e(t($b['bitis'])) . ' tarihinde sona erer.</small></p>';
+    elseif ($b && $b['durum'] === 'gelecek') $benKutu = '<p class="callout" role="status"><b>Oryantasyonunuz ' . e(t($b['bas'])) . ' tarihinde başlıyor.</b></p>';
+}
 $excelBtn = $plan ? '<a class="chip" href="?excel=1">Excel indir (.xlsx)</a>' : '';
 
 // Sunumlar (üstte, Kısaca işleyiş ile aynı kutuda)
@@ -462,7 +233,7 @@ sayfa('Oryantasyon', '
     <div class="eyebrow"><a href="./">Eğitim</a> › Oryantasyon</div>
     <h1>Oryantasyon</h1>
     <p class="lede">Kliniğe yeni başlayan asistanların 4 haftalık uyum eğitimi: 2 hafta Evde Sağlık ve GETAT, 1 hafta Obezite Polikliniği, 1 hafta Aşı ve Aile Hekimliği Polikliniği. Sıra kişiye göre değişir; bir poliklinikte aynı hafta en fazla 2 kişi olur.</p>
-  </div>' . $kutu . $uy . '
+  </div>' . $kutu . $benKutu . $uy . '
   <details class="kat kural" open>
     <summary><b>Kısaca işleyiş ve sunumlar</b><span class="c">' . e($ustOzet) . '</span></summary>
     <div class="or-ust">
@@ -481,7 +252,7 @@ sayfa('Oryantasyon', '
     </div>
   </details>
   <div class="or-baslik"><h2>Haftalık özet</h2>' . $excelBtn . '</div>' . $haftaTablo . $haftaGecmis . '
-  <h2>Kişi bazlı program</h2>' . $tablo . $eski . '
+  <h2>Kişi bazlı program</h2>' . $tablo . $eski . $otoPanel . '
   <p class="ak-alt"><a class="chip" href="./">‹ Eğitim</a> <a class="chip" href="calisma.php">Çalışma listesi</a>' . ($excelBtn ? ' ' . $excelBtn : '') . '</p>
   ' . $form . '
   <script>document.addEventListener("click",function(e){document.querySelectorAll("details.or-menu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false;});});</script>');

@@ -75,9 +75,28 @@ if (rol()) {
     }
     $h = str_replace(['<!--KLINIK-->', '<!--HESAP-->'],
         [$grup('klinik', 'Klinik işleyiş', $klinik), $grup('hesap', 'Hesap ve yönetim', $hesap)], $h);
+    $bilgi = '';
     if (!empty($_SESSION['ana_mesaj'])) {
         $bilgi = '<p class="callout" role="status">' . e($_SESSION['ana_mesaj']) . '</p>';
         unset($_SESSION['ana_mesaj']);
+    }
+    // Oryantasyondaki (puantaj başlangıcından ilk 4 hafta ya da elle eklenmiş) asistan kendi haftasını ana sayfada görür
+    if (asistan_sayilir() && !sifre_degismeli()) {
+        require_once __DIR__ . '/puantaj-motor.php';
+        require_once __DIR__ . '/oryantasyon-motor.php';
+        $bugun = date('Y-m-d');
+        $pd = pt_oku();
+        $benK = pt_oturum_kisisi($pd);
+        $benIsim = $benK['ad'] ?? trim((string)($_SESSION['isim'] ?? ''));
+        $b = $benIsim !== '' ? or_benim(planla(or_birlesik(or_oku(), $pd, $bugun)), $bugun, $benIsim, $benK['id'] ?? '') : null;
+        if ($b && $b['durum'] === 'simdi') {
+            $bilgi .= '<p class="callout" role="status"><b>Oryantasyondasınız: ' . $b['hafta'] . '. hafta</b> · ' . e($b['ad']) . ' · ' . e($b['aralik'])
+                . ' · <a href="oryantasyon.php">Programım</a></p>';
+        } elseif ($b && $b['durum'] === 'gelecek') {
+            $bilgi .= '<p class="callout" role="status"><b>Oryantasyonunuz ' . e(t($b['bas'])) . ' tarihinde başlıyor.</b> <a href="oryantasyon.php">Programım</a></p>';
+        }
+    }
+    if ($bilgi !== '') {
         $h = preg_replace('/<(?:section class="grup"|div class="grid")/', strtr($bilgi, ['\\' => '\\\\', '$' => '\\$']) . "\n  $0", $h, 1);
     }
     echo $h;
