@@ -346,14 +346,13 @@ if ($hesapsizSayi > 0) {
     }
     $puantajTopluKutu = '
     <details class="kat" open style="margin:0">
-      <summary><b>Puantaj listesindeki asistanlara toplu hesap aç</b><span class="c">' . $hesapsizSayi . ' kişi · önizleme ve düzenleme</span></summary>
+      <summary><b>Puantaj listesindeki asistanlara toplu hesap aç</b><span class="c">' . $hesapsizSayi . ' kişi</span></summary>
       <form method="post" style="display:block;border:0;padding:10px 0 12px;margin:0;border-top:1px solid var(--line)">
         <input type="hidden" name="t" value="' . $t . '">
         <input type="hidden" name="is" value="toplu_secili">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
-          <input type="text" name="s" placeholder="Başlangıç şifresi (en az 4 karakter)" required minlength="4" autocomplete="off" style="min-width:255px">
+          <input type="text" name="s" placeholder="Başlangıç şifresi" required minlength="4" autocomplete="off" style="min-width:255px">
           <button class="chip" type="submit">Seçilenlere hesap aç</button>
-          <small style="flex-basis:100%">Başlangıç şifresi kalıcıdır, süresi dolmaz; herkes ilk girişinde kendi şifresini belirler. Kullanıcı adını veya yetkiyi (ör. Kübra Köse için Puantaj Sorumlusu) tablodan açmadan önce değiştirebilirsiniz.</small>
         </div>
         <div class="tablewrap">
           <table class="asi">
@@ -369,7 +368,6 @@ sayfa('Hesaplar ve yetkiler', '
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Hesaplar ve yetkiler</div>
     <h1>Hesaplar ve yetkiler</h1>
-    <p class="lede">Kişiye özel giriş hesapları. Verilen başlangıç şifreleri kalıcıdır, süresi dolmaz; her kullanıcı ilk girişinde kendi şifresini belirler. Ortak asistan hesabı bundan etkilenmez.</p>
   </div>' . $kutu . '
 
   <details class="kat kural">
@@ -388,17 +386,16 @@ sayfa('Hesaplar ve yetkiler', '
       <input type="hidden" name="t" value="' . $t . '">
       <input type="hidden" name="is" value="ekle">
       <b>Hesap ekle</b>
-      <input name="isim" id="hp-isim" placeholder="Ad Soyad (ör. Kübra Köse)" required autocomplete="off">
+      <input name="isim" id="hp-isim" placeholder="Ad Soyad" required autocomplete="off">
       <select name="yetki" id="hp-yetki" aria-label="Yetki">' . $yetkiSecenek('asistan') . '</select>
-      <input name="k" id="hp-kul" placeholder="Kullanıcı adı (boşsa otomatik)" autocomplete="off">
-      <input type="text" name="s" placeholder="Başlangıç şifresi (boşsa rastgele üretilir)" minlength="4" autocomplete="off">
+      <input name="k" id="hp-kul" placeholder="Kullanıcı adı" autocomplete="off">
+      <input type="text" name="s" placeholder="Başlangıç şifresi" minlength="4" autocomplete="off">
       <span class="hp-asistan" id="hp-asistan">
-        <input name="bas" type="text" placeholder="Başlangıç tarihi GG.AA.YYYY" inputmode="numeric" autocomplete="off">
+        <input name="bas" type="text" placeholder="Başlangıç tarihi" inputmode="numeric" autocomplete="off">
         <input name="tc" placeholder="T.C. kimlik no" inputmode="numeric" maxlength="11" autocomplete="off">
-        <input name="tel" placeholder="Cep telefonu 5xx xxx xx xx" inputmode="tel" autocomplete="off">
+        <input name="tel" placeholder="Cep telefonu" inputmode="tel" autocomplete="off">
       </span>
       <button class="chip" type="submit">Hesap ekle</button>
-      <small>Asistan, başasistan ve puantaj sorumlusu için başlangıç tarihi, T.C. ve telefon da yazılır ve puantaj kaydına işlenir; hoca için istenmez. Kullanıcı adı boşsa otomatik üretilir (ör. <code>baris</code>, çakışırsa <code>elifgokce</code>). Şifre boşsa rastgele üretilir ve bir kez gösterilir; şifre kalıcıdır, kişi ilk girişte kendi şifresini belirler.</small>
     </form>' . $puantajTopluKutu . '
   </div>
 
