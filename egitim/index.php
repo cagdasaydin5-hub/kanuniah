@@ -35,35 +35,49 @@ if (rol()) {
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);
-    $yon = '';
+    $kutu = static function (string $href, string $baslik, string $not): string {
+        return '<a class="tile" href="' . $href . '"><b>' . $baslik . '</b><span>' . $not . '</span></a>';
+    };
+    $grup = static function (string $id, string $baslik, array $kutular): string {
+        if (!$kutular) return '';
+        return '<section class="grup" aria-labelledby="g-' . $id . '"><h2 id="g-' . $id . '">' . $baslik
+            . '</h2><div class="grid kutular">' . implode('', $kutular) . '</div></section>';
+    };
+    $klinik = [
+        $kutu('calisma.php', 'Çalışma listesi', 'Kim, hangi gün, hangi birimde'),
+        $kutu('puantaj.php', 'Puantaj ve rotasyon', 'İzin/rapor bildirimi, rotasyon takibi, çıktılar'),
+    ];
+    if (hesap_yetki() === 'asistan' && !ortak_asistan()) {
+        $klinik[] = $kutu('tez.php', 'Tezim', 'Konu, danışman, izlem ve teslimler · yalnızca siz ve danışmanınız');
+    } elseif (hesap_yetki() === 'hoca') {
+        $klinik[] = $kutu('tez.php', 'Tez danışmanlığı', 'Asistanlarınızın izlemleri ve yaklaşan teslimler');
+    } elseif (hesap_yetki() === 'admin') {
+        $klinik[] = $kutu('tez.php', 'Tez takibi', 'Tüm tez süreleri ve danışman atamaları · yalnızca admin');
+    }
+    if (hesap_yetki() === 'asistan') {
+        $klinik[] = $kutu('profil.php', 'Profilim', 'Başlangıç, rotasyonlar, yeriniz ve telefon');
+    }
+    $hesap = [];
     if (!ortak_asistan()) {
         $kim = trim(($_SESSION['isim'] ?? '') !== '' ? $_SESSION['isim'] : ($_SESSION['kullanici'] ?? ''));
         $yetkiAd = YETKI_ADLARI[hesap_yetki()] ?? '';
         $etiket = trim($kim . ($yetkiAd ? " · $yetkiAd" : ''));
-        $yon .= '<a class="tile" href="sifre.php"><b>Şifre değiştir</b><span>' . ($etiket !== '' ? e($etiket) . ' · ' : '') . 'Kendi hesabınızın şifresini yenileyin</span></a>';
-    }
-    if (hesap_yetki() === 'asistan') {
-        $yon .= '<a class="tile" href="profil.php"><b>Profilim</b><span>Başlangıç tarihi, tamamladığınız rotasyonlar, şu anki yeriniz ve telefon</span></a>';
-    }
-    if (hesap_yetki() === 'asistan' && !ortak_asistan()) {
-        $yon .= '<a class="tile" href="tez.php"><b>Tezim</b><span>Tez konusu, danışman, izlem, teslim süreleri ve dosyalar · yalnızca siz ve danışmanınız görür</span></a>';
-    } elseif (hesap_yetki() === 'hoca') {
-        $yon .= '<a class="tile" href="tez.php"><b>Tez danışmanlığı</b><span>Danışmanı olduğunuz asistanlar, geciken izlemler ve yaklaşan teslimler</span></a>';
-    } elseif (hesap_yetki() === 'admin') {
-        $yon .= '<a class="tile" href="tez.php"><b>Tez takibi</b><span>Tüm asistanların tez süreleri ve danışman atamaları · yalnızca admin</span></a>';
+        $hesap[] = $kutu('sifre.php', 'Şifre değiştir', ($etiket !== '' ? e($etiket) . ' · ' : '') . 'Şifrenizi yenileyin');
     }
     if (hesap_yonetim_yetkisi()) {
-        $yon .= '<a class="tile" href="hesaplar.php"><b>Hesaplar ve yetkiler</b><span>Bireysel hesap açın, yetki tanımlayın veya şifre sıfırlayın</span></a>';
+        $hesap[] = $kutu('hesaplar.php', 'Hesaplar ve yetkiler', 'Hesap açın, yetki verin, şifre sıfırlayın');
     }
     if (rol() === 'yonetici') {
-        $yon .= '<a class="tile" href="yonetim.php"><b>Dosya yönetimi</b><span>Yükle, klasör aç, yeniden adlandır, taşı, sil · yalnızca yönetici</span></a>';
+        $hesap[] = $kutu('yonetim.php', 'Dosya yönetimi', 'Yükle, klasör aç, adlandır, taşı, sil · yalnızca yönetici');
     }
+    $h = str_replace(['<!--KLINIK-->', '<!--HESAP-->'],
+        [$grup('klinik', 'Klinik işleyiş', $klinik), $grup('hesap', 'Hesap ve yönetim', $hesap)], $h);
     if (!empty($_SESSION['ana_mesaj'])) {
         $bilgi = '<p class="callout" role="status">' . e($_SESSION['ana_mesaj']) . '</p>';
         unset($_SESSION['ana_mesaj']);
-        $h = str_replace('<div class="grid">', $bilgi . "\n  " . '<div class="grid">', $h);
+        $h = preg_replace('/<(?:section class="grup"|div class="grid")/', strtr($bilgi, ['\\' => '\\\\', '$' => '\\$']) . "\n  $0", $h, 1);
     }
-    echo str_replace('<!--YONETIM-->', $yon, $h);
+    echo $h;
     exit;
 }
 
