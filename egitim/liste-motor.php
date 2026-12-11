@@ -1,0 +1,76 @@
+<?php
+// Asistan listesi: satırları kurar, erişimi kayda yazar, .xlsx üretir (ZipArchive; ek kütüphane yok).
+// Veri (TC, telefon) yalnızca .htpuantaj.php içinde durur; bu dosya doğrudan açılamaz (.htaccess).
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'liste-motor.php') { http_response_code(403); exit; }
+
+// Bugün hangi birimde? Önce bugünü kapsayan rotasyon / Eğitim ASM ataması, yoksa asistanın profildeki beyanı.
+function li_birim($d, $a, $bugun) {
+    foreach ($d['rotasyonlar'] as $r) {
+        if (($r['kisi_id'] ?? '') !== $a['id']) continue;
+        $bit = ($r['elle_bitis'] ?? '') !== '' ? $r['elle_bitis'] : ($r['plan_bitis'] ?? '');
+        if (($r['bas'] ?? '') !== '' && $r['bas'] <= $bugun && $bit >= $bugun) return pt_rotasyon_kisa_ad($r['bolum']);
+    }
+    foreach ($d['asm_atama'] as $m) {
+        if (($m['kisi_id'] ?? '') !== $a['id']) continue;
+        if (($m['bas'] ?? '') !== '' && $m['bas'] <= $bugun && (($m['bitis'] ?? '') === '' || $m['bitis'] >= $bugun)) return 'Eğitim ASM: ' . $m['birim'];
+    }
+    $p = $a['profil'] ?? [];
+    $n = $p['nerede'] ?? '';
+    if ($n === 'rotasyon' && ($p['nerede_rot'] ?? '') !== '') return pt_rotasyon_kisa_ad($p['nerede_rot']);
+    if ($n === 'asm') return 'Eğitim ASM' . (($p['asm_birim'] ?? '') !== '' ? ': ' . $p['asm_birim'] : '');
+    if ($n === 'klinik') return 'Klinik';
+    return '';
+}
+
+// Aktif asistanlar: [ad, tc, telefon (gösterim), başlangıç (gg.aa.yyyy), birim]
+function li_satirlar($d, $bugun = null) {
+    $bugun = $bugun ?? date('Y-m-d');
+    $s = [];
+    foreach ($d['asistanlar'] as $a) {
+        if (($a['durum'] ?? 'aktif') === 'ayrildi') continue;
+        $tel = $a['profil']['telefon'] ?? '';
+        $s[] = [(string)$a['ad'], (string)($a['tc'] ?? ''), $tel !== '' ? pt_telefon_goster($tel) : '',
+                pt_tarih_tr($a['baslangic'] ?? ''), li_birim($d, $a, $bugun)];
+    }
+    usort($s, fn($x, $y) => strcoll($x[0], $y[0]));
+    return $s;
+}
+
+// Erişim kaydı: kim, ne zaman, ne yaptı, kaç satır. TC/telefon yazılmaz.
+function li_log($islem, $adet) {
+    $kim = (string)($_SESSION['kullanici'] ?? '');
+    if ($kim === '') $kim = (string)(YETKI_ADLARI[hesap_yetki()] ?? hesap_yetki());
+    pt_yaz(function (&$d) use ($islem, $adet, $kim) {
+        $d['liste_log'][] = ['zaman' => time(), 'kim' => $kim, 'yetki' => (string)hesap_yetki(), 'islem' => $islem, 'adet' => (int)$adet];
+        if (count($d['liste_log']) > 3000) $d['liste_log'] = array_slice($d['liste_log'], -3000);
+    });
+}
+
+function li_xlsx($satirlar, $baslik) {
+    $x = fn($s) => htmlspecialchars((string)$s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $harf = ['A', 'B', 'C', 'D', 'E'];
+    $rows = '';
+    foreach (array_merge([$baslik], $satirlar) as $i => $r) {
+        $rows .= '<row r="' . ($i + 1) . '">';
+        foreach ($r as $j => $v) {
+            $rows .= '<c r="' . $harf[$j] . ($i + 1) . '" t="inlineStr"' . ($i === 0 ? ' s="1"' : '') . '><is><t xml:space="preserve">' . $x($v) . '</t></is></c>';
+        }
+        $rows .= '</row>';
+    }
+    $dosyalar = [
+        '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+        '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        'xl/workbook.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Asistan listesi" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+        'xl/styles.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>',
+        'xl/worksheets/sheet1.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="3" width="16" customWidth="1"/><col min="4" max="4" width="16" customWidth="1"/><col min="5" max="5" width="32" customWidth="1"/></cols><sheetData>' . $rows . '</sheetData></worksheet>',
+    ];
+    $tmp = tempnam(sys_get_temp_dir(), 'asl');
+    $z = new ZipArchive();
+    if ($z->open($tmp, ZipArchive::OVERWRITE) !== true) return null;
+    foreach ($dosyalar as $ad => $icerik) $z->addFromString($ad, $icerik);
+    $z->close();
+    $ikili = (string)file_get_contents($tmp);
+    @unlink($tmp);
+    return $ikili;
+}

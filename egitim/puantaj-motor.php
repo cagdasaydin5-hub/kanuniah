@@ -68,6 +68,7 @@ function pt_bos_veri() {
         'izinler' => [],      // [{id, kisi_id, kod, bas, bitis, aciklama, durum:'onayli'|'bekliyor', ekleyen, zaman}]
         'ay_teyit' => [],     // ['YYYY-MM' => [kisi_id => ['durum' => 'izin_yok'|'bildirdi', 'zaman' => int]]]
         'profil_log' => [],   // [{zaman, kim, kisi_id, ad, alan, eski, yeni}] asistan profil formu değişiklik kaydı (denetim için)
+        'liste_log' => [],    // [{zaman, kim, yetki, islem:'görüntüledi'|'indirdi', adet}] Asistan listesi erişim kaydı (TC/telefon yazılmaz)
         'ay_ayar' => [],      // ['YYYY-MM' => ['tatiller' => ['YYYY-MM-DD' => 'tam'|'yarim'|'mesai'], 'asm_tatil_dusum' => float|null, 'sorumlu' => [gun => [saatIdx => 'X'|'Y. izin']]]]
         'imzalar' => [
             'rotasyon_hazirlayan_ad'    => 'Uzm. Dr. Mehmet VATANSEVER',
@@ -91,7 +92,7 @@ function pt_dosya($yaz, $cb) {
     $okunan = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
     $d = array_replace_recursive(pt_bos_veri(), is_array($okunan) ? $okunan : []);
     // Dizi listeleri recursive merge ile bozulmasın diye düz ata
-    foreach (['asistanlar', 'rotasyonlar', 'asm_atama', 'izinler', 'ay_teyit', 'ay_ayar', 'profil_log'] as $k) {
+    foreach (['asistanlar', 'rotasyonlar', 'asm_atama', 'izinler', 'ay_teyit', 'ay_ayar', 'profil_log', 'liste_log'] as $k) {
         $d[$k] = isset($okunan[$k]) && is_array($okunan[$k]) ? $okunan[$k] : [];
     }
     $once = json_encode($d, JSON_UNESCAPED_UNICODE);
@@ -303,8 +304,19 @@ function pt_oturum_kisisi($d) {
 const PT_PROFIL_NEREDE = ['klinik' => 'Klinikte', 'rotasyon' => 'Rotasyonda', 'asm' => 'Eğitim ASM\'de'];
 const PT_PROFIL_LOG_SINIR = 3000;
 
+// Profil "dolu" sayılması için T.C. kimlik no da girilmiş olmalı: formu TC eklenmeden önce doldurmuş asistanlara da bir kez sorulur.
 function pt_profil_dolu($asistan) {
-    return !empty($asistan['profil']['tarih']);
+    return !empty($asistan['profil']['tarih']) && !empty($asistan['profil']['tc_girildi']);
+}
+
+// T.C. kimlik no: 11 hane, ilk hane 0 değil, 10. ve 11. hane resmi algoritmaya uyar.
+function pt_tc_norm($s) { return preg_replace('/\D+/', '', (string)$s); }
+function pt_tc_gecerli($s) {
+    $t = (string)$s;
+    if (!preg_match('/^[1-9]\d{10}$/', $t)) return false;
+    $r = array_map('intval', str_split($t));
+    $d10 = (($r[0] + $r[2] + $r[4] + $r[6] + $r[8]) * 7 - ($r[1] + $r[3] + $r[5] + $r[7]) % 10 + 10) % 10;
+    return $r[9] === $d10 && $r[10] === array_sum(array_slice($r, 0, 10)) % 10;
 }
 
 // 0532 123 45 67, +90 532..., 532... → 05321234567; geçersizse ''
@@ -339,7 +351,7 @@ function pt_profil_log(&$d, $kim, $a, $alan, $eski, $yeni) {
     if (count($d['profil_log']) > PT_PROFIL_LOG_SINIR) $d['profil_log'] = array_slice($d['profil_log'], -PT_PROFIL_LOG_SINIR);
 }
 
-// Profil formunu uygular. $g = [baslangic, tamam[kod], bas[kod], bit[kod], nerede, nerede_rot, asm_birim, telefon].
+// Profil formunu uygular. $g = [baslangic, tamam[kod], bas[kod], bit[kod], nerede, nerede_rot, asm_birim, telefon, tc].
 // Hata varsa metin döner ve $d değişmez; başarıda null döner.
 function pt_profil_uygula(&$d, $kid, $g, $kim) {
     $idx = null;
@@ -401,8 +413,11 @@ function pt_profil_uygula(&$d, $kid, $g, $kim) {
     $tel = pt_telefon_norm($g['telefon'] ?? '');
     if ($tel === '') return $hata('Cep telefonunu 05XX XXX XX XX biçiminde girin.');
 
+    $tc = pt_tc_norm($g['tc'] ?? '');
+    if (!pt_tc_gecerli($tc)) return $hata('T.C. kimlik numarasını 11 hane olarak ve doğru girin.');
+
     $eskiP = $a['profil'] ?? [];
-    $yeniP = ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm, 'telefon' => $tel, 'tarih' => time(), 'guncelleyen' => (string)$kim];
+    $yeniP = ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm, 'telefon' => $tel, 'tc_girildi' => true, 'tarih' => time(), 'guncelleyen' => (string)$kim];
     $etiket = function ($p) {
         $n = $p['nerede'] ?? ''; if ($n === '') return '';
         return PT_PROFIL_NEREDE[$n] . (($p['nerede_rot'] ?? '') !== '' ? ': ' . pt_rotasyon_kisa_ad($p['nerede_rot']) : '');
@@ -410,6 +425,7 @@ function pt_profil_uygula(&$d, $kid, $g, $kim) {
     if ($etiket($eskiP) !== $etiket($yeniP)) pt_profil_log($d, $kim, $a, 'Şu an nerede', $etiket($eskiP), $etiket($yeniP));
     if (($eskiP['asm_birim'] ?? '') !== $asm) pt_profil_log($d, $kim, $a, 'Eğitim ASM birimi', $eskiP['asm_birim'] ?? '', $asm);
     if (($eskiP['telefon'] ?? '') !== $tel) pt_profil_log($d, $kim, $a, 'Cep telefonu', '', 'güncellendi');   // numara kayda yazılmaz
+    if (($a['tc'] ?? '') !== $tc) { pt_profil_log($d, $kim, $a, 'T.C. kimlik no', '', 'güncellendi'); $a['tc'] = $tc; }   // numara kayda yazılmaz
     if (!pt_profil_dolu($a)) pt_profil_log($d, $kim, $a, 'Profil formu', '', 'ilk kez dolduruldu');
     $a['profil'] = $yeniP;
     return null;

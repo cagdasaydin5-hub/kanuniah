@@ -156,7 +156,7 @@ unset($pa);
 $pd['rotasyonlar'][] = ['id' => 'rk', 'kisi_id' => $pB, 'bolum' => 'acil', 'bas' => '2025-05-01', 'plan_bitis' => '2025-05-31', 'elle_bitis' => '', 'not' => ''];
 $pForm = ['baslangic' => '2025-03-01', 'tamam' => ['ic_hastaliklari' => '1', 'acil' => '1'],
           'bas' => ['ic_hastaliklari' => '2025-06-01', 'acil' => '2026-01-01'], 'bit' => ['ic_hastaliklari' => '2025-09-30', 'acil' => '2026-01-31'],
-          'nerede' => 'rotasyon', 'nerede_rot' => 'cocuk', 'asm_birim' => 'ORTAHİSAR 15', 'telefon' => '0532 123 45 67'];
+          'nerede' => 'rotasyon', 'nerede_rot' => 'cocuk', 'asm_birim' => 'ORTAHİSAR 15', 'telefon' => '0532 123 45 67', 'tc' => '10000000146'];
 assert_true(pt_profil_uygula($pd, $pA, $pForm, 'deneme1') === null, 'Geçerli profil formu kabul edilmeli');
 assert_true(count(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA)) === 2, 'İşaretlenen 2 rotasyon puantaj kaydına yazılmalı');
 $prof = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA && $r['bolum'] === 'ic_hastaliklari'))[0];
@@ -165,6 +165,9 @@ $ka = array_values(array_filter($pd['asistanlar'], fn($a) => $a['id'] === $pA))[
 assert_true($ka['baslangic'] === '2025-03-01' && pt_profil_dolu($ka) && $ka['profil']['telefon'] === '05321234567', 'Başlangıç ve profil asistan kaydına yazılmalı');
 $logMetin = json_encode($pd['profil_log'], JSON_UNESCAPED_UNICODE);
 assert_true(count($pd['profil_log']) >= 5 && strpos($logMetin, '05321234567') === false && strpos($logMetin, '532 123') === false, 'Değişiklikler kayda alınmalı, telefon numarası kayda yazılmamalı');
+assert_true($ka['tc'] === '10000000146' && strpos($logMetin, '10000000146') === false, 'TC asistan kaydına yazılmalı, kayda (log) yazılmamalı');
+// TC eklenmeden önce doldurulmuş profil "dolu" sayılmaz: bir kez TC sorulur
+assert_true(!pt_profil_dolu(['profil' => ['tarih' => 1, 'telefon' => '05321234567']]), 'TC girilmemiş eski profil yeniden istenmeli');
 // Aynı form ikinci kez: değişiklik yok → yeni rotasyon/kayıt satırı eklenmemeli
 $logSayi = count($pd['profil_log']); $rotSayi = count($pd['rotasyonlar']);
 pt_profil_uygula($pd, $pA, $pForm, 'deneme1');
@@ -183,9 +186,14 @@ assert_true($kb['baslangic'] === '2025-03-01' && count($rb) === 1 && $rb[0]['id'
 // Hatalı form: kayıt değişmez
 $once = json_encode($pd);
 foreach ([['telefon' => '123'], ['nerede' => ''], ['nerede' => 'asm', 'asm_birim' => ''], ['nerede' => 'rotasyon', 'nerede_rot' => ''],
-          ['tamam' => ['deri' => '1'], 'bas' => ['deri' => '2025-01-01'], 'bit' => ['deri' => '2024-01-01']], ['asm_birim' => 'YOK 1']] as $bozuk) {
+          ['tamam' => ['deri' => '1'], 'bas' => ['deri' => '2025-01-01'], 'bit' => ['deri' => '2024-01-01']], ['asm_birim' => 'YOK 1'], ['tc' => ''], ['tc' => '12345678901'], ['tc' => '1000000014']] as $bozuk) {
     assert_true(is_string(pt_profil_uygula($pd, $pA, $bozuk + $pForm, 'deneme1')), 'Hatalı profil formu reddedilmeli');
     assert_true(json_encode($pd) === $once, 'Reddedilen form hiçbir şeyi değiştirmemeli');
 }
+
+// T.C. kimlik no algoritması
+foreach (['10000000146', '11111111110', '12345678950'] as $iyi) assert_true(pt_tc_gecerli($iyi), "Geçerli TC: $iyi");
+foreach (['10000000145', '10000000156', '00000000000', '1234567890', '123456789012', '1000000014a', '', '01234567890'] as $kotu) assert_true(!pt_tc_gecerli($kotu), "Geçersiz TC: $kotu");
+assert_true(pt_tc_norm('100 000 001 46') === '10000000146', 'TC biçimlendirmesi temizlenir');
 
 echo "Tüm PHP puantaj, rotasyon, yetki ve oryantasyon testleri geçti.\n";

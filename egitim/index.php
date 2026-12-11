@@ -54,6 +54,9 @@ if (rol()) {
     } elseif (hesap_yetki() === 'admin') {
         $klinik[] = $kutu('tez.php', 'Tez takibi', 'Tüm tez süreleri ve danışman atamaları · yalnızca admin');
     }
+    if (asistan_listesi_yetkisi()) {
+        $klinik[] = $kutu('asistan-listesi.php', 'Asistan listesi', 'Ad, T.C., telefon, başlangıç, birim · Excel');
+    }
     if (asistan_sayilir()) {
         $klinik[] = $kutu('profil.php', 'Profilim', 'Başlangıç, rotasyonlar, yeriniz ve telefon');
     }
