@@ -279,6 +279,9 @@ function puantaj_gor_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basas
 
 // Oturum, herkesin ortak kullandığı asistan hesabıyla (.htsifre.php) mı açılmış?
 function ortak_asistan() { return hesap_yetki() === 'ortak'; }
+// Asistan gibi işlem gören bireysel hesap: Asistan, Başasistan ve Puantaj Sorumlusu (kendi adına açılmış ek hesap).
+// Profilim, Tezim, ilk giriş profil formu ve puantaj kaydı eşleşmesi bu kümeye açıktır. Admin, hoca ve ortak hesap dışındadır.
+function asistan_sayilir() { return !empty($_SESSION['ek']) && in_array(hesap_yetki(), ['asistan', 'basasistan', 'puantaj'], true); }
 
 // Bireysel hesap ilk girişinde (ya da şifresi sıfırlandığında) yeni şifre belirlemek zorunda mı?
 function sifre_degismeli() { return !empty($_SESSION['ok']) && !empty($_SESSION['ek']) && !empty($_SESSION['ilk']); }
@@ -371,7 +374,7 @@ function kullanici_adlari_oner($isimListesi, $mevcutIsimler = [], $mevcutKullani
 // oturum boyunca bir daha sorulmaz (geçilirse bir sonraki girişte yine sorulur). Hesabı puantaj listesiyle eşleşmeyen
 // ve ismi olmayan hesaplar için form açılmaz.
 function profil_gerekli() {
-    if (empty($_SESSION['ok']) || empty($_SESSION['ek']) || hesap_yetki() !== 'asistan' || sifre_degismeli()) return false;
+    if (empty($_SESSION['ok']) || empty($_SESSION['ek']) || !asistan_sayilir() || sifre_degismeli()) return false;
     if (!empty($_SESSION['profil_tamam']) || !empty($_SESSION['profil_gec'])) return false;
     require_once __DIR__ . '/puantaj-motor.php';
     $ben = pt_oturum_kisisi(pt_oku());
