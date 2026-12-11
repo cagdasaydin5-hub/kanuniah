@@ -283,7 +283,8 @@ function puantaj_gor_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basas
 function ortak_asistan() { return hesap_yetki() === 'ortak'; }
 // Asistan gibi işlem gören bireysel hesap: Asistan, Başasistan ve Puantaj Sorumlusu (kendi adına açılmış ek hesap).
 // Profilim, Tezim, ilk giriş profil formu ve puantaj kaydı eşleşmesi bu kümeye açıktır. Admin, hoca ve ortak hesap dışındadır.
-function asistan_sayilir() { return !empty($_SESSION['ek']) && in_array(hesap_yetki(), ['asistan', 'basasistan', 'puantaj'], true); }
+function yetki_asistan_sayilir($yetki) { return in_array($yetki, ['asistan', 'basasistan', 'puantaj'], true); }
+function asistan_sayilir() { return !empty($_SESSION['ek']) && yetki_asistan_sayilir(hesap_yetki()); }
 
 // Bireysel hesap ilk girişinde (ya da şifresi sıfırlandığında) yeni şifre belirlemek zorunda mı?
 function sifre_degismeli() { return !empty($_SESSION['ok']) && !empty($_SESSION['ek']) && !empty($_SESSION['ilk']); }
