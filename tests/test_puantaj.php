@@ -156,9 +156,9 @@ unset($pa);
 $pd['rotasyonlar'][] = ['id' => 'rk', 'kisi_id' => $pB, 'bolum' => 'acil', 'bas' => '2025-05-01', 'plan_bitis' => '2025-05-31', 'elle_bitis' => '', 'not' => ''];
 $pForm = ['baslangic' => '2025-03-01', 'tamam' => ['ic_hastaliklari' => '1', 'acil' => '1'],
           'bas' => ['ic_hastaliklari' => '2025-06-01', 'acil' => '2026-01-01'], 'bit' => ['ic_hastaliklari' => '2025-09-30', 'acil' => '2026-01-31'],
-          'nerede' => 'rotasyon', 'nerede_rot' => 'cocuk', 'asm_birim' => 'ORTAHİSAR 15', 'telefon' => '0532 123 45 67', 'tc' => '10000000146'];
+          'nerede' => 'rotasyon', 'nerede_rot' => 'cocuk', 'r_bas' => '2026-11-15', 'r_bit' => '2027-03-14', 'asm_birim' => 'ORTAHİSAR 15', 'telefon' => '0532 123 45 67', 'tc' => '10000000146'];
 assert_true(pt_profil_uygula($pd, $pA, $pForm, 'deneme1') === null, 'Geçerli profil formu kabul edilmeli');
-assert_true(count(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA)) === 2, 'İşaretlenen 2 rotasyon puantaj kaydına yazılmalı');
+assert_true(count(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA && ($r['kaynak'] ?? '') === 'profil')) === 2, 'İşaretlenen 2 rotasyon puantaj kaydına yazılmalı');
 $prof = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA && $r['bolum'] === 'ic_hastaliklari'))[0];
 assert_true($prof['kaynak'] === 'profil' && $prof['bas'] === '2025-06-01' && $prof['plan_bitis'] === '2025-09-30', 'Rotasyon kaydı profil kaynaklı ve girilen aralıkta olmalı');
 $ka = array_values(array_filter($pd['asistanlar'], fn($a) => $a['id'] === $pA))[0];
@@ -175,13 +175,13 @@ assert_true($rotSayi === count($pd['rotasyonlar']) && $logSayi === count($pd['pr
 // Düzenleme: rotasyon tarihi değişir, işaret kalkınca profil kaynaklı kayıt kaldırılır
 $pForm['bit']['ic_hastaliklari'] = '2025-10-15'; unset($pForm['tamam']['acil']);
 pt_profil_uygula($pd, $pA, $pForm, 'deneme1');
-$kalan = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA));
+$kalan = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pA && ($r['kaynak'] ?? '') === 'profil'));
 assert_true(count($kalan) === 1 && $kalan[0]['plan_bitis'] === '2025-10-15', 'Düzenleme tarihi güncellemeli, işareti kalkan rotasyon kaldırılmalı');
 // Kilitli: puantaj sorumlusunun kaydı ve başlangıcı ezilmez
 $pForm2 = $pForm; $pForm2['baslangic'] = '2020-01-01'; $pForm2['tamam'] = ['acil' => '1']; $pForm2['bas'] = ['acil' => '2024-01-01']; $pForm2['bit'] = ['acil' => '2024-01-31'];
 assert_true(pt_profil_uygula($pd, $pB, $pForm2, 'deneme2') === null, 'Kilitli alanlar yok sayılıp form kabul edilmeli');
 $kb = array_values(array_filter($pd['asistanlar'], fn($a) => $a['id'] === $pB))[0];
-$rb = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pB));
+$rb = array_values(array_filter($pd['rotasyonlar'], fn($r) => $r['kisi_id'] === $pB && ($r['kaynak'] ?? '') !== 'beyan'));
 assert_true($kb['baslangic'] === '2025-03-01' && count($rb) === 1 && $rb[0]['id'] === 'rk' && $rb[0]['bas'] === '2025-05-01', 'Puantaj sorumlusunun başlangıç ve rotasyon kaydı değişmemeli');
 // Hatalı form: kayıt değişmez
 $once = json_encode($pd);
@@ -197,3 +197,43 @@ foreach (['10000000145', '10000000156', '00000000000', '1234567890', '1234567890
 assert_true(pt_tc_norm('100 000 001 46') === '10000000146', 'TC biçimlendirmesi temizlenir');
 
 echo "Tüm PHP puantaj, rotasyon, yetki ve oryantasyon testleri geçti.\n";
+
+// ---- Aylık "neredesiniz" + rotasyon beyanı ----
+$bd = pt_bos_veri();
+$b1 = pt_kisi_bul_veya_ekle($bd, 'Beyan Deneme Bir');
+$b2 = pt_kisi_bul_veya_ekle($bd, 'Beyan Deneme Iki');
+$b3 = pt_kisi_bul_veya_ekle($bd, 'Beyan Deneme Uc');
+$ara = function ($id) use (&$bd) { foreach ($bd['asistanlar'] as $x) if ($x['id'] === $id) return $x; };
+$bugun = '2026-12-01'; // ay başı
+// Kayıt yok -> sorulur
+assert_true(pt_ay_sorusu_gerekli($bd, $ara($b1), $bugun) === true, 'Kaydı olmayan asistana sorulmalı');
+// 4 ay dahiliye, kesin, ay sonundan sonra bitiyor -> sorulmaz
+assert_true(pt_ay_beyan_uygula($bd, $b1, ['nerede' => 'rotasyon', 'nerede_rot' => 'ic_hastaliklari', 'r_bas' => '2026-11-15', 'r_bit' => '2027-03-14'], 'x') === null, 'Kesin rotasyon beyanı kabul edilmeli');
+$bd['asistanlar'][0]['ay_beyan'] = '2026-11'; // geçen ay cevaplanmış gibi
+assert_true(pt_ay_sorusu_gerekli($bd, $ara($b1), $bugun) === false, 'Bitişi kesin ve ay sonundan sonra olan rotasyon: sorulmamalı');
+// Bu ay içinde bitiyor -> sorulur
+pt_ay_beyan_uygula($bd, $b2, ['nerede' => 'rotasyon', 'nerede_rot' => 'acil', 'r_bas' => '2026-11-10', 'r_bit' => '2026-12-20'], 'x');
+foreach ($bd['asistanlar'] as &$q) if ($q['id'] === $b2) $q['ay_beyan'] = '2026-11';
+unset($q);
+assert_true(pt_ay_sorusu_gerekli($bd, $ara($b2), $bugun) === true, 'Bu ay biten rotasyon: sorulmalı');
+// Gelecek ay biten -> sorulmaz
+foreach ($bd['rotasyonlar'] as &$q) if ($q['kisi_id'] === $b2) $q['plan_bitis'] = '2027-01-05';
+unset($q);
+assert_true(pt_ay_sorusu_gerekli($bd, $ara($b2), $bugun) === false, 'Gelecek ay biten rotasyon: sorulmamalı');
+// Belirsiz -> sorulur, plan_bitis boş değil
+pt_ay_beyan_uygula($bd, $b3, ['nerede' => 'rotasyon', 'nerede_rot' => 'cocuk', 'r_bas' => '2026-10-01', 'r_belirsiz' => '1'], 'x');
+foreach ($bd['asistanlar'] as &$q) if ($q['id'] === $b3) $q['ay_beyan'] = '2026-11';
+unset($q);
+assert_true(pt_ay_sorusu_gerekli($bd, $ara($b3), $bugun) === true, 'Bitişi belirsiz rotasyon: sorulmalı');
+$bk = null; foreach ($bd['rotasyonlar'] as $q) if ($q['kisi_id'] === $b3) $bk = $q;
+assert_true($bk && $bk['plan_bitis'] !== '' && !empty($bk['bitis_belirsiz']) && $bk['kaynak'] === 'beyan', 'Belirsiz beyanda plan_bitis boş olmamalı');
+// Bu ay cevaplanmış -> sorulmaz
+pt_ay_beyan_uygula($bd, $b3, ['nerede' => 'klinik'], 'x');
+assert_true(pt_ay_sorusu_gerekli($bd, $ara($b3), date('Y-m-d')) === false, 'Bu ay cevaplayana tekrar sorulmamalı');
+// Aynı rotasyonu tekrar beyan: çoğalmamalı
+$n0 = count($bd['rotasyonlar']);
+pt_ay_beyan_uygula($bd, $b1, ['nerede' => 'rotasyon', 'nerede_rot' => 'ic_hastaliklari', 'r_bas' => '2026-11-15', 'r_bit' => '2027-03-20'], 'x');
+assert_true(count($bd['rotasyonlar']) === $n0, 'Aynı rotasyon beyanı güncellenmeli, çoğaltılmamalı');
+// Doğrulama
+assert_true(pt_nerede_dogrula(['nerede' => 'rotasyon', 'nerede_rot' => 'acil', 'r_bas' => '2026-11-10'])[0] !== null, 'Rotasyonda bitiş ya da belirsiz şart');
+assert_true(pt_nerede_dogrula(['nerede' => 'rotasyon', 'nerede_rot' => 'acil', 'r_bas' => '2026-11-10', 'r_bit' => '2026-11-01'])[0] !== null, 'Bitiş başlangıçtan önce olamaz');

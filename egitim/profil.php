@@ -41,6 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'bit'        => (array)($_POST['bit'] ?? []),
         'nerede'     => (string)($_POST['nerede'] ?? ''),
         'nerede_rot' => (string)($_POST['nerede_rot'] ?? ''),
+        'r_bas'      => (string)($_POST['r_bas'] ?? ''),
+        'r_bit'      => (string)($_POST['r_bit'] ?? ''),
+        'r_belirsiz' => !empty($_POST['r_belirsiz']),
         'asm_birim'  => (string)($_POST['asm_birim'] ?? ''),
         'telefon'    => (string)($_POST['telefon'] ?? ''),
         'tc'         => (string)($_POST['tc'] ?? ''),
@@ -59,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     });
     if ($hata === null || $hata === '') {
         $_SESSION['profil_tamam'] = true;
+        $_SESSION['ay_tamam'] = date('Y-m');
         $_SESSION['ana_mesaj'] = 'Profil bilgileriniz kaydedildi.';
         header('Location: ' . ($ilk ? './' : 'profil.php'));
         exit;
@@ -75,6 +79,9 @@ $kilitBas = $ben && trim((string)($ben['baslangic'] ?? '')) !== '' && ($ben['bas
 $vBas = $g['baslangic'] ?? ($ben['baslangic'] ?? '');
 $vNerede = $g['nerede'] ?? ($p['nerede'] ?? '');
 $vNRot = $g['nerede_rot'] ?? ($p['nerede_rot'] ?? '');
+$vRBas = $g['r_bas'] ?? ($p['nerede_bas'] ?? '');
+$vRBit = $g['r_bit'] ?? ($p['nerede_bit'] ?? '');
+$vRBel = $g !== null ? !empty($g['r_belirsiz']) : !empty($p['nerede_belirsiz']);
 $vAsm = $g['asm_birim'] ?? ($p['asm_birim'] ?? '');
 $vTc = $g['tc'] ?? (string)($ben['tc'] ?? '');
 $vTel = $g['telefon'] ?? (isset($p['telefon']) ? pt_telefon_goster($p['telefon']) : '');
@@ -143,6 +150,10 @@ profil_sayfa('
   <fieldset><legend>Şu an nerede?</legend>
     <div>' . $nerede . '</div>
     <label>Rotasyondaysanız hangisi? <select name="nerede_rot">' . $rotSec . '</select></label>
+    <label>Rotasyon başlangıcı <input type="date" name="r_bas" value="' . e($vRBas) . '"></label>
+    <label>Rotasyon bitişi <input type="date" name="r_bit" value="' . e($vRBit) . '"></label>
+    <label class="pf-sec"><input type="checkbox" name="r_belirsiz" value="1"' . ($vRBel ? ' checked' : '') . '> Bitiş tarihi belirsiz</label>
+    <small class="muted">Rotasyondaysanız başlangıç ve (biliyorsanız) bitiş tarihini yazın; bilmiyorsanız "belirsiz" işaretleyin. Belirsiz olanlara her ay başında tekrar sorulur.</small>
   </fieldset>
 
   <fieldset><legend>Eğitim ASM birimi</legend>

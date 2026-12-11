@@ -19,10 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($hesap && password_verify($s, $hesap['hash'])) {
         session_regenerate_id(true);
         oturum_yaz($hesap);
-        unset($_SESSION['profil_tamam'], $_SESSION['profil_gec']);
+        unset($_SESSION['profil_tamam'], $_SESSION['profil_gec'], $_SESSION['ay_tamam'], $_SESSION['ay_gec']);
         // "Bu cihazda oturumu açık tut" işaretliyse cihaz çıkış yapana kadar açık kalır.
         if (!empty($_POST['h'])) kalici_ver(); else kalici_sil();
-        header('Location: ' . (sifre_degismeli() ? 'sifre.php' : (profil_gerekli() ? 'profil.php' : './')));
+        header('Location: ' . (sifre_degismeli() ? 'sifre.php' : (profil_gerekli() ? 'profil.php' : (ay_sorusu_gerekli() ? 'ay-soru.php' : './'))));
         exit;
     }
     sleep(1);
@@ -32,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (rol()) {
     if (sifre_degismeli()) { header('Location: sifre.php'); exit; }
     if (profil_gerekli()) { header('Location: profil.php'); exit; }
+    if (ay_sorusu_gerekli()) { header('Location: ay-soru.php'); exit; }
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);

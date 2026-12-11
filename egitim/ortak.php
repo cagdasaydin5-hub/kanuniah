@@ -390,7 +390,23 @@ function giris_sart($yonetici = false, $sifre_sayfasi = false, $profil_sayfasi =
     if (!$r) { header('Location: ./'); exit; }
     if (!$sifre_sayfasi && sifre_degismeli()) { header('Location: sifre.php'); exit; }
     if (!$sifre_sayfasi && !$profil_sayfasi && profil_gerekli()) { header('Location: profil.php'); exit; }
+    if (!$sifre_sayfasi && !$profil_sayfasi && ay_sorusu_gerekli()) { header('Location: ay-soru.php'); exit; }
     if ($yonetici && $r !== 'yonetici') { http_response_code(403); exit('Bu sayfa yalnızca yönetici hesabına açıktır.'); }
+}
+
+// Her ayın ilk girişinde "Bu ay neredesiniz?" sorusu (ay-soru.php). Yalnızca asistan sayılan bireysel hesaplara sorulur
+// (admin, hoca, ortak hesap ve başasistan/puantaj sorumlusunun kişisel hesabı olmayanlar hariç). Bitişi kesin ve ay sonundan
+// sonra olan rotasyondakilere sorulmaz. "Şimdilik geç" yalnızca o oturum için geçerlidir; cevaplayınca o ay bir daha sorulmaz.
+function ay_sorusu_gerekli() {
+    if (empty($_SESSION['ok']) || empty($_SESSION['ek']) || !asistan_sayilir() || sifre_degismeli()) return false;
+    $ay = date('Y-m');
+    if (($_SESSION['ay_tamam'] ?? '') === $ay || !empty($_SESSION['ay_gec'])) return false;
+    require_once __DIR__ . '/puantaj-motor.php';
+    $d = pt_oku();
+    $ben = pt_oturum_kisisi($d);
+    if (!$ben || ($ben['durum'] ?? 'aktif') === 'ayrildi') return false;
+    if (!pt_ay_sorusu_gerekli($d, $ben)) { $_SESSION['ay_tamam'] = $ay; return false; }
+    return true;
 }
 
 function arsiv_hazirla() {

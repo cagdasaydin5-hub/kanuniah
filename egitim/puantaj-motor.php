@@ -340,6 +340,7 @@ function pt_profil_rotasyon_durumu($d, $kid) {
     foreach (PT_ROTASYONLAR as $kod => $_) $out[$kod] = ['profil' => null, 'kilitli' => []];
     foreach ($d['rotasyonlar'] as $r) {
         if (($r['kisi_id'] ?? '') !== $kid || !isset($out[$r['bolum'] ?? ''])) continue;
+        if (($r['kaynak'] ?? '') === 'beyan') continue;      // şu anki rotasyon beyanı: tamamlananlar tablosunda yok
         if (($r['kaynak'] ?? '') === 'profil') $out[$r['bolum']]['profil'] = $r;
         else $out[$r['bolum']]['kilitli'][] = $r;
     }
@@ -349,6 +350,116 @@ function pt_profil_rotasyon_durumu($d, $kid) {
 function pt_profil_log(&$d, $kim, $a, $alan, $eski, $yeni) {
     $d['profil_log'][] = ['zaman' => time(), 'kim' => (string)$kim, 'kisi_id' => $a['id'], 'ad' => $a['ad'], 'alan' => $alan, 'eski' => (string)$eski, 'yeni' => (string)$yeni];
     if (count($d['profil_log']) > PT_PROFIL_LOG_SINIR) $d['profil_log'] = array_slice($d['profil_log'], -PT_PROFIL_LOG_SINIR);
+}
+
+// ---- "Şu an nerede" ve rotasyon beyanı ----
+// Rotasyondaysa rotasyon adı + başlangıç + bitiş (ya da "belirsiz") istenir. Beyan, puantaj rotasyon kaydına
+// kaynak = 'beyan' (asistan beyanı) olarak yazılır; bitişi belirsizse bitis_belirsiz = true ve plan_bitis tahmini bir tarihtir.
+function pt_nerede_dogrula($g) {
+    $nerede = (string)($g['nerede'] ?? '');
+    if (!isset(PT_PROFIL_NEREDE[$nerede])) return ['"Şu an nerede" seçeneğini işaretleyin.', null];
+    $nrot = (string)($g['nerede_rot'] ?? '');
+    $rb = ''; $rs = ''; $bel = false;
+    if ($nerede === 'rotasyon') {
+        if (!isset(PT_ROTASYONLAR[$nrot])) return ['Şu an hangi rotasyonda olduğunuzu seçin.', null];
+        $rb = trim((string)($g['r_bas'] ?? ''));
+        if (!pt_tarih_gecerli($rb)) return ['Rotasyonun başlangıç tarihini girin.', null];
+        $bel = !empty($g['r_belirsiz']);
+        if (!$bel) {
+            $rs = trim((string)($g['r_bit'] ?? ''));
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $rs) || !checkdate((int)substr($rs, 5, 2), (int)substr($rs, 8, 2), (int)substr($rs, 0, 4))) return ['Rotasyonun bitiş tarihini girin ya da "belirsiz" işaretleyin.', null];
+            if ($rs < $rb) return ['Rotasyonun bitiş tarihi başlangıçtan önce olamaz.', null];
+        }
+    } else {
+        $nrot = '';
+    }
+    $asm = (string)($g['asm_birim'] ?? '');
+    if ($asm !== '' && !in_array($asm, PT_ASM_BIRIMLER, true)) return ['Geçerli bir Eğitim ASM birimi seçin.', null];
+    if ($nerede === 'asm' && $asm === '') return ['Eğitim ASM\'de olduğunuzu işaretlediniz; birimi seçin.', null];
+    return [null, ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm, 'r_bas' => $rb, 'r_bit' => $rs, 'belirsiz' => $bel]];
+}
+// Beyanı rotasyon kaydına yazar: aynı rotasyonda çakışan/açık beyan kaydı güncellenir, yoksa eklenir.
+// Klinik/ASM beyanında açık (bitişi belirsiz) eski beyanlar bugünle kapatılır.
+function pt_beyan_yaz(&$d, $a, $nv, $kim, $bugun = null) {
+    $bugun = $bugun ?? date('Y-m-d');
+    $kid = $a['id'];
+    if ($nv['nerede'] !== 'rotasyon') {
+        foreach ($d['rotasyonlar'] as &$r) {
+            if ($r['kisi_id'] === $kid && ($r['kaynak'] ?? '') === 'beyan' && !empty($r['bitis_belirsiz']) && $r['bas'] <= $bugun) {
+                $r['bitis_belirsiz'] = false; $r['plan_bitis'] = max($r['bas'], pt_gun_ekle($bugun, -1)); $r['elle_bitis'] = '';
+                pt_profil_log($d, $kim, $a, PT_ROTASYONLAR[$r['bolum']]['ad'] . ' rotasyonu (beyan)', '', 'bitiş: ' . pt_tarih_tr($r['plan_bitis']));
+            }
+        }
+        unset($r);
+        return;
+    }
+    $kod = $nv['nerede_rot']; $bas = $nv['r_bas'];
+    $bel = $nv['belirsiz'];
+    $bit = $bel ? max(pt_gun_ekle($bas, PT_ROTASYONLAR[$kod]['ay'] * 30), $bugun) : $nv['r_bit'];
+    $etiket = PT_ROTASYONLAR[$kod]['ad'] . ' rotasyonu (beyan)';
+    $yeniMetin = pt_tarih_tr($bas) . ' – ' . ($bel ? 'belirsiz' : pt_tarih_tr($bit));
+    foreach ($d['rotasyonlar'] as &$r) {
+        if ($r['kisi_id'] !== $kid || ($r['kaynak'] ?? '') !== 'beyan' || $r['bolum'] !== $kod) continue;
+        if ($r['plan_bitis'] < $bas || $r['bas'] > $bit) continue;
+        $eski = pt_tarih_tr($r['bas']) . ' – ' . (!empty($r['bitis_belirsiz']) ? 'belirsiz' : pt_tarih_tr($r['plan_bitis']));
+        $r['bas'] = $bas; $r['plan_bitis'] = $bit; $r['elle_bitis'] = ''; $r['bitis_belirsiz'] = $bel; $r['beyan_zaman'] = time();
+        if ($eski !== $yeniMetin) pt_profil_log($d, $kim, $a, $etiket, $eski, $yeniMetin);
+        return;
+    }
+    unset($r);
+    $d['rotasyonlar'][] = ['id' => bin2hex(random_bytes(4)), 'kisi_id' => $kid, 'bolum' => $kod, 'bas' => $bas, 'plan_bitis' => $bit,
+                           'elle_bitis' => '', 'not' => 'Asistan beyanı', 'kaynak' => 'beyan', 'bitis_belirsiz' => $bel, 'beyan_zaman' => time()];
+    pt_profil_log($d, $kim, $a, $etiket, '', $yeniMetin);
+}
+// Aylık soru formu: yalnızca şu an nerede + rotasyon beyanı güncellenir.
+function pt_ay_beyan_uygula(&$d, $kid, $g, $kim) {
+    $idx = null;
+    foreach ($d['asistanlar'] as $i => $x) if ($x['id'] === $kid) { $idx = $i; break; }
+    if ($idx === null) return 'Kaydınız bulunamadı.';
+    [$nh, $nv] = pt_nerede_dogrula($g);
+    if ($nh !== null) return $nh;
+    $a = &$d['asistanlar'][$idx];
+    $eskiP = $a['profil'] ?? [];
+    $p = $eskiP;
+    $p['nerede'] = $nv['nerede']; $p['nerede_rot'] = $nv['nerede_rot']; $p['asm_birim'] = $nv['asm_birim'] !== '' ? $nv['asm_birim'] : ($p['asm_birim'] ?? '');
+    $p['nerede_bas'] = $nv['r_bas']; $p['nerede_bit'] = $nv['r_bit']; $p['nerede_belirsiz'] = $nv['belirsiz'];
+    $p['tarih'] = $p['tarih'] ?? time();
+    $a['profil'] = $p;
+    pt_beyan_yaz($d, $a, $nv, $kim);
+    $a['ay_beyan'] = date('Y-m');
+    return null;
+}
+// Bu ay "neredesiniz?" sorulmalı mı? Sorulmaz: bu ay zaten cevaplamış ya da bitişi kesin ve bu ayın sonundan sonra olan kayıtlı rotasyonu devam eden.
+// Sorulur: bitişi belirsiz, bu ay içinde/geçmişte biten ve hiç kaydı olmayan asistanlar.
+function pt_ay_sorusu_gerekli($d, $a, $bugun = null) {
+    $bugun = $bugun ?? date('Y-m-d');
+    if (($a['ay_beyan'] ?? '') === substr($bugun, 0, 7)) return false;
+    $sonAy = date('Y-m-t', strtotime($bugun));
+    foreach ($d['rotasyonlar'] as $r) {
+        if (($r['kisi_id'] ?? '') !== $a['id'] || !empty($r['bitis_belirsiz'])) continue;
+        $bit = trim((string)($r['elle_bitis'] ?? '')) !== '' ? $r['elle_bitis'] : ($r['plan_bitis'] ?? '');
+        if (($r['bas'] ?? '9999') <= $sonAy && $bit > $sonAy) return false;
+    }
+    return true;
+}
+// Yetkililer ve asistan için eksik/çakışan kayıt uyarıları (metin listesi).
+function pt_beyan_sorunlar($d, $a, $bugun = null) {
+    $bugun = $bugun ?? date('Y-m-d');
+    $s = [];
+    foreach ($d['rotasyonlar'] as $r) {
+        if (($r['kisi_id'] ?? '') !== $a['id'] || ($r['kaynak'] ?? '') !== 'beyan') continue;
+        $ad = PT_ROTASYONLAR[$r['bolum']]['ad'] ?? $r['bolum'];
+        if (!empty($r['bitis_belirsiz'])) $s[] = "$ad rotasyonu: bitiş tarihi belirsiz";
+        foreach ($d['rotasyonlar'] as $o) {
+            if ($o['kisi_id'] !== $a['id'] || ($o['kaynak'] ?? '') === 'beyan' || ($o['kaynak'] ?? '') === 'profil' || $o['id'] === $r['id']) continue;
+            if ($o['plan_bitis'] < $r['bas'] || $o['bas'] > $r['plan_bitis']) continue;
+            $oad = PT_ROTASYONLAR[$o['bolum']]['ad'] ?? $o['bolum'];
+            if ($o['bolum'] !== $r['bolum']) $s[] = "Çakışma: beyan $ad (" . pt_tarih_tr($r['bas']) . '–' . pt_tarih_tr($r['plan_bitis']) . ") ile puantaj $oad (" . pt_tarih_tr($o['bas']) . '–' . pt_tarih_tr($o['plan_bitis']) . ')';
+            elseif ($o['bas'] !== $r['bas'] || $o['plan_bitis'] !== $r['plan_bitis']) $s[] = "Tarih farkı: $ad beyan " . pt_tarih_tr($r['bas']) . '–' . pt_tarih_tr($r['plan_bitis']) . ', puantaj ' . pt_tarih_tr($o['bas']) . '–' . pt_tarih_tr($o['plan_bitis']);
+        }
+    }
+    if (pt_ay_sorusu_gerekli($d, $a, $bugun) && ($a['durum'] ?? 'aktif') !== 'ayrildi') $s[] = 'Bu ay için "neredesiniz" cevabı yok';
+    return $s;
 }
 
 // Profil formunu uygular. $g = [baslangic, tamam[kod], bas[kod], bit[kod], nerede, nerede_rot, asm_birim, telefon, tc].
@@ -401,15 +512,10 @@ function pt_profil_uygula(&$d, $kid, $g, $kim) {
         }
     }
 
-    // Şu an nerede + Eğitim ASM birimi + telefon (yalnızca profilde saklanır)
-    $nerede = (string)($g['nerede'] ?? '');
-    if (!isset(PT_PROFIL_NEREDE[$nerede])) return $hata('"Şu an nerede" seçeneğini işaretleyin.');
-    $nrot = (string)($g['nerede_rot'] ?? '');
-    if ($nerede === 'rotasyon' && !isset(PT_ROTASYONLAR[$nrot])) return $hata('Şu an hangi rotasyonda olduğunuzu seçin.');
-    if ($nerede !== 'rotasyon') $nrot = '';
-    $asm = (string)($g['asm_birim'] ?? '');
-    if ($asm !== '' && !in_array($asm, PT_ASM_BIRIMLER, true)) return $hata('Geçerli bir Eğitim ASM birimi seçin.');
-    if ($nerede === 'asm' && $asm === '') return $hata('Eğitim ASM\'de olduğunuzu işaretlediniz; birimi seçin.');
+    // Şu an nerede (+ rotasyondaysa başlangıç/bitiş) + Eğitim ASM birimi + telefon (yalnızca profilde saklanır)
+    [$nh, $nv] = pt_nerede_dogrula($g);
+    if ($nh !== null) return $hata($nh);
+    ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm] = $nv;
     $tel = pt_telefon_norm($g['telefon'] ?? '');
     if ($tel === '') return $hata('Cep telefonunu 05XX XXX XX XX biçiminde girin.');
 
@@ -417,7 +523,7 @@ function pt_profil_uygula(&$d, $kid, $g, $kim) {
     if (!pt_tc_gecerli($tc)) return $hata('T.C. kimlik numarasını 11 hane olarak ve doğru girin.');
 
     $eskiP = $a['profil'] ?? [];
-    $yeniP = ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm, 'telefon' => $tel, 'tc_girildi' => true, 'tarih' => time(), 'guncelleyen' => (string)$kim];
+    $yeniP = ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm, 'nerede_bas' => $nv['r_bas'], 'nerede_bit' => $nv['r_bit'], 'nerede_belirsiz' => $nv['belirsiz'], 'telefon' => $tel, 'tc_girildi' => true, 'tarih' => time(), 'guncelleyen' => (string)$kim];
     $etiket = function ($p) {
         $n = $p['nerede'] ?? ''; if ($n === '') return '';
         return PT_PROFIL_NEREDE[$n] . (($p['nerede_rot'] ?? '') !== '' ? ': ' . pt_rotasyon_kisa_ad($p['nerede_rot']) : '');
@@ -426,6 +532,8 @@ function pt_profil_uygula(&$d, $kid, $g, $kim) {
     if (($eskiP['asm_birim'] ?? '') !== $asm) pt_profil_log($d, $kim, $a, 'Eğitim ASM birimi', $eskiP['asm_birim'] ?? '', $asm);
     if (($eskiP['telefon'] ?? '') !== $tel) pt_profil_log($d, $kim, $a, 'Cep telefonu', '', 'güncellendi');   // numara kayda yazılmaz
     if (($a['tc'] ?? '') !== $tc) { pt_profil_log($d, $kim, $a, 'T.C. kimlik no', '', 'güncellendi'); $a['tc'] = $tc; }   // numara kayda yazılmaz
+    pt_beyan_yaz($d, $a, $nv, $kim);
+    $a['ay_beyan'] = date('Y-m');
     if (!pt_profil_dolu($a)) pt_profil_log($d, $kim, $a, 'Profil formu', '', 'ilk kez dolduruldu');
     $a['profil'] = $yeniP;
     return null;

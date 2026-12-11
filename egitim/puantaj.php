@@ -977,12 +977,13 @@ if ($sekme === 'kisiler') {
                 . '<td>' . (pt_profil_dolu($a) ? e($yer) : '<span class="pt-rozet uyari">Form doldurulmadı</span>') . '</td>'
                 . '<td>' . e($pr['asm_birim'] ?? '') . '</td>'
                 . '<td class="mono">' . e(isset($pr['telefon']) ? pt_telefon_goster($pr['telefon']) : '') . '</td>'
-                . '<td>' . (!empty($pr['tarih']) ? e(date('d.m.Y H:i', (int)$pr['tarih'])) : '') . '</td></tr>';
+                . '<td>' . (!empty($pr['tarih']) ? e(date('d.m.Y H:i', (int)$pr['tarih'])) : '') . '</td>'
+                . '<td>' . (($a['durum'] ?? 'aktif') === 'ayrildi' ? '' : implode('<br>', array_map(fn($x) => '<span class="pt-rozet uyari">' . e($x) . '</span>', pt_beyan_sorunlar($d, $a)))) . '</td></tr>';
         }
         $icerikGovde .= '<div class="or-baslik"><h2>Asistan profil bilgileri</h2></div>'
             . '<p class="muted"><small>Asistanların profil formunda kendi girdiği bilgiler (başlangıç tarihi ve rotasyonlar yukarıdaki kayıtlara işlenir). Telefon yalnızca sizin yetkinizle görünür.</small></p>'
-            . '<div class="tablewrap"><table class="asi"><thead><tr><th>Ad Soyad</th><th>Şu an</th><th>Eğitim ASM birimi</th><th>Cep telefonu</th><th>Son güncelleme</th></tr></thead><tbody>'
-            . ($pSatir !== '' ? $pSatir : '<tr><td colspan="5" class="muted">Henüz kayıtlı asistan yok.</td></tr>') . '</tbody></table></div>';
+            . '<div class="tablewrap"><table class="asi"><thead><tr><th>Ad Soyad</th><th>Şu an</th><th>Eğitim ASM birimi</th><th>Cep telefonu</th><th>Son güncelleme</th><th>Eksik / çakışan beyan</th></tr></thead><tbody>'
+            . ($pSatir !== '' ? $pSatir : '<tr><td colspan="6" class="muted">Henüz kayıtlı asistan yok.</td></tr>') . '</tbody></table></div>';
         $lSatir = '';
         foreach (array_slice(array_reverse($d['profil_log']), 0, 60) as $l) {
             $lSatir .= '<tr><td class="mono">' . e(date('d.m.Y H:i', (int)$l['zaman'])) . '</td><td>' . e($l['ad']) . '</td><td>' . e($l['alan']) . '</td>'
