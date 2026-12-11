@@ -74,3 +74,81 @@ function li_xlsx($satirlar, $baslik) {
     @unlink($tmp);
     return $ikili;
 }
+
+// ---- Toplu / tekli asistan ekleme (hesaplar.php) ----
+// Excel'den kopyalanan satırlar: Ad SOYAD ⇥ GG.AA.YYYY ⇥ T.C. ⇥ telefon (5xx, 10 hane) ⇥ kurum/ünvan (yok sayılır).
+// Sekme yoksa iki ve daha fazla boşlukla ayrılmış sayılır; sondaki boş sütunlar yok sayılır.
+function li_yapistir_coz($metin) {
+    $satirlar = [];
+    foreach (preg_split('/\r\n|\r|\n/', (string)$metin) as $no => $sat) {
+        if (trim($sat) === '') continue;
+        $alan = strpos($sat, "\t") !== false ? explode("\t", $sat) : preg_split('/\s{2,}/u', $sat);
+        $alan = array_map(fn($a) => trim((string)$a), $alan);
+        while ($alan && end($alan) === '') array_pop($alan);
+        if (!$alan) continue;
+        $satirlar[] = ['no' => $no + 1, 'ad' => $alan[0] ?? '', 'tarih' => $alan[1] ?? '', 'tc' => $alan[2] ?? '', 'tel' => $alan[3] ?? '', 'birim' => ''];
+    }
+    return $satirlar;
+}
+
+// GG.AA.YYYY (ya da GG/AA/YYYY, YYYY-AA-GG) → YYYY-AA-GG; geçersizse ''.
+function li_tarih_coz($s) {
+    $s = trim((string)$s);
+    if (preg_match('/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/', $s, $m)) $s = sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
+    return pt_tarih_gecerli($s) ? $s : '';
+}
+
+// Her satırı doğrular: ['ok' => bool, 'hata' => [..], 'ad', 'baslangic', 'tc', 'tel', 'birim'].
+// Geçersiz tarih/TC/telefon, kayıtlı ya da listede tekrar eden TC ve kayıtlı/tekrar eden ad satırı eklenmez.
+function li_dogrula($satirlar, $d) {
+    $tcVar = []; $adVar = [];
+    foreach ($d['asistanlar'] as $a) {
+        if (($a['tc'] ?? '') !== '') $tcVar[$a['tc']] = true;
+        $adVar[kat_katla($a['ad'] ?? '')] = true;
+    }
+    $sonuc = [];
+    foreach ($satirlar as $s) {
+        $hata = [];
+        $ad = ad_bas(preg_replace('/\s+/u', ' ', (string)$s['ad']));
+        if (count(preg_split('/\s+/u', $ad, -1, PREG_SPLIT_NO_EMPTY)) < 2) $hata[] = 'Ad ve soyad girin';
+        $bas = li_tarih_coz($s['tarih']);
+        if ($bas === '') $hata[] = 'Başlangıç tarihi geçersiz (GG.AA.YYYY)';
+        $tc = pt_tc_norm($s['tc']);
+        if (!pt_tc_gecerli($tc)) $hata[] = 'T.C. kimlik no geçersiz';
+        elseif (isset($tcVar[$tc])) $hata[] = 'Bu T.C. zaten kayıtlı';
+        $tel = pt_telefon_norm($s['tel']);
+        if ($tel === '') $hata[] = 'Telefon geçersiz (5xx xxx xx xx)';
+        $birim = (string)($s['birim'] ?? '');
+        if ($birim !== '' && !in_array($birim, PT_ASM_BIRIMLER, true)) $hata[] = 'Birim geçersiz';
+        $ak = kat_katla($ad);
+        if (trim($ak) !== '' && isset($adVar[$ak])) $hata[] = 'Bu ad zaten kayıtlı';
+        if (!$hata) { $tcVar[$tc] = true; $adVar[$ak] = true; }
+        $sonuc[] = ['no' => $s['no'], 'ok' => !$hata, 'hata' => $hata, 'ad' => $ad, 'baslangic' => $bas, 'tc' => $tc, 'tel' => $tel, 'birim' => $birim];
+    }
+    return $sonuc;
+}
+
+// Puantaj kaydı: başlangıç tarihi, TC ve telefon. Profil formu bunları hazır gösterir; form yine de bir kez doldurulur (tarih yok).
+function li_kayit_ekle(&$d, $r, $kullanici) {
+    $kid = pt_kisi_bul_veya_ekle($d, $r['ad'], $r['tc']);
+    if (!$kid) return false;
+    foreach ($d['asistanlar'] as &$a) {
+        if ($a['id'] !== $kid) continue;
+        $a['kullanici'] = $kullanici;
+        $a['tc'] = $r['tc'];
+        $a['baslangic'] = $r['baslangic'];
+        $a['durum'] = 'aktif';
+        $a['profil'] = ['telefon' => $r['tel']] + ($r['birim'] !== '' ? ['asm_birim' => $r['birim']] : []);
+        break;
+    }
+    unset($a);
+    return true;
+}
+
+// Karışmayan harf/rakamlardan geçici şifre (0/O, 1/l/I yok); ilk girişte değiştirilmek zorundadır.
+function li_gecici_sifre($uzun = 8) {
+    $k = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $s = '';
+    for ($i = 0; $i < $uzun; $i++) $s .= $k[random_int(0, strlen($k) - 1)];
+    return $s;
+}

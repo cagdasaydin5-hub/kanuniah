@@ -3,6 +3,8 @@
 // Admin: Başasistan, Hoca, Puantaj Sorumlusu ve Asistan hesaplarını açar, yetki değiştirir, şifre sıfırlar, siler.
 // Başasistan: Asistan ve Puantaj Sorumlusu hesaplarını açar, şifre sıfırlar, siler.
 require __DIR__ . '/ortak.php';
+require_once __DIR__ . '/puantaj-motor.php';
+require_once __DIR__ . '/liste-motor.php';
 giris_sart();
 if (!hesap_yonetim_yetkisi()) { http_response_code(403); exit('Bu sayfa yalnızca admin ve başasistan hesabına açıktır.'); }
 
@@ -161,6 +163,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         hp_don(ek_hesap_sil($mevcut['ad']) ? "Hesap silindi: {$mevcut['ad']}" : 'Hesap silinemedi.');
     }
 
+    // Yeni asistan ekle: 1) önizleme (tekli form ya da Excel'den yapıştırılan satırlar), 2) onay → hesap + puantaj kaydı
+    if ($is === 'asi_onizle') {
+        if (!is_file(PUANTAJ_CFG)) hp_don('Puantaj kayıt dosyası bulunamadı; önce Puantaj ve rotasyon sayfasını kurun.');
+        if (($_POST['kaynak'] ?? '') === 'tekli') {
+            $ham = [['no' => 1, 'ad' => (string)($_POST['ad'] ?? ''), 'tarih' => (string)($_POST['bas'] ?? ''), 'tc' => (string)($_POST['tc'] ?? ''),
+                     'tel' => (string)($_POST['tel'] ?? ''), 'birim' => (string)($_POST['birim'] ?? '')]];
+        } else {
+            $ham = li_yapistir_coz((string)($_POST['yapistir'] ?? ''));
+        }
+        if (!$ham) hp_don('Eklenecek satır bulunamadı.');
+        if (count($ham) > 200) hp_don('Bir seferde en çok 200 satır eklenebilir.');
+        $_SESSION['asi_onizle'] = $ham;
+        unset($_SESSION['asi_sonuc'], $_SESSION['asi_sonuc_goruldu']);
+        header('Location: hesaplar.php#asi-ekle'); exit;
+    }
+    if ($is === 'asi_iptal') { unset($_SESSION['asi_onizle']); hp_don('Ekleme iptal edildi.'); }
+    if ($is === 'asi_onayla') {
+        $ham = (array)($_SESSION['asi_onizle'] ?? []);
+        unset($_SESSION['asi_onizle']);
+        if (!$ham) hp_don('Onaylanacak önizleme bulunamadı.');
+        $pdMevcut = hp_puantaj_oku();
+        if ($pdMevcut === null) hp_don('Puantaj kayıt dosyası okunamadı.');
+        $dog = array_values(array_filter(li_dogrula($ham, array_replace(pt_bos_veri(), $pdMevcut)), fn($r) => $r['ok']));
+        $atlanan = count($ham) - count($dog);
+        [$mevIsim, $mevKul] = hp_mevcut_baglam($pdMevcut);
+        $oner = kullanici_adlari_oner(array_column($dog, 'ad'), $mevIsim, $mevKul);
+        $sonuc = []; $hatali = [];
+        foreach ($dog as $i => $r) {
+            $k = $oner[$i] ?? '';
+            if ($k === '' || hp_sabit_cakisma($k) || kullanici_bul($k)) { $hatali[] = $r['ad'] . ' (kullanıcı adı üretilemedi)'; continue; }
+            $sifre = li_gecici_sifre();
+            if (!ek_hesap_kaydet($k, password_hash($sifre, PASSWORD_DEFAULT), 'asistan', $r['ad'], true)) { $hatali[] = $r['ad'] . ' (hesap kaydedilemedi)'; continue; }
+            $yazildi = pt_yaz(function (&$d) use ($r, $k) { return li_kayit_ekle($d, $r, $k); });
+            if (!$yazildi) { ek_hesap_sil($k); $hatali[] = $r['ad'] . ' (puantaj kaydı yazılamadı, hesap geri alındı)'; continue; }
+            $sonuc[] = [$r['ad'], $k, $sifre, pt_tarih_tr($r['baslangic'])];
+            $mevKul[strtolower($k)] = $r['ad']; $mevIsim[] = $r['ad'];
+        }
+        if ($sonuc) li_log('asistan ekledi', count($sonuc));
+        $_SESSION['asi_sonuc'] = $sonuc; unset($_SESSION['asi_sonuc_goruldu']);
+        $ozet = count($sonuc) . ' asistan eklendi.' . ($atlanan ? " $atlanan satır geçersiz/yinelenen olduğu için eklenmedi." : '') . ($hatali ? ' Eklenemeyenler: ' . implode(', ', $hatali) . '.' : '');
+        hp_don($ozet, '#asi-ekle');
+    }
+
     if ($is === 'toplu_secili') {
         $s = (string)($_POST['s'] ?? '');
         if (strlen($s) < 4 || strlen($s) > 72) hp_don('Başlangıç şifresi en az 4 karakter olmalı.');
@@ -249,6 +294,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     hp_don('Bilinmeyen işlem.');
 }
 
+if (isset($_GET['asi_indir'])) {
+    $sn = (array)($_SESSION['asi_sonuc'] ?? []);
+    unset($_SESSION['asi_sonuc']);
+    if (!$sn) { http_response_code(404); exit('İndirilecek hesap listesi yok (yalnızca bir kez gösterilir).'); }
+    $ikili = li_xlsx($sn, ['Ad Soyad', 'Kullanıcı adı', 'Geçici şifre', 'Başlangıç tarihi']);
+    header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode('Yeni asistan hesapları ' . date('Y-m-d') . '.xlsx'));
+    header('Content-Length: ' . strlen($ikili));
+    header('Cache-Control: private, no-store');
+    echo $ikili; exit;
+}
+
 $t = csrf();
 $mesaj = $_SESSION['hp_mesaj'] ?? ''; unset($_SESSION['hp_mesaj']);
 $topluSonuc = $_SESSION['hp_toplu_sonuc'] ?? []; unset($_SESSION['hp_toplu_sonuc']);
@@ -256,6 +313,51 @@ $kutu = $mesaj !== '' ? '<p class="callout" role="status">' . e($mesaj) . '</p>'
 if ($topluSonuc) {
     $kutu .= '<div class="callout"><b>Yeni açılan hesaplar:</b><pre class="mono" style="margin:8px 0 0;white-space:pre-wrap;font-size:13px">' . e(implode("\n", $topluSonuc)) . '</pre></div>';
 }
+
+// ---- Yeni asistan ekle bölümü ----
+$asiOnizle = (array)($_SESSION['asi_onizle'] ?? []);
+$asiSonuc = (array)($_SESSION['asi_sonuc'] ?? []);
+$birimSec = '<option value="">— birim (isteğe bağlı) —</option>';
+foreach (PT_ASM_BIRIMLER as $b) $birimSec .= '<option value="' . e($b) . '">' . e($b) . '</option>';
+$asiKutu = '';
+if ($asiSonuc && !empty($_SESSION['asi_sonuc_goruldu'])) {
+    // Şifreler bir kez gösterildi; yalnızca indirme bağlantısı kalır
+    $asiKutu .= '<p class="callout">Açılan hesapların geçici şifreleri bir kez gösterildi. Dosya olarak almak için: <a class="chip" href="hesaplar.php?asi_indir=1">Excel (.xlsx) indir</a> (indirince liste silinir).</p>';
+} elseif ($asiSonuc) {
+    $sat = '';
+    foreach ($asiSonuc as $r) $sat .= '<tr><td>' . e($r[0]) . '</td><td class="mono"><b>' . e($r[1]) . '</b></td><td class="mono"><b>' . e($r[2]) . '</b></td><td>' . e($r[3]) . '</td></tr>';
+    $asiKutu .= '<div class="callout"><b>Açılan hesaplar ve geçici şifreler</b> — şifreler yalnızca bu sayfada ve bir kez indirilebilen dosyada görünür; kişilere iletin, ilk girişte kendi şifrelerini belirleyeceklerdir.'
+        . '<div class="tablewrap"><table class="asi"><thead><tr><th>Ad Soyad</th><th>Kullanıcı adı</th><th>Geçici şifre</th><th>Başlangıç</th></tr></thead><tbody>' . $sat . '</tbody></table></div>'
+        . '<p><a class="chip" href="hesaplar.php?asi_indir=1">Excel (.xlsx) indir (listeyi kapatır)</a></p></div>';
+    $_SESSION['asi_sonuc_goruldu'] = true;   // indirme için saklanır; indirilince ya da yeni ekleme başlayınca silinir
+}
+if ($asiOnizle) {
+    $dog = li_dogrula($asiOnizle, array_replace(pt_bos_veri(), hp_puantaj_oku() ?? []));
+    $iyi = 0; $sat = '';
+    foreach ($dog as $r) {
+        if ($r['ok']) $iyi++;
+        $sat .= '<tr' . ($r['ok'] ? '' : ' style="background:rgba(160,30,30,.08)"') . '><td>' . $r['no'] . '</td><td>' . e($r['ad']) . '</td><td>' . e($r['baslangic'] !== '' ? pt_tarih_tr($r['baslangic']) : '—') . '</td>'
+            . '<td class="mono">' . e($r['tc'] !== '' ? $r['tc'] : '—') . '</td><td class="mono">' . e($r['tel'] !== '' ? pt_telefon_goster($r['tel']) : '—') . '</td>'
+            . '<td>' . ($r['ok'] ? '<span class="pt-rozet tamam">Eklenecek</span>' : '<span class="pt-rozet uyari">Eklenmeyecek</span> ' . e(implode('; ', $r['hata']))) . '</td></tr>';
+    }
+    $asiKutu .= '<div class="callout"><b>Önizleme:</b> ' . count($dog) . ' satırdan ' . $iyi . ' tanesi eklenecek; kırmızı satırlar eklenmez.'
+        . '<div class="tablewrap"><table class="asi"><thead><tr><th>Satır</th><th>Ad Soyad</th><th>Başlangıç</th><th>T.C.</th><th>Telefon</th><th>Durum</th></tr></thead><tbody>' . $sat . '</tbody></table></div>'
+        . '<form method="post" style="display:flex;gap:8px;margin-top:8px"><input type="hidden" name="t" value="' . $t . '">'
+        . ($iyi ? '<button class="chip" type="submit" name="is" value="asi_onayla">' . $iyi . ' asistanı ekle ve hesap aç</button>' : '')
+        . '<button class="chip" type="submit" name="is" value="asi_iptal">Vazgeç</button></form></div>';
+}
+$asiEkle = '<details class="kat" id="asi-ekle"' . (($asiOnizle || $asiSonuc) ? ' open' : '') . ' style="margin:0 0 12px"><summary><b>Yeni asistan ekle</b><span class="c">Hesap + puantaj kaydı (TC, telefon, başlangıç)</span></summary>'
+    . '<div style="border-top:1px solid var(--line);padding:10px 0">' . $asiKutu
+    . '<form method="post" style="border:0;padding:0;margin:0 0 12px"><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="asi_onizle"><input type="hidden" name="kaynak" value="tekli">'
+    . '<b>Tek tek</b> <input name="ad" placeholder="Ad Soyad" required autocomplete="off"> '
+    . '<input name="bas" type="text" placeholder="Başlangıç GG.AA.YYYY" required inputmode="numeric" autocomplete="off" style="width:150px"> '
+    . '<input name="tc" placeholder="T.C. kimlik no" required inputmode="numeric" maxlength="11" autocomplete="off" style="width:130px"> '
+    . '<input name="tel" placeholder="Telefon 5xx xxx xx xx" required inputmode="tel" autocomplete="off" style="width:150px"> '
+    . '<select name="birim" aria-label="Birim">' . $birimSec . '</select> <button class="chip" type="submit">Önizle</button></form>'
+    . '<form method="post" style="border:0;padding:0;margin:0"><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="asi_onizle"><input type="hidden" name="kaynak" value="yapistir">'
+    . '<b>Excel\'den yapıştır</b><br><textarea name="yapistir" rows="6" placeholder="Ad SOYAD ⇥ başlangıç (GG.AA.YYYY) ⇥ T.C. ⇥ telefon (5xx…) ⇥ kurum — her satıra bir kişi" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)" required></textarea>'
+    . '<button class="chip" type="submit">Önizle</button> <small>Sütun sırası: Ad SOYAD, başlangıç tarihi, T.C., telefon, kurum/ünvan (kurum yok sayılır; sondaki boş sütunlar da). Hiçbir şey onaylanmadan eklenmez.</small></form>'
+    . '</div></details>';
 
 $yetkiSecenek = function ($secili = 'asistan') use ($izinliYetkiler) {
     $h = '';
@@ -404,6 +506,7 @@ sayfa('Hesaplar ve yetkiler', '
     </div>
   </details>
 
+  ' . $asiEkle . '
   <div class="yonetim-ust">
     <form method="post">
       <input type="hidden" name="t" value="' . $t . '">
