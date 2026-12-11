@@ -1,5 +1,5 @@
 <?php
-// Asistan profil formu: başlangıç tarihi, tamamlanan rotasyonlar, şu anki yer, Eğitim ASM birimi, cep telefonu.
+// Asistan profil formu: başlangıç tarihi, tamamlanan rotasyonlar, şu anki yer, Eğitim ASM birimi, cep telefonu, T.C. kimlik no.
 // Bireysel asistan hesabı şifresini belirleyince buraya yönlenir (ortak.php → profil_gerekli); profili boş mevcut asistanlar
 // bir sonraki girişte aynı formu görür. Girilenler onay beklemeden geçerlidir, puantaj kaydına (PUANTAJ_CFG) yazılır ve
 // değişiklik kaydı tutulur (pt_profil_uygula). Asistan formu istediği zaman buradan yeniden düzenleyebilir.
@@ -13,7 +13,7 @@ function profil_sayfa($govde) {
         . '<p><a class="chip" href="./">‹ Eğitim</a></p>');
 }
 
-if (ortak_asistan() || hesap_yetki() !== 'asistan') {
+if (ortak_asistan() || !asistan_sayilir()) {
     profil_sayfa('<p class="callout">Profil formu, kendi adınıza açılmış asistan hesapları içindir.'
         . (ortak_asistan() ? ' Ortak asistan hesabıyla giriş yaptınız; <a href="./?cikis=1">çıkış yapıp</a> kendi hesabınızla girin.' : '') . '</p>');
 }
@@ -43,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'nerede_rot' => (string)($_POST['nerede_rot'] ?? ''),
         'asm_birim'  => (string)($_POST['asm_birim'] ?? ''),
         'telefon'    => (string)($_POST['telefon'] ?? ''),
+        'tc'         => (string)($_POST['tc'] ?? ''),
     ];
     $kim = (string)($_SESSION['kullanici'] ?? '');
     $ilk = $zorunlu;
@@ -75,6 +76,7 @@ $vBas = $g['baslangic'] ?? ($ben['baslangic'] ?? '');
 $vNerede = $g['nerede'] ?? ($p['nerede'] ?? '');
 $vNRot = $g['nerede_rot'] ?? ($p['nerede_rot'] ?? '');
 $vAsm = $g['asm_birim'] ?? ($p['asm_birim'] ?? '');
+$vTc = $g['tc'] ?? (string)($ben['tc'] ?? '');
 $vTel = $g['telefon'] ?? (isset($p['telefon']) ? pt_telefon_goster($p['telefon']) : '');
 
 $rot = '';
@@ -117,7 +119,7 @@ profil_sayfa('
 .pf{display:grid;gap:22px;max-width:760px}
 .pf fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:0;display:grid;gap:10px;background:var(--surface)}
 .pf legend{font-weight:700;padding:0 6px}
-.pf input[type=date],.pf input[type=tel],.pf select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+.pf input[type=date],.pf input[type=tel],.pf input[type=text],.pf select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
 .pf table{width:100%;border-collapse:collapse}
 .pf td,.pf th{padding:6px 8px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
 .pf .pf-sec{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
@@ -146,6 +148,11 @@ profil_sayfa('
   <fieldset><legend>Eğitim ASM birimi</legend>
     <label>Rotasyonunu yapacağınız ya da yaptığınız ASM <select name="asm_birim">' . $asmSec . '</select></label>
     <small class="muted">Şu an Eğitim ASM\'deyseniz zorunludur; değilse yapacağınız ya da yaptığınız birimi seçebilirsiniz.</small>
+  </fieldset>
+
+  <fieldset><legend>T.C. kimlik no</legend>
+    <label>T.C. kimlik numaranız <input type="text" name="tc" value="' . e($vTc) . '" inputmode="numeric" pattern="[0-9]{11}" minlength="11" maxlength="11" autocomplete="off" required></label>
+    <small class="muted">11 hane. Yalnızca admin, başasistan, puantaj sorumlusu ve hocalar görebilir; Asistan listesinde kullanılır.</small>
   </fieldset>
 
   <fieldset><legend>Cep telefonu</legend>

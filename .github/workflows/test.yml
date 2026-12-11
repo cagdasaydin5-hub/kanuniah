@@ -21,6 +21,7 @@ jobs:
         run: |
           for f in egitim/*.php; do php -l "$f"; done
           php tests/test_puantaj.php
+          php tests/test_liste.php
       - name: Veri dosyalarını denetle
         run: python3 tools/validate.py
       - name: İlaç etkileşimi aracı testleri

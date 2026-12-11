@@ -53,7 +53,7 @@ $kim = tz_kim($pd);
 if (!$kim) {
     tez_sayfa(tez_basi('Tez takibi', 'Tez takibi') . '<p class="callout">Tez bilgileri yalnızca ilgili asistan, danışmanı olan hoca ve admin tarafından görülebilir.'
         . (ortak_asistan() ? ' Ortak asistan hesabıyla giriş yaptınız; <a href="./?cikis=1">çıkış yapıp</a> kendi hesabınızla girin.' : '')
-        . (hesap_yetki() === 'asistan' ? ' Hesabınız puantaj listesindeki kaydınızla eşleşmemiş; başasistan veya puantaj sorumlusuna bildirin.' : '') . '</p>' . tez_geri());
+        . (asistan_sayilir() ? ' Hesabınız puantaj listesindeki kaydınızla eşleşmemiş; başasistan veya puantaj sorumlusuna bildirin.' : '') . '</p>' . tez_geri());
 }
 
 $asistanlar = [];

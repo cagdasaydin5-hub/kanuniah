@@ -47,14 +47,17 @@ if (rol()) {
         $kutu('calisma.php', 'Çalışma listesi', 'Kim, hangi gün, hangi birimde'),
         $kutu('puantaj.php', 'Puantaj ve rotasyon', 'İzin/rapor bildirimi, rotasyon takibi, çıktılar'),
     ];
-    if (hesap_yetki() === 'asistan' && !ortak_asistan()) {
+    if (asistan_sayilir()) {
         $klinik[] = $kutu('tez.php', 'Tezim', 'Konu, danışman, izlem ve teslimler · yalnızca siz ve danışmanınız');
     } elseif (hesap_yetki() === 'hoca') {
         $klinik[] = $kutu('tez.php', 'Tez danışmanlığı', 'Asistanlarınızın izlemleri ve yaklaşan teslimler');
     } elseif (hesap_yetki() === 'admin') {
         $klinik[] = $kutu('tez.php', 'Tez takibi', 'Tüm tez süreleri ve danışman atamaları · yalnızca admin');
     }
-    if (hesap_yetki() === 'asistan') {
+    if (asistan_listesi_yetkisi()) {
+        $klinik[] = $kutu('asistan-listesi.php', 'Asistan listesi', 'Ad, T.C., telefon, başlangıç, birim · Excel');
+    }
+    if (asistan_sayilir()) {
         $klinik[] = $kutu('profil.php', 'Profilim', 'Başlangıç, rotasyonlar, yeriniz ve telefon');
     }
     $hesap = [];
