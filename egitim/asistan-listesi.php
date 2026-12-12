@@ -1,18 +1,23 @@
 <?php
 // Asistan listesi: ad, T.C. kimlik no, telefon, başlangıç tarihi, bulunduğu birim. Excel (.xlsx) indirme.
-// Yalnızca admin, başasistan, puantaj sorumlusu ve hoca görür; asistan ve ortak hesap göremez.
+// Admin, başasistan, puantaj sorumlusu ve hoca T.C.'li tam listeyi görür ve Excel indirir; bireysel asistan hesabı T.C. ve Excel olmadan görür; ortak hesap göremez.
 // Veri .htpuantaj.php içindedir; her görüntüleme ve indirme (kim, ne zaman, kaç satır) kayda yazılır, TC/telefon yazılmaz.
 require __DIR__ . '/ortak.php';
 require_once __DIR__ . '/puantaj-motor.php';
 require_once __DIR__ . '/liste-motor.php';
 giris_sart();
-if (!asistan_listesi_yetkisi()) { http_response_code(403); exit('Bu sayfa yalnızca admin, başasistan, puantaj sorumlusu ve hocalara açıktır.'); }
+if (!asistan_listesi_gorur()) { http_response_code(403); exit('Bu sayfa yalnızca bireysel hesaplara açıktır.'); }
+$tam = asistan_listesi_yetkisi();
 header('Cache-Control: private, no-store');
 
 $satirlar = li_satirlar(pt_oku());
 $baslik = ['Asistan adı', 'T.C. kimlik no', 'Telefon', 'Başlangıç tarihi', 'Bulunduğu birim'];
+if (!$tam) { // T.C. sunucuda atılır, sayfaya hiç gitmez
+    unset($baslik[1]); $baslik = array_values($baslik);
+    foreach ($satirlar as $i => $s) { unset($s[1]); $satirlar[$i] = array_values($s); }
+}
 
-if (isset($_GET['indir'])) {
+if (isset($_GET['indir']) && $tam) {
     $ikili = li_xlsx($satirlar, $baslik);
     if ($ikili === null || $ikili === '') { http_response_code(500); exit('Excel dosyası oluşturulamadı.'); }
     li_log('indirdi', count($satirlar));
@@ -26,8 +31,9 @@ if (isset($_GET['indir'])) {
 li_log('görüntüledi', count($satirlar));
 $govde = '';
 foreach ($satirlar as $s) {
-    $govde .= '<tr><td><b>' . e($s[0]) . '</b></td><td class="mono">' . e($s[1] !== '' ? $s[1] : '—') . '</td><td class="mono">' . e($s[2] !== '' ? $s[2] : '—')
-        . '</td><td data-s="' . e(preg_replace('/^(\d{2})\.(\d{2})\.(\d{4})$/', '$3$2$1', $s[3])) . '">' . e($s[3] !== '' ? $s[3] : '—') . '</td><td>' . e($s[4] !== '' ? $s[4] : '—') . '</td></tr>';
+    $ad = array_shift($s); $ytc = $tam ? array_shift($s) : null; [$tel, $bas, $birim] = $s;
+    $govde .= '<tr><td><b>' . e($ad) . '</b></td>' . ($tam ? '<td class="mono">' . e($ytc !== '' ? $ytc : '—') . '</td>' : '') . '<td class="mono">' . e($tel !== '' ? $tel : '—')
+        . '</td><td data-s="' . e(preg_replace('/^(\d{2})\.(\d{2})\.(\d{4})$/', '$3$2$1', $bas)) . '">' . e($bas !== '' ? $bas : '—') . '</td><td>' . e($birim !== '' ? $birim : '—') . '</td></tr>';
 }
 $ust = '';
 foreach ($baslik as $i => $b) $ust .= '<th><button type="button" class="al-sirala" data-k="' . $i . '">' . e($b) . ' <span aria-hidden="true">↕</span></button></th>';
@@ -40,14 +46,14 @@ sayfa('Asistan listesi', '
 .tablewrap{overflow-x:auto}
 </style>
 <div class="page-head"><div class="eyebrow"><a href="./">Eğitim</a> › Asistan listesi</div><h1>Asistan listesi</h1>
-  <p class="lede">Aktif asistanların ad, T.C. kimlik no, telefon, başlangıç tarihi ve şu an bulundukları birim. Kişisel veri içerir; yalnızca yetkili hesaplara açıktır ve her görüntüleme/indirme kayda geçer.</p></div>
+  <p class="lede">Aktif asistanların ad, ' . ($tam ? 'T.C. kimlik no, ' : '') . 'telefon, başlangıç tarihi ve şu an bulundukları birim. Kişisel veri içerir; yalnızca bireysel hesaplara açıktır, her görüntüleme kayda geçer' . ($tam ? ' (indirme dahil)' : '. Telefon bilgisini yalnızca ekip içi iletişim için kullanın') . '.</p></div>
 <div class="al-bar">
-  <input class="al-ara" id="al-ara" type="search" placeholder="Ara: ad, TC, telefon, birim" aria-label="Listede ara">
-  <a class="chip" href="asistan-listesi.php?indir=1">Excel (.xlsx) indir</a>
+  <input class="al-ara" id="al-ara" type="search" placeholder="Ara: ad, ' . ($tam ? 'TC, ' : '') . 'telefon, birim" aria-label="Listede ara">
+  ' . ($tam ? '<a class="chip" href="asistan-listesi.php?indir=1">Excel (.xlsx) indir</a>' : '') . '
   <span class="muted" id="al-sayi">' . count($satirlar) . ' asistan</span>
 </div>
 <div class="tablewrap"><table class="asi" id="al-tablo"><thead><tr>' . $ust . '</tr></thead><tbody>'
- . ($govde !== '' ? $govde : '<tr><td colspan="5" class="muted">Henüz kayıtlı asistan yok.</td></tr>') . '</tbody></table></div>
+ . ($govde !== '' ? $govde : '<tr><td colspan="' . count($baslik) . '" class="muted">Henüz kayıtlı asistan yok.</td></tr>') . '</tbody></table></div>
 <p><a class="chip" href="./">‹ Eğitim</a></p>
 <script>
 (function(){

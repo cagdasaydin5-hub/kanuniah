@@ -12,6 +12,11 @@ function assert_true($c, $m) { if (!$c) { fwrite(STDERR, "FAIL: $m\n"); exit(1);
 function oturum($y, $ek = true) { $_SESSION = ['ok' => 1, 'rol' => in_array($y, ['admin', 'basasistan', 'hoca'], true) ? 'yonetici' : 'asistan', 'yetki' => $y, 'kullanici' => 'u', 'ek' => $ek, 'ilk' => false]; }
 foreach (['admin' => true, 'basasistan' => true, 'puantaj' => true, 'hoca' => true, 'asistan' => false] as $y => $bek) { oturum($y); assert_true(asistan_listesi_yetkisi() === $bek, "Liste yetkisi: $y"); }
 oturum('ortak', false); assert_true(!asistan_listesi_yetkisi(), 'Ortak hesap listeyi göremez');
+// Bireysel asistan hesabı listeyi görür (TC ve Excel olmadan); ortak hesap yine göremez
+oturum('asistan'); assert_true(asistan_listesi_gorur() && !asistan_listesi_yetkisi(), 'Asistan listeyi görür ama tam yetkili değildir');
+oturum('ortak', false); assert_true(!asistan_listesi_gorur(), 'Ortak hesap listeyi göremez (gorur)');
+$sayfa = file_get_contents(dirname(__DIR__) . '/egitim/asistan-listesi.php');
+assert_true(strpos($sayfa, 'unset($s[1])') !== false && strpos($sayfa, "isset(\$_GET['indir']) && \$tam") !== false, 'Asistan görünümünde TC sunucuda atılır ve Excel kapalı');
 $_SESSION = []; assert_true(!asistan_listesi_yetkisi(), 'Oturumsuz görmez');
 
 $d = pt_bos_veri();

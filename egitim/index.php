@@ -58,6 +58,9 @@ if (rol()) {
     if (asistan_listesi_yetkisi()) {
         $klinik[] = $kutu('asistan-listesi.php', 'Asistan listesi', 'Ad, T.C., telefon, başlangıç, birim · Excel');
     }
+    elseif (asistan_listesi_gorur()) {
+        $klinik[] = $kutu('asistan-listesi.php', 'Asistan listesi', 'Ad, telefon, başlangıç, birim');
+    }
     if (asistan_sayilir()) {
         $klinik[] = $kutu('profil.php', 'Profilim', 'Başlangıç, rotasyonlar, yeriniz ve telefon');
     }

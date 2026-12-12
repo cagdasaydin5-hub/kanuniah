@@ -277,6 +277,8 @@ function puantaj_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasista
 // Puantaj ve rotasyon tam listesini görüntüleme yetkisi (Hocalar da görebilir).
 // Asistan listesi (ad, TC, telefon, başlangıç, birim) ve Excel indirme: admin, başasistan, puantaj sorumlusu, hoca.
 function asistan_listesi_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasistan', 'puantaj', 'hoca'], true); }
+// Bireysel asistan hesabı da listeyi görür, ama T.C. sütunu ve Excel çıktısı olmadan (yalnız ad, telefon, başlangıç, birim).
+function asistan_listesi_gorur() { return asistan_listesi_yetkisi() || asistan_sayilir(); }
 function puantaj_gor_yetkisi() { return in_array(hesap_yetki(), ['admin', 'basasistan', 'puantaj', 'hoca'], true); }
 
 // Oturum, herkesin ortak kullandığı asistan hesabıyla (.htsifre.php) mı açılmış?
