@@ -6,6 +6,7 @@
 require __DIR__ . '/ortak.php';
 require_once __DIR__ . '/puantaj-motor.php';
 giris_sart();
+sahu_engel();
 
 $duzenle = puantaj_yetkisi();
 $tamGor = puantaj_gor_yetkisi();

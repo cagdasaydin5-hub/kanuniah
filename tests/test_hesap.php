@@ -27,4 +27,10 @@ assert_true(sifre_degismeli(), 'Açık oturum, bir sonraki istekte şifre deği�
 ek_hesap_kaydet($m['ad'], password_hash('Yeni-Sifre-22', PASSWORD_DEFAULT), $m['yetki'], $m['isim'], false);
 oturum_tazele();
 assert_true(!sifre_degismeli(), 'Şifre değişince zorlama kalkar');
+// SAHU yetkisi: kaydedilir, asistan sayılmaz, puantaj/çalışma/oryantasyon/tez/liste/profil kapalı
+assert_true(ek_hesap_kaydet('deneme.sahu', $h, 'sahu', 'Deneme Sahu', false), 'SAHU hesabı kaydedilir');
+$_SESSION = [];
+oturum_yaz(kullanici_bul('deneme.sahu'));
+assert_true(hesap_yetki() === 'sahu' && sahu_hesabi(), 'Yetki sahu olarak okunur');
+assert_true(!asistan_sayilir() && !puantaj_yetkisi() && !puantaj_gor_yetkisi() && !asistan_listesi_yetkisi(), 'SAHU asistan/puantaj/liste/profil yetkisi almaz');
 echo "Hesap şifre bayrağı testleri geçti.\n";
