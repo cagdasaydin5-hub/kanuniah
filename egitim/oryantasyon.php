@@ -7,6 +7,7 @@
 if (!defined('PT_TEST_MOD')) {
     require __DIR__ . '/ortak.php';
     giris_sart();
+    sahu_engel();
     arsiv_hazirla();
 }
 

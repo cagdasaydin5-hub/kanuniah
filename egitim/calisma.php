@@ -8,6 +8,7 @@
 require __DIR__ . '/ortak.php';
 require __DIR__ . '/calisma-oku.php';
 giris_sart();
+sahu_engel();
 arsiv_hazirla();
 
 const CL_JSON = ARSIV . '/.calisma.json';
