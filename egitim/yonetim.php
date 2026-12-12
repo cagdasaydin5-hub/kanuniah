@@ -26,8 +26,6 @@ function sil_tum($p) {
     if (is_dir($p) && !is_link($p)) { foreach (array_diff(scandir($p), ['.', '..']) as $a) sil_tum("$p/$a"); return @rmdir($p); }
     return @unlink($p);
 }
-function b64e($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
-function b64d($s) { return base64_decode(strtr($s, '-_', '+/')); }
 
 $rel = yol_temizle($_GET['y'] ?? $_POST['y'] ?? '');
 if ($rel === null || !is_dir(tam_yol($rel))) $rel = '';
