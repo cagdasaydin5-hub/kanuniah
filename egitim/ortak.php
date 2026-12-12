@@ -298,6 +298,10 @@ function ortak_asistan() { return hesap_yetki() === 'ortak'; }
 function yetki_asistan_sayilir($yetki) { return in_array($yetki, ['asistan', 'basasistan', 'puantaj'], true); }
 // SAHU hekimi: yalnızca akademik takvim, kütüphane, sunum ve şifre; puantaj, çalışma listesi, oryantasyon, tez, liste ve profil kapalı.
 function sahu_hesabi() { return hesap_yetki() === 'sahu'; }
+// SAHU çalıştığı yeri henüz yazmadıysa ve "şimdi değil" demediyse ana sayfadan sahu-birim.php'ye yönlendirilir.
+function sahu_birim_gerekli() {
+    return sahu_hesabi() && !sifre_degismeli() && empty($_SESSION['birim_gec']) && (kullanici_bul((string)($_SESSION['kullanici'] ?? ''))['birim'] ?? '') === '';
+}
 function sahu_engel() { if (sahu_hesabi()) { http_response_code(403); exit('Bu sayfa SAHU hesabına açık değildir.'); } }
 function asistan_sayilir() { return !empty($_SESSION['ek']) && yetki_asistan_sayilir(hesap_yetki()); }
 
