@@ -81,9 +81,9 @@ function ek_kayit_norm($deger, $varsayilan_yetki = 'asistan', $hesap_adi = '') {
         $sercan = stripos((string)$hesap_adi, 'sercan') === 0;
         $yetki = $sercan ? 'basasistan' : $varsayilan_yetki;
         $isim = $sercan ? 'Sercan Şentürk' : '';
-        return ['hash' => $deger, 'yetki' => $yetki, 'isim' => $isim, 'ilk' => true, 'tel' => ''];
+        return ['hash' => $deger, 'yetki' => $yetki, 'isim' => $isim, 'ilk' => true, 'tel' => '', 'birim' => ''];
     }
-    if (!is_array($deger)) return ['hash' => '', 'yetki' => $varsayilan_yetki, 'isim' => '', 'ilk' => true, 'tel' => ''];
+    if (!is_array($deger)) return ['hash' => '', 'yetki' => $varsayilan_yetki, 'isim' => '', 'ilk' => true, 'tel' => '', 'birim' => ''];
     $yetki = (string)($deger['yetki'] ?? $varsayilan_yetki);
     if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan', 'sahu'], true)) $yetki = $varsayilan_yetki;
     return [
@@ -92,6 +92,7 @@ function ek_kayit_norm($deger, $varsayilan_yetki = 'asistan', $hesap_adi = '') {
         'isim'  => trim((string)($deger['isim'] ?? '')),
         'ilk'   => array_key_exists('ilk', $deger) ? !empty($deger['ilk']) : true,
         'tel'   => preg_match('/^05\d{9}$/', (string)($deger['tel'] ?? '')) ? $deger['tel'] : '',
+        'birim' => mb_substr(trim((string)($deger['birim'] ?? '')), 0, 60),   // SAHU'nun kendi yazdığı çalıştığı ASM
     ];
 }
 
@@ -123,7 +124,7 @@ function kullanici_bul($aranan) {
             return [
                 'dosya' => $t['dosya'], 'ad' => (string)$ad, 'ek' => true, 'ana' => false,
                 'rol' => $yon ? 'yonetici' : 'asistan', 'yetki' => $n['yetki'],
-                'isim' => $n['isim'], 'ilk' => $n['ilk'], 'hash' => $n['hash'], 'tel' => $n['tel'],
+                'isim' => $n['isim'], 'ilk' => $n['ilk'], 'hash' => $n['hash'], 'tel' => $n['tel'], 'birim' => $n['birim'],
             ];
         }
     }
@@ -149,8 +150,9 @@ function tum_ek_hesaplar() {
 
 // Bireysel ek hesabı yetkisine uygun dosyaya kaydeder; diğer dosyada eski kaydı varsa temizler.
 // $tel: 05xxxxxxxxx; null verilirse hesabın mevcut telefonu korunur (şifre/yetki güncellemeleri numarayı silmez).
-function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true, $tel = null) {
+function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true, $tel = null, $birim = null) {
     $tel = $tel ?? (kullanici_bul($ad)['tel'] ?? '');
+    $birim = $birim ?? (kullanici_bul($ad)['birim'] ?? '');
     if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan', 'sahu'], true)) $yetki = 'asistan';
     $hedef = in_array($yetki, ['basasistan', 'hoca'], true) ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
     $diger = $hedef === EK_YONETICI_CFG ? EK_ASISTAN_CFG : EK_YONETICI_CFG;
@@ -173,6 +175,7 @@ function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true, $tel = nul
         'ilk'   => (bool)$ilk,
     ];
     if ($tel !== '') $dHedef[$ad]['tel'] = $tel;
+    if ($birim !== '') $dHedef[$ad]['birim'] = $birim;
     return ek_hesaplar_yaz($dHedef, $hedef);
 }
 
@@ -295,6 +298,10 @@ function ortak_asistan() { return hesap_yetki() === 'ortak'; }
 function yetki_asistan_sayilir($yetki) { return in_array($yetki, ['asistan', 'basasistan', 'puantaj'], true); }
 // SAHU hekimi: yalnızca akademik takvim, kütüphane, sunum ve şifre; puantaj, çalışma listesi, oryantasyon, tez, liste ve profil kapalı.
 function sahu_hesabi() { return hesap_yetki() === 'sahu'; }
+// SAHU çalıştığı yeri henüz yazmadıysa ve "şimdi değil" demediyse ana sayfadan sahu-birim.php'ye yönlendirilir.
+function sahu_birim_gerekli() {
+    return sahu_hesabi() && !sifre_degismeli() && empty($_SESSION['birim_gec']) && (kullanici_bul((string)($_SESSION['kullanici'] ?? ''))['birim'] ?? '') === '';
+}
 function sahu_engel() { if (sahu_hesabi()) { http_response_code(403); exit('Bu sayfa SAHU hesabına açık değildir.'); } }
 function asistan_sayilir() { return !empty($_SESSION['ek']) && yetki_asistan_sayilir(hesap_yetki()); }
 

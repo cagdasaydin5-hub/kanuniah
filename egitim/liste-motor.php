@@ -54,7 +54,7 @@ function li_satirlar($d, $bugun = null, $idli = false, $hesaplar = []) {
                 pt_tarih_tr($a['baslangic'] ?? ''), li_birim($d, $a, $bugun, $cl)] + ($idli ? [5 => (string)$a['id']] : []);
     }
     foreach ($hes as $ad => $h) {
-        if (empty($kullanilan[$h['ad']])) $s[] = [$h['isim'], '', ($h['tel'] ?? '') !== '' ? pt_telefon_goster($h['tel']) : '', '', $h['yetki'] === 'sahu' ? 'SAHU' : ''] + ($idli ? [5 => ''] : []);
+        if (empty($kullanilan[$h['ad']])) $s[] = [$h['isim'], '', ($h['tel'] ?? '') !== '' ? pt_telefon_goster($h['tel']) : '', '', $h['yetki'] === 'sahu' ? (($h['birim'] ?? '') !== '' ? $h['birim'] : 'SAHU') : ''] + ($idli ? [5 => ''] : []);
     }
     usort($s, fn($x, $y) => strcoll($x[0], $y[0]));
     return $s;

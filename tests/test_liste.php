@@ -41,11 +41,15 @@ assert_true(li_satirlar($d, '2026-03-10')[0][4] === 'Klinik', 'Rotasyon dışın
 $hes = ['ayse' => ['ad' => 'ayse', 'isim' => 'Ayşe Deneme', 'yetki' => 'asistan', 'tel' => '05550000001'],
          'sahu1' => ['ad' => 'sahu1', 'isim' => 'Zeynep Sahu', 'yetki' => 'sahu', 'tel' => '05550000002'],
          'hoca1' => ['ad' => 'hoca1', 'isim' => 'Hoca Bir', 'yetki' => 'hoca', 'tel' => '05550000003']];
+$hes['sahu1']['birim'] = '';
 $h = li_satirlar($d, '2026-03-10', false, $hes);
 assert_true(count($h) === 3 && $h[0][2] === '0532 123 45 67', 'Puantaj kaydındaki telefon hesaptakine öncelikli, hesaplı asistan çift yazılmaz');
 $z = array_values(array_filter($h, fn($r) => $r[0] === 'Zeynep Sahu'))[0] ?? null;
 assert_true($z && $z[2] === '0555 000 00 02', 'SAHU hesabı listede, telefonu hesaptan');
-assert_true($z[4] === 'SAHU' && !in_array('Hoca Bir', array_column($h, 0), true), 'SAHU birimi SAHU; hoca listeye girmez');
+$hes['sahu1']['birim'] = 'Yomra ASM';
+assert_true(array_values(array_filter(li_satirlar($d, '2026-03-10', false, $hes), fn($r) => $r[0] === 'Zeynep Sahu'))[0][4] === 'Yomra ASM', 'SAHU kendi yazdığı ASM birim olur');
+$hes['sahu1']['birim'] = '';
+assert_true($z[4] === 'SAHU' && !in_array('Hoca Bir', array_column($h, 0), true), 'SAHU birimi yazılmadıysa SAHU; hoca listeye girmez');
 
 // Birim: çalışma listesindeki ASM adı (numara değil); hafta sonu en yakın önceki gün; kişi yoksa eski mantık
 $cl = ['gunler' => ['2026-02-06' => ['İnönü ASM-1#1' => ['AYŞE DENEME'], 'Çatak ASM#1' => ['Başka KİŞİ']]]];

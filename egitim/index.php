@@ -32,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (rol()) {
     if (sifre_degismeli()) { header('Location: sifre.php'); exit; }
     if (profil_gerekli()) { header('Location: profil.php'); exit; }
+    if (sahu_birim_gerekli()) { header('Location: sahu-birim.php'); exit; }
     if (ay_sorusu_gerekli()) { header('Location: ay-soru.php'); exit; }
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
@@ -61,6 +62,7 @@ if (rol()) {
     elseif (asistan_listesi_gorur()) {
         $klinik[] = $kutu('asistan-listesi.php', 'Asistan listesi', 'Ad, telefon, bulunduğu birim · iletişim için');
     }
+    if (sahu_hesabi()) $klinik[] = $kutu('sahu-birim.php', 'Çalıştığım ASM', 'Asistan listesinde birim olarak görünür · yazmazsanız SAHU yazar');
     if (asistan_sayilir()) {
         $klinik[] = $kutu('asistan-profil.php', 'Profil sayfam', 'Bilgileriniz, rotasyonlarınız, sunumlarınız · yalnızca siz ve yetkililer');
         $klinik[] = $kutu('profil.php', 'Profilim', 'Başlangıç, rotasyonlar, yeriniz ve telefon');
