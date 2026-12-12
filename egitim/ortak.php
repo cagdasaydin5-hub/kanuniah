@@ -81,9 +81,9 @@ function ek_kayit_norm($deger, $varsayilan_yetki = 'asistan', $hesap_adi = '') {
         $sercan = stripos((string)$hesap_adi, 'sercan') === 0;
         $yetki = $sercan ? 'basasistan' : $varsayilan_yetki;
         $isim = $sercan ? 'Sercan Şentürk' : '';
-        return ['hash' => $deger, 'yetki' => $yetki, 'isim' => $isim, 'ilk' => true];
+        return ['hash' => $deger, 'yetki' => $yetki, 'isim' => $isim, 'ilk' => true, 'tel' => ''];
     }
-    if (!is_array($deger)) return ['hash' => '', 'yetki' => $varsayilan_yetki, 'isim' => '', 'ilk' => true];
+    if (!is_array($deger)) return ['hash' => '', 'yetki' => $varsayilan_yetki, 'isim' => '', 'ilk' => true, 'tel' => ''];
     $yetki = (string)($deger['yetki'] ?? $varsayilan_yetki);
     if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan', 'sahu'], true)) $yetki = $varsayilan_yetki;
     return [
@@ -91,6 +91,7 @@ function ek_kayit_norm($deger, $varsayilan_yetki = 'asistan', $hesap_adi = '') {
         'yetki' => $yetki,
         'isim'  => trim((string)($deger['isim'] ?? '')),
         'ilk'   => array_key_exists('ilk', $deger) ? !empty($deger['ilk']) : true,
+        'tel'   => preg_match('/^05\d{9}$/', (string)($deger['tel'] ?? '')) ? $deger['tel'] : '',
     ];
 }
 
@@ -122,7 +123,7 @@ function kullanici_bul($aranan) {
             return [
                 'dosya' => $t['dosya'], 'ad' => (string)$ad, 'ek' => true, 'ana' => false,
                 'rol' => $yon ? 'yonetici' : 'asistan', 'yetki' => $n['yetki'],
-                'isim' => $n['isim'], 'ilk' => $n['ilk'], 'hash' => $n['hash'],
+                'isim' => $n['isim'], 'ilk' => $n['ilk'], 'hash' => $n['hash'], 'tel' => $n['tel'],
             ];
         }
     }
@@ -147,7 +148,9 @@ function tum_ek_hesaplar() {
 }
 
 // Bireysel ek hesabı yetkisine uygun dosyaya kaydeder; diğer dosyada eski kaydı varsa temizler.
-function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true) {
+// $tel: 05xxxxxxxxx; null verilirse hesabın mevcut telefonu korunur (şifre/yetki güncellemeleri numarayı silmez).
+function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true, $tel = null) {
+    $tel = $tel ?? (kullanici_bul($ad)['tel'] ?? '');
     if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan', 'sahu'], true)) $yetki = 'asistan';
     $hedef = in_array($yetki, ['basasistan', 'hoca'], true) ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
     $diger = $hedef === EK_YONETICI_CFG ? EK_ASISTAN_CFG : EK_YONETICI_CFG;
@@ -169,6 +172,7 @@ function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true) {
         'isim'  => trim((string)$isim),
         'ilk'   => (bool)$ilk,
     ];
+    if ($tel !== '') $dHedef[$ad]['tel'] = $tel;
     return ek_hesaplar_yaz($dHedef, $hedef);
 }
 

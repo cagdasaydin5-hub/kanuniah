@@ -12,25 +12,35 @@ function li_birim($d, $a, $bugun) {
     }
     foreach ($d['asm_atama'] as $m) {
         if (($m['kisi_id'] ?? '') !== $a['id']) continue;
-        if (($m['bas'] ?? '') !== '' && $m['bas'] <= $bugun && (($m['bitis'] ?? '') === '' || $m['bitis'] >= $bugun)) return 'Eğitim ASM: ' . $m['birim'];
+        if (($m['bas'] ?? '') !== '' && $m['bas'] <= $bugun && (($m['bitis'] ?? '') === '' || $m['bitis'] >= $bugun)) return 'Eğitim ASM';   // ASM adı/numarası listede gösterilmez
     }
     $p = $a['profil'] ?? [];
     $n = $p['nerede'] ?? '';
     if ($n === 'rotasyon' && ($p['nerede_rot'] ?? '') !== '') return pt_rotasyon_kisa_ad($p['nerede_rot']);
-    if ($n === 'asm') return 'Eğitim ASM' . (($p['asm_birim'] ?? '') !== '' ? ': ' . $p['asm_birim'] : '');
+    if ($n === 'asm') return 'Eğitim ASM';
     if ($n === 'klinik') return 'Klinik';
     return '';
 }
 
 // Aktif asistanlar: [ad, tc, telefon (gösterim), başlangıç (gg.aa.yyyy), birim]
-function li_satirlar($d, $bugun = null, $idli = false) {
+// $hesaplar (tum_ek_hesaplar): telefon hesapta tutulur; puantaj kaydı olmayan asistan ve SAHU hesapları da listeye girer (puantaja girmeden).
+function li_satirlar($d, $bugun = null, $idli = false, $hesaplar = []) {
     $bugun = $bugun ?? date('Y-m-d');
     $s = [];
+    $hes = array_filter($hesaplar, fn($h) => in_array($h['yetki'], ['asistan', 'puantaj', 'basasistan', 'sahu'], true) && $h['isim'] !== '');
+    $kullanilan = [];
     foreach ($d['asistanlar'] as $a) {
+        $h = null;
+        foreach ($hes as $x) if (strcasecmp($x['ad'], (string)($a['kullanici'] ?? '')) === 0 || li_ayni_kisi($x['isim'], (string)$a['ad'])) { $h = $x; break; }
+        if ($h) $kullanilan[$h['ad']] = true;
         if (($a['durum'] ?? 'aktif') === 'ayrildi') continue;
         $tel = $a['profil']['telefon'] ?? '';
+        if ($tel === '' && $h) $tel = $h['tel'] ?? '';
         $s[] = [(string)$a['ad'], (string)($a['tc'] ?? ''), $tel !== '' ? pt_telefon_goster($tel) : '',
                 pt_tarih_tr($a['baslangic'] ?? ''), li_birim($d, $a, $bugun)] + ($idli ? [5 => (string)$a['id']] : []);
+    }
+    foreach ($hes as $ad => $h) {
+        if (empty($kullanilan[$h['ad']])) $s[] = [$h['isim'], '', ($h['tel'] ?? '') !== '' ? pt_telefon_goster($h['tel']) : '', '', $h['yetki'] === 'sahu' ? 'SAHU' : ''] + ($idli ? [5 => ''] : []);
     }
     usort($s, fn($x, $y) => strcoll($x[0], $y[0]));
     return $s;

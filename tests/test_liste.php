@@ -32,10 +32,20 @@ unset($k);
 $s = li_satirlar($d, '2026-02-10');
 assert_true(count($s) === 2, 'Ayrılan asistan listede yok');
 assert_true($s[0] === ['Ayşe Deneme', '10000000146', '0532 123 45 67', '01.03.2025', 'Klinik'], 'Satır sütunları: ad, TC, telefon, başlangıç, birim');
-assert_true($s[1][4] === 'Eğitim ASM: ORTAHİSAR 15' && $s[1][1] === '' && $s[1][2] === '', 'Profil beyanından birim; boş TC/telefon boş kalır');
+assert_true($s[1][4] === 'Eğitim ASM' && $s[1][1] === '' && $s[1][2] === '', 'Profil beyanından birim; boş TC/telefon boş kalır');
 $d['rotasyonlar'][] = ['id' => 'r1', 'kisi_id' => $a, 'bolum' => 'acil', 'bas' => '2026-02-01', 'plan_bitis' => '2026-02-28', 'elle_bitis' => '', 'not' => ''];
 assert_true(li_satirlar($d, '2026-02-10')[0][4] === pt_rotasyon_kisa_ad('acil'), 'Bugünü kapsayan rotasyon birimi belirler');
 assert_true(li_satirlar($d, '2026-03-10')[0][4] === 'Klinik', 'Rotasyon dışında profil beyanına döner');
+
+// Telefon hesapta tutulur: puantaj kaydı olmayan asistan ve SAHU hesapları da listeye girer, ASM numarası yazılmaz
+$hes = ['ayse' => ['ad' => 'ayse', 'isim' => 'Ayşe Deneme', 'yetki' => 'asistan', 'tel' => '05550000001'],
+         'sahu1' => ['ad' => 'sahu1', 'isim' => 'Zeynep Sahu', 'yetki' => 'sahu', 'tel' => '05550000002'],
+         'hoca1' => ['ad' => 'hoca1', 'isim' => 'Hoca Bir', 'yetki' => 'hoca', 'tel' => '05550000003']];
+$h = li_satirlar($d, '2026-03-10', false, $hes);
+assert_true(count($h) === 3 && $h[0][2] === '0532 123 45 67', 'Puantaj kaydındaki telefon hesaptakine öncelikli, hesaplı asistan çift yazılmaz');
+$z = array_values(array_filter($h, fn($r) => $r[0] === 'Zeynep Sahu'))[0] ?? null;
+assert_true($z && $z[2] === '0555 000 00 02', 'SAHU hesabı listede, telefonu hesaptan');
+assert_true($z[4] === 'SAHU' && !in_array('Hoca Bir', array_column($h, 0), true), 'SAHU birimi SAHU; hoca listeye girmez');
 
 // Profil erişimi ve sunum eşleşmesi
 assert_true(li_profil_yetkisi(true, '', 'x') && li_profil_yetkisi(false, 'a1', 'a1') && !li_profil_yetkisi(false, 'a1', 'a2') && !li_profil_yetkisi(false, '', 'a2') && !li_profil_yetkisi(true, '', ''), 'Profil erişimi: yetkililer herkesi, asistan yalnızca kendini');

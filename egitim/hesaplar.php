@@ -226,6 +226,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         hp_don($ozet);
     }
 
+    if ($is === 'tel_aktar') {   // "Ad Soyad;telefon" satırları: hesabı olana telefon yazar; olmayana (işaretliyse) SAHU hesabı açar. Numara kayda/loga yazılmaz.
+        $uygula = !empty($_POST['uygula']);
+        $sahuAc = !empty($_POST['sahu_ac']) && isset($izinliYetkiler['sahu']);
+        [$mevIsim, $mevKul] = hp_mevcut_baglam();
+        $hesaplar = tum_ek_hesaplar();
+        $cikti = []; $say = ['tel' => 0, 'yeni' => 0, 'atla' => 0];
+        foreach (preg_split('/\R/u', (string)($_POST['liste'] ?? '')) as $satir) {
+            $p = preg_split('/[;\t]/u', trim($satir));
+            $isim = trim(preg_replace('/\s+/u', ' ', (string)$p[0]));
+            if ($isim === '') continue;
+            $tel = pt_telefon_norm($p[1] ?? '');
+            if ($tel === '') { $cikti[] = "$isim — atlandı: numara geçersiz"; $say['atla']++; continue; }
+            $aday = array_filter($hesaplar, fn($h) => $h['yetki'] !== 'hoca' && ($admin || $h['yetki'] !== 'basasistan') && $h['isim'] !== '' && li_ayni_kisi($h['isim'], $isim));
+            if (count($aday) > 1) { $tam = array_filter($aday, fn($h) => kat_katla($h['isim']) === kat_katla($isim)); if (count($tam) === 1) $aday = $tam; }
+            if (count($aday) > 1) { $cikti[] = "$isim — atlandı: birden fazla hesapla eşleşti"; $say['atla']++; continue; }
+            if ($aday) {
+                $h = reset($aday);
+                if ($uygula && !ek_hesap_kaydet($h['ad'], $h['hash'], $h['yetki'], $h['isim'], $h['ilk'], $tel)) { $cikti[] = "$isim — kaydedilemedi"; $say['atla']++; continue; }
+                $cikti[] = ad_bas($isim) . " → {$h['ad']}: telefon " . ($uygula ? 'yazıldı' : 'yazılacak'); $say['tel']++;
+            } elseif ($sahuAc) {
+                $k = kullanici_adlari_oner([$isim], $mevIsim, $mevKul)[0] ?? '';
+                $s = li_gecici_sifre();
+                if ($k === '' || hp_sabit_cakisma($k) || ($uygula && !ek_hesap_kaydet($k, password_hash($s, PASSWORD_DEFAULT), 'sahu', ad_bas($isim), true, $tel))) { $cikti[] = "$isim — atlandı: hesap açılamadı"; $say['atla']++; continue; }
+                $mevIsim[] = $isim; $mevKul[strtolower($k)] = $isim;
+                $cikti[] = ad_bas($isim) . " → $k (SAHU Hekimi)" . ($uygula ? " — geçici şifre: $s" : ' — hesap açılacak'); $say['yeni']++;
+            } else { $cikti[] = "$isim — hesap yok (SAHU hesabı açma işaretli değil)"; $say['atla']++; }
+        }
+        $_SESSION['hp_toplu_sonuc'] = $cikti;
+        hp_don(($uygula ? 'Uygulandı' : 'Önizleme, hiçbir şey yazılmadı') . ": {$say['tel']} telefon, {$say['yeni']} yeni SAHU hesabı, {$say['atla']} atlandı.");
+    }
+
     hp_don('Bilinmeyen işlem.');
 }
 
@@ -365,6 +396,21 @@ if ($hesapsizSayi > 0) {
     </details>';
 }
 
+$telAktarKutu = '
+    <details class="kat" style="margin:0">
+      <summary><b>Telefon aktar / SAHU hesabı aç (toplu)</b><span class="c">Ad Soyad;telefon</span></summary>
+      <form method="post" style="display:block;border:0;padding:10px 0 12px;margin:0;border-top:1px solid var(--line)">
+        <input type="hidden" name="t" value="' . $t . '">
+        <input type="hidden" name="is" value="tel_aktar">
+        <textarea name="liste" rows="8" class="mono" style="width:100%" placeholder="Ad Soyad;05xx xxx xx xx  (her satıra bir kişi)" required></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px">
+          <label><input type="checkbox" name="sahu_ac" value="1"> Hesabı olmayanlara SAHU Hekimi hesabı aç</label>
+          <label><input type="checkbox" name="uygula" value="1"> Uygula (işaretli değilse yalnızca önizleme)</label>
+          <button class="chip" type="submit">Çalıştır</button>
+        </div>
+      </form>
+    </details>';
+
 sayfa('Hesaplar ve yetkiler', '
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Hesaplar ve yetkiler</div>
@@ -397,7 +443,7 @@ sayfa('Hesaplar ve yetkiler', '
         <input name="tel" placeholder="Cep telefonu" inputmode="tel" autocomplete="off">
       </span>
       <button class="chip" type="submit">Hesap ekle</button>
-    </form>' . $puantajTopluKutu . '
+    </form>' . $telAktarKutu . $puantajTopluKutu . '
   </div>
 
   <h2>Kayıtlı bireysel hesaplar (' . count($hesaplar) . ')</h2>
