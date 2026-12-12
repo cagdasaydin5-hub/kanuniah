@@ -449,6 +449,9 @@ function yol_temizle($yol) {
     }
     return implode('/', $parca);
 }
+// Çöp kutusundaki öğe adı: tarih + özgün yolun base64 hâli (yonetim.php ve sunum-degistir.php).
+function b64e($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+function b64d($s) { return base64_decode(strtr($s, '-_', '+/')); }
 function tam_yol($rel) { return ARSIV . ($rel === '' ? '' : '/' . $rel); }
 
 function boyut($b) {
