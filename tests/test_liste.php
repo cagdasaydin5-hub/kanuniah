@@ -37,6 +37,16 @@ $d['rotasyonlar'][] = ['id' => 'r1', 'kisi_id' => $a, 'bolum' => 'acil', 'bas' =
 assert_true(li_satirlar($d, '2026-02-10')[0][4] === pt_rotasyon_kisa_ad('acil'), 'Bugünü kapsayan rotasyon birimi belirler');
 assert_true(li_satirlar($d, '2026-03-10')[0][4] === 'Klinik', 'Rotasyon dışında profil beyanına döner');
 
+// Profil erişimi ve sunum eşleşmesi
+assert_true(li_profil_yetkisi(true, '', 'x') && li_profil_yetkisi(false, 'a1', 'a1') && !li_profil_yetkisi(false, 'a1', 'a2') && !li_profil_yetkisi(false, '', 'a2') && !li_profil_yetkisi(true, '', ''), 'Profil erişimi: yetkililer herkesi, asistan yalnızca kendini');
+assert_true(li_ayni_kisi('Ayşe Deneme', 'Dr. AYŞE DENEME') && li_ayni_kisi('Burcu Yurtsever', 'Burcu A Yurtsever') && !li_ayni_kisi('Ayşe', 'Ayşe Deneme') && !li_ayni_kisi('Ayşe Deneme', 'Ayşe Başka'), 'Ad eşleşmesi');
+$prog = ['haftalar' => [['tarih' => '2026-01-10', 'seminer' => [['ad' => 'Ayşe Deneme', 'konu' => 'Gut']], 'makale' => ['Burak Deneme'], 'olgu' => []], ['tarih' => '2026-03-10', 'seminer' => [], 'makale' => [], 'olgu' => ['Ayşe Deneme']]]];
+$dz = [['presenter' => 'Ayşe Deneme', 'type' => 'Seminer', 'title' => 'Gut', 'date' => '2026-01-10']];
+$su = li_sunumlar('Ayşe Deneme', $dz, $prog, '2026-02-01');
+assert_true(count($su['eklenen']) === 1 && count($su['plan']) === 2 && $su['plan'][0]['eklendi'] === true && $su['plan'][1]['eklendi'] === false && $su['plan'][1]['gecmis'] === false, 'Sunum: eklenen ve planlanan ayrışır, başkasının sunumu karışmaz');
+$sp = file_get_contents(dirname(__DIR__) . '/egitim/asistan-profil.php');
+assert_true(strpos($sp, 'li_profil_yetkisi(') !== false && strpos($sp, "li_log('profil görüntüledi'") !== false, 'Profil sayfası yetki kontrolü ve erişim kaydı içerir');
+
 // Excel
 $x = li_xlsx($s, ['Asistan adı', 'T.C. kimlik no', 'Telefon', 'Başlangıç tarihi', 'Bulunduğu birim']);
 $tmp = tempnam(sys_get_temp_dir(), 'tl'); file_put_contents($tmp, $x);

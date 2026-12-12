@@ -62,6 +62,7 @@ if (rol()) {
         $klinik[] = $kutu('asistan-listesi.php', 'Asistan listesi', 'Ad, telefon, bulunduğu birim · iletişim için');
     }
     if (asistan_sayilir()) {
+        $klinik[] = $kutu('asistan-profil.php', 'Profil sayfam', 'Bilgileriniz, rotasyonlarınız, sunumlarınız · yalnızca siz ve yetkililer');
         $klinik[] = $kutu('profil.php', 'Profilim', 'Başlangıç, rotasyonlar, yeriniz ve telefon');
     }
     $hesap = [];

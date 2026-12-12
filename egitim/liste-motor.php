@@ -23,25 +23,25 @@ function li_birim($d, $a, $bugun) {
 }
 
 // Aktif asistanlar: [ad, tc, telefon (gösterim), başlangıç (gg.aa.yyyy), birim]
-function li_satirlar($d, $bugun = null) {
+function li_satirlar($d, $bugun = null, $idli = false) {
     $bugun = $bugun ?? date('Y-m-d');
     $s = [];
     foreach ($d['asistanlar'] as $a) {
         if (($a['durum'] ?? 'aktif') === 'ayrildi') continue;
         $tel = $a['profil']['telefon'] ?? '';
         $s[] = [(string)$a['ad'], (string)($a['tc'] ?? ''), $tel !== '' ? pt_telefon_goster($tel) : '',
-                pt_tarih_tr($a['baslangic'] ?? ''), li_birim($d, $a, $bugun)];
+                pt_tarih_tr($a['baslangic'] ?? ''), li_birim($d, $a, $bugun)] + ($idli ? [5 => (string)$a['id']] : []);
     }
     usort($s, fn($x, $y) => strcoll($x[0], $y[0]));
     return $s;
 }
 
 // Erişim kaydı: kim, ne zaman, ne yaptı, kaç satır. TC/telefon yazılmaz.
-function li_log($islem, $adet) {
+function li_log($islem, $adet, $hedef = '') {
     $kim = (string)($_SESSION['kullanici'] ?? '');
     if ($kim === '') $kim = (string)(YETKI_ADLARI[hesap_yetki()] ?? hesap_yetki());
-    pt_yaz(function (&$d) use ($islem, $adet, $kim) {
-        $d['liste_log'][] = ['zaman' => time(), 'kim' => $kim, 'yetki' => (string)hesap_yetki(), 'islem' => $islem, 'adet' => (int)$adet];
+    pt_yaz(function (&$d) use ($islem, $adet, $kim, $hedef) {
+        $d['liste_log'][] = ['zaman' => time(), 'kim' => $kim, 'yetki' => (string)hesap_yetki(), 'islem' => $islem, 'adet' => (int)$adet] + ($hedef !== '' ? ['hedef' => $hedef] : []);
         if (count($d['liste_log']) > 3000) $d['liste_log'] = array_slice($d['liste_log'], -3000);
     });
 }
@@ -136,4 +136,45 @@ function li_gecici_sifre($uzun = 8) {
     $s = '';
     for ($i = 0; $i < $uzun; $i++) $s .= $k[random_int(0, strlen($k) - 1)];
     return $s;
+}
+
+// Profil erişimi: herkesinkini görenler (admin, başasistan, hoca) ya da asistanın yalnızca kendisi.
+function li_profil_yetkisi($herkes, $benId, $hedefId) {
+    return $hedefId !== '' && ($herkes || ($benId !== '' && $benId === $hedefId));
+}
+
+// İki ad aynı kişi mi? Unvan/sıra fark etmez; kısa yazım (Burcu A Yurtsever) uzun olanın içindeyse ve en az 2 sözcükse eşleşir.
+function li_ayni_kisi($a, $b) {
+    $x = array_values(array_filter(explode(' ', trim(kat_katla($a))))); $y = array_values(array_filter(explode(' ', trim(kat_katla($b)))));
+    if (!$x || !$y) return false;
+    [$k, $u] = count($x) <= count($y) ? [$x, $y] : [$y, $x];
+    return count($k) >= 2 && !array_diff($k, $u);
+}
+
+// Bir asistanın sunumları: kütüphaneye eklenenler ve akademik programda planlananlar (eklendi mi?).
+// Eşleşme sunan adına göredir (serbest metin); eşleşmeyen yazımlar "eklenmedi" görünebilir, bu yüzden sayfada not düşülür.
+// $dizin: kütüphane kayıtları; $program: akademik program ['haftalar' => [[tarih, seminer[{ad,konu}], makale[], olgu[]]]].
+function li_sunumlar($ad, $dizin, $program, $bugun = null) {
+    $bugun = $bugun ?? date('Y-m-d');
+    $eklenen = [];
+    foreach ($dizin as $x) {
+        if (!empty($x['presenter']) && li_ayni_kisi($ad, $x['presenter'])) $eklenen[] = ['tur' => (string)($x['type'] ?? ''), 'baslik' => (string)($x['title'] ?? ''), 'tarih' => (string)($x['date'] ?? '')];
+    }
+    $plan = [];
+    foreach ($program['haftalar'] ?? [] as $h) {
+        $t = (string)($h['tarih'] ?? '');
+        $liste = [];
+        foreach ($h['seminer'] ?? [] as $s) if (($s['ad'] ?? '') !== '') $liste[] = ['Seminer', $s['ad'], (string)($s['konu'] ?? '')];
+        foreach ($h['makale'] ?? [] as $m) $liste[] = ['Makale Sunumu', $m, ''];
+        foreach ($h['olgu'] ?? [] as $o) $liste[] = ['Olgu Sunumu', $o, ''];
+        foreach ($liste as [$tur, $sunan, $konu]) {
+            if (!li_ayni_kisi($ad, $sunan)) continue;
+            $var = false;
+            foreach ($eklenen as $e) {
+                if ($e['tur'] === $tur && ($e['tarih'] === $t || ($konu !== '' && trim(kat_katla($e['baslik'])) === trim(kat_katla($konu))))) { $var = true; break; }
+            }
+            $plan[] = ['tur' => $tur, 'konu' => $konu, 'tarih' => $t, 'eklendi' => $var, 'gecmis' => $t !== '' && $t <= $bugun];
+        }
+    }
+    return ['eklenen' => $eklenen, 'plan' => $plan];
 }

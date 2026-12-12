@@ -10,7 +10,10 @@ if (!asistan_listesi_gorur()) { http_response_code(403); exit('Bu sayfa yalnızc
 $tam = asistan_listesi_yetkisi();
 header('Cache-Control: private, no-store');
 
-$satirlar = li_satirlar(pt_oku());
+$link = asistan_profil_herkes(); // ad, asistan profil sayfasına bağlanır
+$satirlar = li_satirlar(pt_oku(), null, $link);
+$idler = [];
+if ($link) foreach ($satirlar as $i => $s) { $idler[$i] = array_pop($s); $satirlar[$i] = $s; }
 $baslik = ['Asistan adı', 'T.C. kimlik no', 'Telefon', 'Başlangıç tarihi', 'Bulunduğu birim'];
 if (!$tam) { // T.C. ve başlangıç tarihi sunucuda atılır, sayfaya hiç gitmez (asistan görünümü yalnız iletişim içindir)
     unset($baslik[1], $baslik[3]); $baslik = array_values($baslik);
@@ -30,9 +33,9 @@ if (isset($_GET['indir']) && $tam) {
 
 li_log('görüntüledi', count($satirlar));
 $govde = '';
-foreach ($satirlar as $s) {
+foreach ($satirlar as $gi => $s) {
     $ad = array_shift($s); $ytc = $tam ? array_shift($s) : null; $tel = array_shift($s); $bas = $tam ? array_shift($s) : null; $birim = array_shift($s);
-    $govde .= '<tr><td><b>' . e($ad) . '</b></td>' . ($tam ? '<td class="mono">' . e($ytc !== '' ? $ytc : '—') . '</td>' : '') . '<td class="mono">' . e($tel !== '' ? $tel : '—')
+    $govde .= '<tr><td><b>' . ($link ? '<a href="asistan-profil.php?id=' . e(rawurlencode($idler[$gi])) . '">' . e($ad) . '</a>' : e($ad)) . '</b></td>' . ($tam ? '<td class="mono">' . e($ytc !== '' ? $ytc : '—') . '</td>' : '') . '<td class="mono">' . e($tel !== '' ? $tel : '—')
         . '</td>' . ($tam ? '<td data-s="' . e(preg_replace('/^(\d{2})\.(\d{2})\.(\d{4})$/', '$3$2$1', $bas)) . '">' . e($bas !== '' ? $bas : '—') . '</td>' : '') . '<td>' . e($birim !== '' ? $birim : '—') . '</td></tr>';
 }
 $ust = '';
