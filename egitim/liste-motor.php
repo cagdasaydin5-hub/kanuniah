@@ -4,7 +4,20 @@
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'liste-motor.php') { http_response_code(403); exit; }
 
 // Bugün hangi birimde? Önce bugünü kapsayan rotasyon / Eğitim ASM ataması, yoksa asistanın profildeki beyanı.
-function li_birim($d, $a, $bugun) {
+// Çalışma listesinde (egitim/arsiv/.calisma.json) bugün ya da en yakın önceki günde yazan birim adı ("İnönü ASM-1"); yoksa ''.
+function li_calisma() { $f = ARSIV . '/.calisma.json'; return is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: null) : null; }
+function li_calisma_birim($cl, $ad, $bugun) {
+    $gunler = $cl['gunler'] ?? [];
+    krsort($gunler);
+    foreach ($gunler as $t => $birimler) {
+        if ($t > $bugun) continue;
+        foreach ($birimler as $b => $adlar) foreach ((array)$adlar as $x) if (li_ayni_kisi($ad, $x)) return preg_replace('/#\d+$/', '', $b);
+        return '';   // en yakın önceki gün bakıldı; kişi o gün yoksa (izin vb.) rotasyon/profil kaydına dönülür
+    }
+    return '';
+}
+function li_birim($d, $a, $bugun, $cl = null) {
+    if ($cl && ($b = li_calisma_birim($cl, (string)$a['ad'], $bugun)) !== '') return $b;
     foreach ($d['rotasyonlar'] as $r) {
         if (($r['kisi_id'] ?? '') !== $a['id']) continue;
         $bit = ($r['elle_bitis'] ?? '') !== '' ? $r['elle_bitis'] : ($r['plan_bitis'] ?? '');
@@ -29,6 +42,7 @@ function li_satirlar($d, $bugun = null, $idli = false, $hesaplar = []) {
     $s = [];
     $hes = array_filter($hesaplar, fn($h) => in_array($h['yetki'], ['asistan', 'puantaj', 'basasistan', 'sahu'], true) && $h['isim'] !== '');
     $kullanilan = [];
+    $cl = li_calisma();
     foreach ($d['asistanlar'] as $a) {
         $h = null;
         foreach ($hes as $x) if (strcasecmp($x['ad'], (string)($a['kullanici'] ?? '')) === 0 || li_ayni_kisi($x['isim'], (string)$a['ad'])) { $h = $x; break; }
@@ -37,7 +51,7 @@ function li_satirlar($d, $bugun = null, $idli = false, $hesaplar = []) {
         $tel = $a['profil']['telefon'] ?? '';
         if ($tel === '' && $h) $tel = $h['tel'] ?? '';
         $s[] = [(string)$a['ad'], (string)($a['tc'] ?? ''), $tel !== '' ? pt_telefon_goster($tel) : '',
-                pt_tarih_tr($a['baslangic'] ?? ''), li_birim($d, $a, $bugun)] + ($idli ? [5 => (string)$a['id']] : []);
+                pt_tarih_tr($a['baslangic'] ?? ''), li_birim($d, $a, $bugun, $cl)] + ($idli ? [5 => (string)$a['id']] : []);
     }
     foreach ($hes as $ad => $h) {
         if (empty($kullanilan[$h['ad']])) $s[] = [$h['isim'], '', ($h['tel'] ?? '') !== '' ? pt_telefon_goster($h['tel']) : '', '', $h['yetki'] === 'sahu' ? 'SAHU' : ''] + ($idli ? [5 => ''] : []);

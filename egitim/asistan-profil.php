@@ -24,7 +24,7 @@ $bugun = date('Y-m-d');
 $tr = fn($t) => $t !== '' && $t !== null ? pt_tarih_tr($t) : '—';
 $yok = '<span class="muted">—</span>';
 $p = $a['profil'] ?? [];
-$birim = li_birim($d, $a, $bugun);
+$birim = li_birim($d, $a, $bugun, li_calisma());
 $bas = (string)($a['baslangic'] ?? '');
 $bitis = tz_egitim_bitis($bas);
 $tel = ($p['telefon'] ?? '') !== '' ? pt_telefon_goster($p['telefon']) : '';

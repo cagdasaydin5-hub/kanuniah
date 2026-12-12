@@ -47,6 +47,10 @@ $z = array_values(array_filter($h, fn($r) => $r[0] === 'Zeynep Sahu'))[0] ?? nul
 assert_true($z && $z[2] === '0555 000 00 02', 'SAHU hesabı listede, telefonu hesaptan');
 assert_true($z[4] === 'SAHU' && !in_array('Hoca Bir', array_column($h, 0), true), 'SAHU birimi SAHU; hoca listeye girmez');
 
+// Birim: çalışma listesindeki ASM adı (numara değil); hafta sonu en yakın önceki gün; kişi yoksa eski mantık
+$cl = ['gunler' => ['2026-02-06' => ['İnönü ASM-1#1' => ['AYŞE DENEME'], 'Çatak ASM#1' => ['Başka KİŞİ']]]];
+assert_true(li_calisma_birim($cl, 'Ayşe Deneme', '2026-02-08') === 'İnönü ASM-1', 'Çalışma listesinden birim adı, hafta sonunda önceki gün');
+assert_true(li_calisma_birim($cl, 'Ayşe Deneme', '2026-02-05') === '' && li_calisma_birim($cl, 'Yok Kişi', '2026-02-08') === '', 'Gün öncesi ya da listede yoksa boş');
 // Profil erişimi ve sunum eşleşmesi
 assert_true(li_profil_yetkisi(true, '', 'x') && li_profil_yetkisi(false, 'a1', 'a1') && !li_profil_yetkisi(false, 'a1', 'a2') && !li_profil_yetkisi(false, '', 'a2') && !li_profil_yetkisi(true, '', ''), 'Profil erişimi: yetkililer herkesi, asistan yalnızca kendini');
 assert_true(li_ayni_kisi('Ayşe Deneme', 'Dr. AYŞE DENEME') && li_ayni_kisi('Burcu Yurtsever', 'Burcu A Yurtsever') && !li_ayni_kisi('Ayşe', 'Ayşe Deneme') && !li_ayni_kisi('Ayşe Deneme', 'Ayşe Başka'), 'Ad eşleşmesi');
