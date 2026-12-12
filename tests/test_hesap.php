@@ -33,4 +33,9 @@ $_SESSION = [];
 oturum_yaz(kullanici_bul('deneme.sahu'));
 assert_true(hesap_yetki() === 'sahu' && sahu_hesabi(), 'Yetki sahu olarak okunur');
 assert_true(!asistan_sayilir() && !puantaj_yetkisi() && !puantaj_gor_yetkisi() && !asistan_listesi_yetkisi(), 'SAHU asistan/puantaj/liste/profil yetkisi almaz');
+// Telefon hesapta durur; şifre/yetki güncellemesi (tel verilmeden) numarayı silmez
+assert_true(ek_hesap_kaydet('deneme.tel', $h, 'sahu', 'Deneme Tel', true, '05551112233'), 'Telefonlu hesap kaydedilir');
+assert_true(kullanici_bul('deneme.tel')['tel'] === '05551112233', 'Telefon okunur');
+assert_true(ek_hesap_kaydet('deneme.tel', $h, 'asistan', 'Deneme Tel', false), 'Telefonsuz güncelleme');
+assert_true(kullanici_bul('deneme.tel')['tel'] === '05551112233', 'Güncelleme telefonu korur (yetki dosyası değişse bile)');
 echo "Hesap şifre bayrağı testleri geçti.\n";

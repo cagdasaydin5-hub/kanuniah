@@ -12,6 +12,11 @@ function assert_true($c, $m) { if (!$c) { fwrite(STDERR, "FAIL: $m\n"); exit(1);
 function oturum($y, $ek = true) { $_SESSION = ['ok' => 1, 'rol' => in_array($y, ['admin', 'basasistan', 'hoca'], true) ? 'yonetici' : 'asistan', 'yetki' => $y, 'kullanici' => 'u', 'ek' => $ek, 'ilk' => false]; }
 foreach (['admin' => true, 'basasistan' => true, 'puantaj' => true, 'hoca' => true, 'asistan' => false] as $y => $bek) { oturum($y); assert_true(asistan_listesi_yetkisi() === $bek, "Liste yetkisi: $y"); }
 oturum('ortak', false); assert_true(!asistan_listesi_yetkisi(), 'Ortak hesap listeyi göremez');
+// Bireysel asistan hesabı listeyi görür (TC ve Excel olmadan); ortak hesap yine göremez
+oturum('asistan'); assert_true(asistan_listesi_gorur() && !asistan_listesi_yetkisi(), 'Asistan listeyi görür ama tam yetkili değildir');
+oturum('ortak', false); assert_true(!asistan_listesi_gorur(), 'Ortak hesap listeyi göremez (gorur)');
+$sayfa = file_get_contents(dirname(__DIR__) . '/egitim/asistan-listesi.php');
+assert_true(strpos($sayfa, 'unset($s[1], $s[3])') !== false && strpos($sayfa, "isset(\$_GET['indir']) && \$tam") !== false, 'Asistan görünümünde TC sunucuda atılır ve Excel kapalı');
 $_SESSION = []; assert_true(!asistan_listesi_yetkisi(), 'Oturumsuz görmez');
 
 $d = pt_bos_veri();
@@ -27,10 +32,34 @@ unset($k);
 $s = li_satirlar($d, '2026-02-10');
 assert_true(count($s) === 2, 'Ayrılan asistan listede yok');
 assert_true($s[0] === ['Ayşe Deneme', '10000000146', '0532 123 45 67', '01.03.2025', 'Klinik'], 'Satır sütunları: ad, TC, telefon, başlangıç, birim');
-assert_true($s[1][4] === 'Eğitim ASM: ORTAHİSAR 15' && $s[1][1] === '' && $s[1][2] === '', 'Profil beyanından birim; boş TC/telefon boş kalır');
+assert_true($s[1][4] === 'Eğitim ASM' && $s[1][1] === '' && $s[1][2] === '', 'Profil beyanından birim; boş TC/telefon boş kalır');
 $d['rotasyonlar'][] = ['id' => 'r1', 'kisi_id' => $a, 'bolum' => 'acil', 'bas' => '2026-02-01', 'plan_bitis' => '2026-02-28', 'elle_bitis' => '', 'not' => ''];
 assert_true(li_satirlar($d, '2026-02-10')[0][4] === pt_rotasyon_kisa_ad('acil'), 'Bugünü kapsayan rotasyon birimi belirler');
 assert_true(li_satirlar($d, '2026-03-10')[0][4] === 'Klinik', 'Rotasyon dışında profil beyanına döner');
+
+// Telefon hesapta tutulur: puantaj kaydı olmayan asistan ve SAHU hesapları da listeye girer, ASM numarası yazılmaz
+$hes = ['ayse' => ['ad' => 'ayse', 'isim' => 'Ayşe Deneme', 'yetki' => 'asistan', 'tel' => '05550000001'],
+         'sahu1' => ['ad' => 'sahu1', 'isim' => 'Zeynep Sahu', 'yetki' => 'sahu', 'tel' => '05550000002'],
+         'hoca1' => ['ad' => 'hoca1', 'isim' => 'Hoca Bir', 'yetki' => 'hoca', 'tel' => '05550000003']];
+$h = li_satirlar($d, '2026-03-10', false, $hes);
+assert_true(count($h) === 3 && $h[0][2] === '0532 123 45 67', 'Puantaj kaydındaki telefon hesaptakine öncelikli, hesaplı asistan çift yazılmaz');
+$z = array_values(array_filter($h, fn($r) => $r[0] === 'Zeynep Sahu'))[0] ?? null;
+assert_true($z && $z[2] === '0555 000 00 02', 'SAHU hesabı listede, telefonu hesaptan');
+assert_true($z[4] === 'SAHU' && !in_array('Hoca Bir', array_column($h, 0), true), 'SAHU birimi SAHU; hoca listeye girmez');
+
+// Birim: çalışma listesindeki ASM adı (numara değil); hafta sonu en yakın önceki gün; kişi yoksa eski mantık
+$cl = ['gunler' => ['2026-02-06' => ['İnönü ASM-1#1' => ['AYŞE DENEME'], 'Çatak ASM#1' => ['Başka KİŞİ']]]];
+assert_true(li_calisma_birim($cl, 'Ayşe Deneme', '2026-02-08') === 'İnönü ASM-1', 'Çalışma listesinden birim adı, hafta sonunda önceki gün');
+assert_true(li_calisma_birim($cl, 'Ayşe Deneme', '2026-02-05') === '' && li_calisma_birim($cl, 'Yok Kişi', '2026-02-08') === '', 'Gün öncesi ya da listede yoksa boş');
+// Profil erişimi ve sunum eşleşmesi
+assert_true(li_profil_yetkisi(true, '', 'x') && li_profil_yetkisi(false, 'a1', 'a1') && !li_profil_yetkisi(false, 'a1', 'a2') && !li_profil_yetkisi(false, '', 'a2') && !li_profil_yetkisi(true, '', ''), 'Profil erişimi: yetkililer herkesi, asistan yalnızca kendini');
+assert_true(li_ayni_kisi('Ayşe Deneme', 'Dr. AYŞE DENEME') && li_ayni_kisi('Burcu Yurtsever', 'Burcu A Yurtsever') && !li_ayni_kisi('Ayşe', 'Ayşe Deneme') && !li_ayni_kisi('Ayşe Deneme', 'Ayşe Başka'), 'Ad eşleşmesi');
+$prog = ['haftalar' => [['tarih' => '2026-01-10', 'seminer' => [['ad' => 'Ayşe Deneme', 'konu' => 'Gut']], 'makale' => ['Burak Deneme'], 'olgu' => []], ['tarih' => '2026-03-10', 'seminer' => [], 'makale' => [], 'olgu' => ['Ayşe Deneme']]]];
+$dz = [['presenter' => 'Ayşe Deneme', 'type' => 'Seminer', 'title' => 'Gut', 'date' => '2026-01-10']];
+$su = li_sunumlar('Ayşe Deneme', $dz, $prog, '2026-02-01');
+assert_true(count($su['eklenen']) === 1 && count($su['plan']) === 2 && $su['plan'][0]['eklendi'] === true && $su['plan'][1]['eklendi'] === false && $su['plan'][1]['gecmis'] === false, 'Sunum: eklenen ve planlanan ayrışır, başkasının sunumu karışmaz');
+$sp = file_get_contents(dirname(__DIR__) . '/egitim/asistan-profil.php');
+assert_true(strpos($sp, 'li_profil_yetkisi(') !== false && strpos($sp, "li_log('profil görüntüledi'") !== false, 'Profil sayfası yetki kontrolü ve erişim kaydı içerir');
 
 // Excel
 $x = li_xlsx($s, ['Asistan adı', 'T.C. kimlik no', 'Telefon', 'Başlangıç tarihi', 'Bulunduğu birim']);
