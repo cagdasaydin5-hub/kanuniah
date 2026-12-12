@@ -45,7 +45,7 @@ $h = li_satirlar($d, '2026-03-10', false, $hes);
 assert_true(count($h) === 3 && $h[0][2] === '0532 123 45 67', 'Puantaj kaydındaki telefon hesaptakine öncelikli, hesaplı asistan çift yazılmaz');
 $z = array_values(array_filter($h, fn($r) => $r[0] === 'Zeynep Sahu'))[0] ?? null;
 assert_true($z && $z[2] === '0555 000 00 02', 'SAHU hesabı listede, telefonu hesaptan');
-assert_true($z[4] === 'SAHU' && !in_array('Hoca Bir', array_column($h, 0), true), 'SAHU birimi SAHU; hoca listeye girmez');
+assert_true($z[4] !== 'SAHU' && !in_array('Hoca Bir', array_column($h, 0), true), 'SAHU birimi "SAHU" yazılmaz (çalıştığı ASM yazılır); hoca listeye girmez');
 
 // Birim: çalışma listesindeki ASM adı (numara değil); hafta sonu en yakın önceki gün; kişi yoksa eski mantık
 $cl = ['gunler' => ['2026-02-06' => ['İnönü ASM-1#1' => ['AYŞE DENEME'], 'Çatak ASM#1' => ['Başka KİŞİ']]]];
