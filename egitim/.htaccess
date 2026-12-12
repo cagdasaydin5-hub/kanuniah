@@ -5,6 +5,6 @@ DirectoryIndex index.php
   Require all denied
 </FilesMatch>
 # ortak.php, *-oku.php, puantaj-motor.php, puantaj-belge.php, tez-motor.php ve .ht* veri dosyaları doğrudan erişime kapalıdır
-<FilesMatch "^(\.ht.*|(ortak|akademik-oku|calisma-oku|sunum-oku|puantaj-motor|puantaj-belge|tez-motor|liste-motor)\.php)$">
+<FilesMatch "^(\.ht.*|(ortak|akademik-oku|calisma-oku|sunum-oku|puantaj-motor|puantaj-belge|tez-motor|liste-motor|oryantasyon-motor)\.php)$">
   Require all denied
 </FilesMatch>

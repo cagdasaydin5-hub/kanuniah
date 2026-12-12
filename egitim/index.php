@@ -19,10 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($hesap && password_verify($s, $hesap['hash'])) {
         session_regenerate_id(true);
         oturum_yaz($hesap);
-        unset($_SESSION['profil_tamam'], $_SESSION['profil_gec']);
+        unset($_SESSION['profil_tamam'], $_SESSION['profil_gec'], $_SESSION['ay_tamam'], $_SESSION['ay_gec']);
         // "Bu cihazda oturumu açık tut" işaretliyse cihaz çıkış yapana kadar açık kalır.
         if (!empty($_POST['h'])) kalici_ver(); else kalici_sil();
-        header('Location: ' . (sifre_degismeli() ? 'sifre.php' : (profil_gerekli() ? 'profil.php' : './')));
+        header('Location: ' . (sifre_degismeli() ? 'sifre.php' : (profil_gerekli() ? 'profil.php' : (ay_sorusu_gerekli() ? 'ay-soru.php' : './'))));
         exit;
     }
     sleep(1);
@@ -32,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (rol()) {
     if (sifre_degismeli()) { header('Location: sifre.php'); exit; }
     if (profil_gerekli()) { header('Location: profil.php'); exit; }
+    if (ay_sorusu_gerekli()) { header('Location: ay-soru.php'); exit; }
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);
@@ -75,9 +76,28 @@ if (rol()) {
     }
     $h = str_replace(['<!--KLINIK-->', '<!--HESAP-->'],
         [$grup('klinik', 'Klinik işleyiş', $klinik), $grup('hesap', 'Hesap ve yönetim', $hesap)], $h);
+    $bilgi = '';
     if (!empty($_SESSION['ana_mesaj'])) {
         $bilgi = '<p class="callout" role="status">' . e($_SESSION['ana_mesaj']) . '</p>';
         unset($_SESSION['ana_mesaj']);
+    }
+    // Oryantasyondaki (puantaj başlangıcından ilk 4 hafta ya da elle eklenmiş) asistan kendi haftasını ana sayfada görür
+    if (asistan_sayilir() && !sifre_degismeli()) {
+        require_once __DIR__ . '/puantaj-motor.php';
+        require_once __DIR__ . '/oryantasyon-motor.php';
+        $bugun = date('Y-m-d');
+        $pd = pt_oku();
+        $benK = pt_oturum_kisisi($pd);
+        $benIsim = $benK['ad'] ?? trim((string)($_SESSION['isim'] ?? ''));
+        $b = $benIsim !== '' ? or_benim(planla(or_birlesik(or_oku(), $pd, $bugun)), $bugun, $benIsim, $benK['id'] ?? '') : null;
+        if ($b && $b['durum'] === 'simdi') {
+            $bilgi .= '<p class="callout" role="status"><b>Oryantasyondasınız: ' . $b['hafta'] . '. hafta</b> · ' . e($b['ad']) . ' · ' . e($b['aralik'])
+                . ' · <a href="oryantasyon.php">Programım</a></p>';
+        } elseif ($b && $b['durum'] === 'gelecek') {
+            $bilgi .= '<p class="callout" role="status"><b>Oryantasyonunuz ' . e(t($b['bas'])) . ' tarihinde başlıyor.</b> <a href="oryantasyon.php">Programım</a></p>';
+        }
+    }
+    if ($bilgi !== '') {
         $h = preg_replace('/<(?:section class="grup"|div class="grid")/', strtr($bilgi, ['\\' => '\\\\', '$' => '\\$']) . "\n  $0", $h, 1);
     }
     echo $h;

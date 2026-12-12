@@ -263,6 +263,8 @@ table.dosya td small,.yonetim-ust small{color:var(--muted);font-size:13px}
 .yonetim-ust input,.yonetim-ust select{min-width:0}
 .yonetim-ust label.al{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
 .yonetim-ust input[type=file]{flex:1 1 180px}
+.yonetim-ust .hp-ekle input:not([type=hidden]){flex:1 1 200px}
+.yonetim-ust .hp-asistan{display:contents}
 table.asi td form.chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 table.asi td form.chips select{font:inherit;font-size:14.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:60vw}
 details.islem summary{cursor:pointer;font-weight:600;color:var(--pine)}
@@ -429,6 +431,10 @@ small.cl-degisim{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 @media (max-width:640px){
   .yonetim-ust form > b{flex-basis:100%}
   .yonetim-ust input:not([type=hidden]),.yonetim-ust select{flex:1 1 100%}
+  details.kat>summary{flex-wrap:wrap;gap:2px 10px}
+  details.kat>summary .c{white-space:normal;flex-basis:100%;line-height:1.4}
+  .yonetim-ust .hp-asistan{display:contents}
+  .yonetim-ust .hp-ekle button{flex:1 1 100%}
   body{font-size:15px;line-height:1.5}
   .hero{padding-block:20px 14px}
   .page-head{padding-block:16px 8px}

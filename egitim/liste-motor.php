@@ -75,22 +75,7 @@ function li_xlsx($satirlar, $baslik) {
     return $ikili;
 }
 
-// ---- Toplu / tekli asistan ekleme (hesaplar.php) ----
-// Excel'den kopyalanan satırlar: Ad SOYAD ⇥ GG.AA.YYYY ⇥ T.C. ⇥ telefon (5xx, 10 hane) ⇥ kurum/ünvan (yok sayılır).
-// Sekme yoksa iki ve daha fazla boşlukla ayrılmış sayılır; sondaki boş sütunlar yok sayılır.
-function li_yapistir_coz($metin) {
-    $satirlar = [];
-    foreach (preg_split('/\r\n|\r|\n/', (string)$metin) as $no => $sat) {
-        if (trim($sat) === '') continue;
-        $alan = strpos($sat, "\t") !== false ? explode("\t", $sat) : preg_split('/\s{2,}/u', $sat);
-        $alan = array_map(fn($a) => trim((string)$a), $alan);
-        while ($alan && end($alan) === '') array_pop($alan);
-        if (!$alan) continue;
-        $satirlar[] = ['no' => $no + 1, 'ad' => $alan[0] ?? '', 'tarih' => $alan[1] ?? '', 'tc' => $alan[2] ?? '', 'tel' => $alan[3] ?? '', 'birim' => ''];
-    }
-    return $satirlar;
-}
-
+// ---- Asistan ekleme (hesaplar.php › Hesap ekle) ----
 // GG.AA.YYYY (ya da GG/AA/YYYY, YYYY-AA-GG) → YYYY-AA-GG; geçersizse ''.
 function li_tarih_coz($s) {
     $s = trim((string)$s);
