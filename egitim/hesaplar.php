@@ -10,8 +10,8 @@ if (!hesap_yonetim_yetkisi()) { http_response_code(403); exit('Bu sayfa yalnızc
 
 $admin = ana_yonetici();
 $izinliYetkiler = $admin
-    ? ['asistan' => 'Asistan', 'puantaj' => 'Puantaj Sorumlusu', 'basasistan' => 'Başasistan', 'hoca' => 'Hoca (Öğretim Üyesi)']
-    : ['asistan' => 'Asistan', 'puantaj' => 'Puantaj Sorumlusu'];
+    ? ['asistan' => 'Asistan', 'sahu' => 'SAHU Hekimi', 'puantaj' => 'Puantaj Sorumlusu', 'basasistan' => 'Başasistan', 'hoca' => 'Hoca (Öğretim Üyesi)']
+    : ['asistan' => 'Asistan', 'sahu' => 'SAHU Hekimi', 'puantaj' => 'Puantaj Sorumlusu'];
 
 // Puantaj dosyasındaki asistan kayıtlarını okuyup kullanıcı adı eşleştirmesini güncel tutmak için yardımcı
 function hp_puantaj_oku() {
@@ -289,7 +289,7 @@ foreach (array_keys($tumKullanicilar) as $tk) {
 }
 
 $satirlar = '';
-$sayac = ['basasistan' => 0, 'hoca' => 0, 'puantaj' => 0, 'asistan' => 0];
+$sayac = ['basasistan' => 0, 'hoca' => 0, 'puantaj' => 0, 'asistan' => 0, 'sahu' => 0];
 foreach ($hesaplar as $ad => $h) {
     $y = $h['yetki'];
     $sayac[$y] = ($sayac[$y] ?? 0) + 1;
@@ -325,7 +325,7 @@ foreach ($hesaplar as $ad => $h) {
 if ($satirlar === '') $satirlar = '<tr><td colspan="5" class="muted">Henüz açılmış bireysel hesap yok.</td></tr>';
 
 $ozetParca = [];
-foreach (['basasistan' => 'Başasistan', 'hoca' => 'Hoca', 'puantaj' => 'Puantaj Sorumlusu', 'asistan' => 'Asistan'] as $k => $et) {
+foreach (['basasistan' => 'Başasistan', 'hoca' => 'Hoca', 'puantaj' => 'Puantaj Sorumlusu', 'asistan' => 'Asistan', 'sahu' => 'SAHU'] as $k => $et) {
     if (!empty($sayac[$k])) $ozetParca[] = $sayac[$k] . ' ' . $et;
 }
 $ozetMetin = $ozetParca ? implode(' · ', $ozetParca) : 'Henüz hesap yok';

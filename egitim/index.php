@@ -44,7 +44,7 @@ if (rol()) {
         return '<section class="grup" aria-labelledby="g-' . $id . '"><h2 id="g-' . $id . '">' . $baslik
             . '</h2><div class="grid kutular">' . implode('', $kutular) . '</div></section>';
     };
-    $klinik = [
+    $klinik = sahu_hesabi() ? [] : [
         $kutu('calisma.php', 'Çalışma listesi', 'Kim, hangi gün, hangi birimde'),
         $kutu('puantaj.php', 'Puantaj ve rotasyon', 'İzin/rapor bildirimi, rotasyon takibi, çıktılar'),
     ];

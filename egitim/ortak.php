@@ -32,6 +32,7 @@ const YETKI_ADLARI = [
     'hoca'       => 'Hoca (Öğretim Üyesi)',
     'puantaj'    => 'Puantaj Sorumlusu',
     'asistan'    => 'Asistan',
+    'sahu'       => 'SAHU Hekimi',
     'ortak'      => 'Ortak Asistan Hesabı',
 ];
 const KALICI_CEREZ = 'kah_kalici';
@@ -84,7 +85,7 @@ function ek_kayit_norm($deger, $varsayilan_yetki = 'asistan', $hesap_adi = '') {
     }
     if (!is_array($deger)) return ['hash' => '', 'yetki' => $varsayilan_yetki, 'isim' => '', 'ilk' => true];
     $yetki = (string)($deger['yetki'] ?? $varsayilan_yetki);
-    if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan'], true)) $yetki = $varsayilan_yetki;
+    if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan', 'sahu'], true)) $yetki = $varsayilan_yetki;
     return [
         'hash'  => (string)($deger['hash'] ?? ''),
         'yetki' => $yetki,
@@ -147,7 +148,7 @@ function tum_ek_hesaplar() {
 
 // Bireysel ek hesabı yetkisine uygun dosyaya kaydeder; diğer dosyada eski kaydı varsa temizler.
 function ek_hesap_kaydet($ad, $hash, $yetki, $isim = '', $ilk = true) {
-    if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan'], true)) $yetki = 'asistan';
+    if (!in_array($yetki, ['basasistan', 'hoca', 'puantaj', 'asistan', 'sahu'], true)) $yetki = 'asistan';
     $hedef = in_array($yetki, ['basasistan', 'hoca'], true) ? EK_YONETICI_CFG : EK_ASISTAN_CFG;
     $diger = $hedef === EK_YONETICI_CFG ? EK_ASISTAN_CFG : EK_YONETICI_CFG;
 
@@ -284,6 +285,9 @@ function ortak_asistan() { return hesap_yetki() === 'ortak'; }
 // Asistan gibi işlem gören bireysel hesap: Asistan, Başasistan ve Puantaj Sorumlusu (kendi adına açılmış ek hesap).
 // Profilim, Tezim, ilk giriş profil formu ve puantaj kaydı eşleşmesi bu kümeye açıktır. Admin, hoca ve ortak hesap dışındadır.
 function yetki_asistan_sayilir($yetki) { return in_array($yetki, ['asistan', 'basasistan', 'puantaj'], true); }
+// SAHU hekimi: yalnızca akademik takvim, kütüphane, sunum ve şifre; puantaj, çalışma listesi, oryantasyon, tez, liste ve profil kapalı.
+function sahu_hesabi() { return hesap_yetki() === 'sahu'; }
+function sahu_engel() { if (sahu_hesabi()) { http_response_code(403); exit('Bu sayfa SAHU hesabına açık değildir.'); } }
 function asistan_sayilir() { return !empty($_SESSION['ek']) && yetki_asistan_sayilir(hesap_yetki()); }
 
 // Bireysel hesap ilk girişinde (ya da şifresi sıfırlandığında) yeni şifre belirlemek zorunda mı?

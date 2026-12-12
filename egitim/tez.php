@@ -8,6 +8,7 @@ require __DIR__ . '/ortak.php';
 require_once __DIR__ . '/puantaj-motor.php';
 require __DIR__ . '/tez-motor.php';
 giris_sart();
+sahu_engel();
 
 function tez_sayfa($govde, $baslik = 'Tez takibi') {
     sayfa($baslik, '<style>
