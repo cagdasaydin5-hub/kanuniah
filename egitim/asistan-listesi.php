@@ -12,9 +12,9 @@ header('Cache-Control: private, no-store');
 
 $satirlar = li_satirlar(pt_oku());
 $baslik = ['Asistan adı', 'T.C. kimlik no', 'Telefon', 'Başlangıç tarihi', 'Bulunduğu birim'];
-if (!$tam) { // T.C. sunucuda atılır, sayfaya hiç gitmez
-    unset($baslik[1]); $baslik = array_values($baslik);
-    foreach ($satirlar as $i => $s) { unset($s[1]); $satirlar[$i] = array_values($s); }
+if (!$tam) { // T.C. ve başlangıç tarihi sunucuda atılır, sayfaya hiç gitmez (asistan görünümü yalnız iletişim içindir)
+    unset($baslik[1], $baslik[3]); $baslik = array_values($baslik);
+    foreach ($satirlar as $i => $s) { unset($s[1], $s[3]); $satirlar[$i] = array_values($s); }
 }
 
 if (isset($_GET['indir']) && $tam) {
@@ -31,9 +31,9 @@ if (isset($_GET['indir']) && $tam) {
 li_log('görüntüledi', count($satirlar));
 $govde = '';
 foreach ($satirlar as $s) {
-    $ad = array_shift($s); $ytc = $tam ? array_shift($s) : null; [$tel, $bas, $birim] = $s;
+    $ad = array_shift($s); $ytc = $tam ? array_shift($s) : null; $tel = array_shift($s); $bas = $tam ? array_shift($s) : null; $birim = array_shift($s);
     $govde .= '<tr><td><b>' . e($ad) . '</b></td>' . ($tam ? '<td class="mono">' . e($ytc !== '' ? $ytc : '—') . '</td>' : '') . '<td class="mono">' . e($tel !== '' ? $tel : '—')
-        . '</td><td data-s="' . e(preg_replace('/^(\d{2})\.(\d{2})\.(\d{4})$/', '$3$2$1', $bas)) . '">' . e($bas !== '' ? $bas : '—') . '</td><td>' . e($birim !== '' ? $birim : '—') . '</td></tr>';
+        . '</td>' . ($tam ? '<td data-s="' . e(preg_replace('/^(\d{2})\.(\d{2})\.(\d{4})$/', '$3$2$1', $bas)) . '">' . e($bas !== '' ? $bas : '—') . '</td>' : '') . '<td>' . e($birim !== '' ? $birim : '—') . '</td></tr>';
 }
 $ust = '';
 foreach ($baslik as $i => $b) $ust .= '<th><button type="button" class="al-sirala" data-k="' . $i . '">' . e($b) . ' <span aria-hidden="true">↕</span></button></th>';
@@ -46,7 +46,7 @@ sayfa('Asistan listesi', '
 .tablewrap{overflow-x:auto}
 </style>
 <div class="page-head"><div class="eyebrow"><a href="./">Eğitim</a> › Asistan listesi</div><h1>Asistan listesi</h1>
-  <p class="lede">Aktif asistanların ad, ' . ($tam ? 'T.C. kimlik no, ' : '') . 'telefon, başlangıç tarihi ve şu an bulundukları birim. Kişisel veri içerir; yalnızca bireysel hesaplara açıktır, her görüntüleme kayda geçer' . ($tam ? ' (indirme dahil)' : '. Telefon bilgisini yalnızca ekip içi iletişim için kullanın') . '.</p></div>
+  <p class="lede">Aktif asistanların ad, ' . ($tam ? 'T.C. kimlik no, ' : '') . 'telefon, ' . ($tam ? 'başlangıç tarihi ' : '') . 've şu an bulundukları birim. Kişisel veri içerir; yalnızca bireysel hesaplara açıktır, her görüntüleme kayda geçer' . ($tam ? ' (indirme dahil)' : '. Telefon bilgisini yalnızca ekip içi iletişim için kullanın') . '.</p></div>
 <div class="al-bar">
   <input class="al-ara" id="al-ara" type="search" placeholder="Ara: ad, ' . ($tam ? 'TC, ' : '') . 'telefon, birim" aria-label="Listede ara">
   ' . ($tam ? '<a class="chip" href="asistan-listesi.php?indir=1">Excel (.xlsx) indir</a>' : '') . '

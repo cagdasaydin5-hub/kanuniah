@@ -16,7 +16,7 @@ oturum('ortak', false); assert_true(!asistan_listesi_yetkisi(), 'Ortak hesap lis
 oturum('asistan'); assert_true(asistan_listesi_gorur() && !asistan_listesi_yetkisi(), 'Asistan listeyi görür ama tam yetkili değildir');
 oturum('ortak', false); assert_true(!asistan_listesi_gorur(), 'Ortak hesap listeyi göremez (gorur)');
 $sayfa = file_get_contents(dirname(__DIR__) . '/egitim/asistan-listesi.php');
-assert_true(strpos($sayfa, 'unset($s[1])') !== false && strpos($sayfa, "isset(\$_GET['indir']) && \$tam") !== false, 'Asistan görünümünde TC sunucuda atılır ve Excel kapalı');
+assert_true(strpos($sayfa, 'unset($s[1], $s[3])') !== false && strpos($sayfa, "isset(\$_GET['indir']) && \$tam") !== false, 'Asistan görünümünde TC sunucuda atılır ve Excel kapalı');
 $_SESSION = []; assert_true(!asistan_listesi_yetkisi(), 'Oturumsuz görmez');
 
 $d = pt_bos_veri();
