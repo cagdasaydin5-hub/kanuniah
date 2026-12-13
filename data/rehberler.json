@@ -794,6 +794,30 @@
    "kw": "kolesterol ldl statin lp(a) kalsiyum skoru cac lipid dislipidemi acc aha"
   },
   {
+   "kind": "guide",
+   "status": "guncel",
+   "aud": [
+    "hekim"
+   ],
+   "alt": [
+    {
+     "label": "Circulation yayını",
+     "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001498"
+    }
+   ],
+   "note": "2019 ACC/AHA primer korunma kılavuzunun yerini alır. Lipid için 2026 ACC/AHA dislipidemi, Türkiye için TKD/ESC kılavuzlarıyla birlikte okunabilir.",
+   "id": "acc-aha-primer-korunma-2026",
+   "cat": "kardiyo",
+   "scope": "INT",
+   "title": "2026 ACC/AHA Çok Dernekli Kardiyovasküler Hastalığın Primer Korunması Kılavuzu",
+   "org": "ACC / AHA ve 7 dernek (AAFP dahil)",
+   "year": 2026,
+   "pub": "2026-12-10",
+   "summary": "Aile hekimlerinin derneği AAFP'nin de yazdığı, kalp-damar hastalığından birincil korunmayı yaşam boyu bir süreç olarak ele alan yeni ABD kılavuzu (JACC ve Circulation). Riski PREVENT denklemleriyle hesaplamayı, belirsiz durumlarda koroner kalsiyum skorunu seçici kullanmayı öne çıkarır. İlk kez çocukluk ve ergenlik için korunma önerileri içerir; 75 yaş üstünde kırılganlık ve beklenen yaşam süresine göre ortak karar vermeyi önerir. Aspirini yalnızca seçilmiş hastalarda, menopoz hormon tedavisini ise korunma amacıyla önermez; her türlü tütün ve nikotin ürününden uzak durmayı ve sosyal belirleyicileri sorgulamayı vurgular.",
+   "url": "https://doi.org/10.1016/j.jacc.2026.08.038",
+   "kw": "primer korunma kardiyovasküler risk prevent kalsiyum skoru cac aspirin tütün e-sigara yaşam tarzı çocuk yaşlı acc aha aafp"
+  },
+  {
    "id": "aha-acc-ckm-2026",
    "cat": "kardiyo",
    "kind": "guide",
