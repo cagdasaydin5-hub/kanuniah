@@ -75,4 +75,15 @@ foreach ($pd['asistanlar'] as &$a) if ($a['id'] === $yeni) $a['baslangic'] = '20
 unset($a);
 $pl3 = planla(or_birlesik(['kisiler' => []], $pd, $bugun));
 assert_true(or_benim($pl3, $bugun, 'Yeni Başlayan', $yeni)['hafta'] === 1, 'Puantaj başlangıcı değişince oryantasyon ona göre kayar');
+// Hafta ortasında başlayan: 1. hafta bir sonraki Pazartesi; resmi başlangıç aynen kalır; Pazartesi başlayan o gün başlar
+$d2 = pt_bos_veri();
+foreach ([['Çarşamba Başlayan', '2026-03-11'], ['Pazartesi Başlayan', '2026-03-09'], ['Pazar Başlayan', '2026-03-15']] as [$an, $ab]) {
+    $kid = pt_kisi_bul_veya_ekle($d2, $an);
+    foreach ($d2['asistanlar'] as &$q) if ($q['id'] === $kid) { $q['baslangic'] = $ab; $q['durum'] = 'aktif'; }
+    unset($q);
+}
+$hz = []; foreach (or_oto_adaylar(['kisiler' => []], $d2, $bugun) as $o) $hz[$o['ad']] = $o;
+assert_true($hz['Çarşamba Başlayan']['bas'] === '2026-03-16' && $hz['Çarşamba Başlayan']['resmi'] === '2026-03-11', 'Çarşamba başlayanın programı sonraki Pazartesi, resmi tarih değişmez');
+assert_true($hz['Pazartesi Başlayan']['bas'] === '2026-03-09' && $hz['Pazar Başlayan']['bas'] === '2026-03-16', 'Pazartesi aynı gün, Pazar ertesi Pazartesi');
+foreach ($hz as $o) assert_true(date('N', strtotime($o['bas'])) == 1, 'Tüm otomatik programlar Pazartesi başlar: ' . $o['ad']);
 echo "Oryantasyon otomatik liste testleri geçti.\n";

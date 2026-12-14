@@ -293,13 +293,16 @@ function or_oto_adaylar($d, $pd, $bugun) {
     $out = [];
     foreach ($pd['asistanlar'] ?? [] as $a) {
         if (($a['durum'] ?? 'aktif') === 'ayrildi') continue;
-        $bas = (string)($a['baslangic'] ?? '');
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bas) || !strtotime($bas)) continue;
+        $resmi = (string)($a['baslangic'] ?? '');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $resmi) || !strtotime($resmi)) continue;
+        // Program takvim haftasına oturur: hafta ortasında başlayanın 1. haftası, başlangıcından sonraki ilk Pazartesi'dir
+        // (Pazartesi başlayan o gün başlar); böylece tüm kişilerin haftaları aynı tarihlere denk gelir.
+        $bas = date('N', strtotime($resmi)) == 1 ? $resmi : gun_ekle($resmi, 8 - (int)date('N', strtotime($resmi)));
         if ($bas < $alt || $bas > $ust) continue;
         if (isset($elle[kat_katla($a['ad'] ?? '')])) continue;
         $id = 'p-' . $a['id'];
         $sira = (string)($ayar[$id]['sira'] ?? 'oto');
-        $out[] = ['id' => $id, 'ad' => (string)$a['ad'], 'resmi' => $bas, 'bas' => $bas, 'sira' => in_array($sira, SIRALAR, true) ? $sira : 'oto',
+        $out[] = ['id' => $id, 'ad' => (string)$a['ad'], 'resmi' => $resmi, 'bas' => $bas, 'sira' => in_array($sira, SIRALAR, true) ? $sira : 'oto',
                   'oto' => true, 'haric' => isset($haric[$id])];
     }
     return $out;
