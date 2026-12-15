@@ -4,6 +4,222 @@
  },
  "issues": [
   {
+   "id": "2026-12-13",
+   "title": "Hafta 50",
+   "range": "7 – 13 Aralık 2026",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "id": "woscops-30-yil-pravastatin",
+     "pmid": "43159101",
+     "doi": "10.1001/jama.2026.22665",
+     "journal": "JAMA",
+     "date": "2026-12-09",
+     "title_en": "Pravastatin and Long-Term Cardiovascular Outcomes: 30-Year Legacy Follow-Up of the WOSCOPS Trial.",
+     "title": "Orta yaşta 5 yıllık statin, 25 yıl sonra bile daha az kalp krizi ve kalp-damar ölümü demek",
+     "design": "RKÇ'nin uzun dönem izlemi · İskoçya (WOSCOPS) · 45–64 yaş erkek · n=6.595 · ortanca 25,9 yıl",
+     "tags": [
+      "statin",
+      "primer korunma",
+      "LDL",
+      "kardiyovasküler risk"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Danışmanlığı güçlendirir",
+     "what": "LDL'si 155 mg/dL ve üzerindeki kalp hastalığı olmayan erkeklere yaklaşık 4,9 yıl pravastatin 40 mg ya da plasebo verildi; deneme bitince iki gruptakilerin çoğu (%77) 20 yıl içinde statine başladı. Ortanca 25,9 yıllık izlemde erken statin grubunda miyokard enfarktüsü oranı daha düşüktü (oran oranı 0,80; %95 GA 0,70–0,93) ve kardiyovasküler ölüm %17,6'ya karşı %20,5 oldu (RR 0,84; 0,75–0,94). Tüm nedenlere bağlı ölümde fark sınırdaydı (HR 0,95; 0,89–1,01); kalp dışı zarar fazlalığı görülmedi.",
+     "practice": "Yüksek LDL'si olan orta yaşlı hastaya statini erken başlatmanın faydasının ilaç bırakıldıktan sonra da sürdüğünü anlatmak için iyi bir dayanak: 'erken başlamak yıllar sonra da kazandırıyor'. Statin ertelemek isteyen hastayla konuşurken kullanılabilir.",
+     "limits": "Yalnız İskoç erkekleri içerdi; kadınlara ve bugünkü düşük riskli gruplara doğrudan genellenemez. Deneme sonrası tedavi randomize değildi ve iki grupta da statin kullanımı yaygındı; yaşam süresi kazancı küçüktü (yaklaşık 0,4 yıl).",
+     "rel": [
+      "acc-aha-primer-korunma-2026",
+      "kvr-kilavuz-2025",
+      "esc-lipid-2025",
+      "acc-aha-lipid-2026"
+     ]
+    },
+    {
+     "id": "eczaci-astim-koah-ilac-gozden-gecirme",
+     "pmid": "43172896",
+     "doi": "10.3399/BJGP.2025.0521",
+     "journal": "Br J Gen Pract",
+     "date": "2026-12-11",
+     "title_en": "Pharmacist-led medicines use review for asthma and COPD in community pharmacies: a cluster randomised controlled trial with economic evaluation.",
+     "title": "Eczanede yapılan ilaç kullanım görüşmesi, astım ve KOAH kontrolünü bir yılda artırıyor",
+     "design": "Küme randomize çalışma + maliyet etkililik · İtalya (Sicilya) · 100 eczane · n=835",
+     "tags": [
+      "astım",
+      "KOAH",
+      "inhaler tekniği",
+      "ilaç uyumu",
+      "ekip çalışması"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Ekip çalışmasına fikir verir",
+     "what": "Eczaneler 2:1 oranında, astım ya da KOAH hastalarına yapılandırılmış ilaç kullanım görüşmesi (inhaler tekniği, uyum, sorunlar) yapan ya da olağan hizmet veren kollara ayrıldı. 12. ayda hastalık kontrolü müdahale kolunda daha iyiydi (düzeltilmiş OR 1,41; %95 GA 1,01–1,98). Müdahale hasta başına yaklaşık 117 avro tasarruf ve küçük bir yaşam kalitesi kazancı (0,014 QALY) sağladı.",
+     "practice": "Kontrolsüz astım/KOAH hastasında önce inhaler tekniği ve uyumu sorgulamanın değerini hatırlatıyor. ASM'de bu kontrolü kısa bir listeyle sistemli yapmak ya da hastayı eczacısıyla inhaler tekniğini gözden geçirmeye yönlendirmek uygulanabilir.",
+     "limits": "Eczacılık sisteminin farklı olduğu İtalya'da yapıldı; Türkiye'de eczanede bu tür ücretli bir hizmet yok. Körleme yapılamadı ve kontrol ölçeği hasta beyanına dayanıyordu.",
+     "rel": [
+      "gina-2026",
+      "gold-2027"
+     ]
+    },
+    {
+     "id": "bebek-d-vitamini-1200-iu-boy",
+     "pmid": "43153224",
+     "doi": "10.1001/jamanetworkopen.2026.47723",
+     "journal": "JAMA Netw Open",
+     "date": "2026-12-01",
+     "title_en": "High-Dose vs Standard-Dose Vitamin D Supplementation in Infancy and Bone Health and Growth in Childhood: Follow-Up of the VIDI2 Randomized Clinical Trial.",
+     "title": "Bebeklikte yüksek doz D vitamini kemiğe ek fayda sağlamıyor, boy uzamasını biraz yavaşlatabilir",
+     "design": "RKÇ'nin uzun dönem izlemi · Finlandiya (VIDI2) · 2 hafta–2 yaş · n=975 · 6–8 yaş izlemi",
+     "tags": [
+      "D vitamini",
+      "bebek",
+      "büyüme",
+      "kemik sağlığı"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 1,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Uygulamayı doğrular",
+     "what": "Sağlıklı bebeklere 2 haftalıktan 2 yaşına kadar günde 400 IU ya da 1200 IU D3 verildi. 6–8 yaşta kemik yoğunluğu ve yapısında gruplar arasında fark yoktu. 1200 IU grubunda boy uzaması daha yavaştı; 2 yaşta 25(OH)D düzeyi 125 nmol/L'nin üzerinde olan çocuklar ortalama 1,29 cm daha kısaydı (%95 GA 0,06–2,53).",
+     "practice": "Bebeklikte günde 400 IU'luk standart D vitamini desteğini sürdürmek, ailelerin 'daha fazlası daha iyi' düşüncesiyle dozu artırmasının önüne geçmek için dayanak. Rutin profilakside yüksek doza gerek yok.",
+     "limits": "Başlangıçta bebeklerin %95,7'sinde D vitamini zaten yeterliydi; eksikliğin yaygın olduğu gruplara genellenemez. İzlemde katılım azaldı (antropometri 389, pQCT 315 çocuk) ve boy farkı sınırda anlamlıydı.",
+     "rel": [
+      "d-vitamini-demir",
+      "bce-izlem-2018"
+     ]
+    },
+    {
+     "id": "riv-lidokain-paraservikal-blok-agri",
+     "pmid": "43153222",
+     "doi": "10.1001/jamanetworkopen.2026.47913",
+     "journal": "JAMA Netw Open",
+     "date": "2026-12-01",
+     "title_en": "Lidocaine Paracervical Block for Pain Control During Intrauterine Device Placement: A Systematic Review and Meta-Analysis.",
+     "title": "RİA takarken lidokainle paraservikal blok, işlem ağrısını belirgin azaltıyor",
+     "design": "Sistematik derleme ve meta-analiz · 8 RKÇ · n=645",
+     "tags": [
+      "RİA",
+      "aile planlaması",
+      "ağrı",
+      "kadın sağlığı"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Uygulamayı değiştirebilir",
+     "what": "Rahim içi araç takılırken lidokain paraservikal blok, kontrol uygulamalarıyla karşılaştırıldı. 0–10 ölçekte ağrı; tenakulum takılırken 1,87 puan, histerometri sırasında 2,60 puan, RİA yerleştirilirken 1,90 puan ve işlem sonrasında 1,38 puan daha düşüktü. Kanıt kesinliği orta (histerometri için düşük) düzeyde.",
+     "practice": "RİA takan hekimler, işlemden çekinen ya da önceki deneyimi ağrılı olan kadınlara paraservikal blok seçeneğini sunabilir. En azından ağrı kontrolü seçeneklerinin işlem öncesi konuşulması için dayanak.",
+     "limits": "Çalışmalar küçük ve birbirinden farklıydı; enjeksiyonun kendisinin ağrısı her çalışmada ölçülmedi. Uygulama becerisi ve hazırlık süresi gerektirir.",
+     "rel": []
+    },
+    {
+     "id": "gdm-iscgm-glukoz-izlem-rkc",
+     "pmid": "43153221",
+     "doi": "10.1001/jamanetworkopen.2026.48022",
+     "journal": "JAMA Netw Open",
+     "date": "2026-12-01",
+     "title_en": "Intermittently Scanned Continuous Glucose Monitoring vs Self-Monitoring of Blood Glucose in Gestational Diabetes: A Randomized Clinical Trial.",
+     "title": "Gebelik diyabetinde sensörle glukoz izlemi, glukoz kontrolünü parmak ucu ölçümünden daha iyi yapmıyor",
+     "design": "RKÇ · Güney Kore · 4 hastane · n=100 (93 analiz)",
+     "tags": [
+      "gebelik diyabeti",
+      "sürekli glukoz izlemi",
+      "gebelik"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 1,
+      "bb": 1,
+      "etki": 0
+     },
+     "effect": "Mevcut uygulamayı doğrular",
+     "what": "Gebelik diyabeti olan kadınlar aralıklı taranan sürekli glukoz izlemi (isCGM) ya da parmak ucu ölçümü kollarına ayrıldı. 36. haftada hedef aralıkta geçen süre iki grupta benzerdi (%94,8'e karşı %94,4). Sensör grubunda günde en az 4 kez ölçüm yapma oranı (%97,9'a karşı %79,0) ve memnuniyet daha yüksekti; bebek sonuçlarında anlamlı fark yoktu.",
+     "practice": "Gebelik diyabeti izleminde parmak ucu ölçümünün yeterli olduğunu, sensörün daha çok ölçüm sıklığını ve memnuniyeti artırdığını söylemek için dayanak. Sensör, düzenli ölçüm yapamayan gebelerde bir seçenek olarak düşünülebilir.",
+     "limits": "Küçük ve tek ülkeli bir çalışma; iki grupta da glukoz kontrolü zaten çok iyiydi, bu yüzden fark gösterme gücü sınırlı. Gebelik ve bebek sonuçları için yeterli büyüklükte değil.",
+     "rel": [
+      "dob-rehberi-2026",
+      "temd-dm-2026"
+     ]
+    },
+    {
+     "id": "ergen-act-anksiyete-depresyon-ma",
+     "pmid": "43160346",
+     "doi": "10.1542/peds.2026-077819",
+     "journal": "Pediatrics",
+     "date": "2026-12-10",
+     "title_en": "Acceptance and Commitment Therapy for Children and Adolescents: A Meta-Analysis.",
+     "title": "Kabul ve kararlılık terapisi, kaygılı ya da depresif gençlerde yaşam kalitesini artırabilir; genel ergenlerde etkisiz",
+     "design": "Sistematik derleme ve meta-analiz · 16 RKÇ · 3–18 yaş · n=1.257",
+     "tags": [
+      "ergen sağlığı",
+      "ruh sağlığı",
+      "depresyon",
+      "anksiyete"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 1,
+      "bb": 1,
+      "etki": 0
+     },
+     "effect": "Yönlendirmeye fikir verir",
+     "what": "Çocuk ve ergenlerde kabul ve kararlılık terapisinin (ACT) etkisi incelendi. Kaygı ya da depresyonu olan gençlerde depresyon belirtileri biraz azaldı (SMD −0,36; yalnız 2 çalışma, düşük kanıt) ve yaşam kalitesi arttı (SMD 0,90). Belirtisi olmayan genel ergen gruplarında depresyon ve kaygıda anlamlı etki görülmedi; bilişsel davranışçı terapiyle karşılaştırma için kanıt yetersizdi.",
+     "practice": "Kaygı ya da depresyon belirtisi olan ergeni ruh sağlığı hizmetine yönlendirirken ACT'nin de kanıtı gelişen bir seçenek olduğunu bilmek yararlı. Okul ya da toplum genelinde önleyici program olarak etkisi gösterilmedi.",
+     "limits": "Çalışmalar küçük ve sayıca azdı; önemli sonuçlarda kanıt düşük kesinlikte. Türkiye'de ACT veren uzmana erişim sınırlı.",
+     "rel": [
+      "ergen-cep"
+     ]
+    },
+    {
+     "id": "tip1-dm-bazal-insulin-cochrane-nma",
+     "pmid": "43146975",
+     "doi": "10.1002/14651858.CD013498.pub3",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-12-07",
+     "title_en": "(Ultra-)long-acting insulin analogues versus NPH insulin for adults and children with type 1 diabetes mellitus.",
+     "title": "Tip 1 diyabette uzun etkili insülin analogları HbA1c'yi NPH'den daha çok düşürmüyor; fark hipoglisemi riskinde",
+     "design": "Cochrane sistematik derleme ve ağ meta-analizi · 31 RKÇ · n=10.235 (%22 çocuk)",
+     "tags": [
+      "tip 1 diyabet",
+      "insülin",
+      "hipoglisemi",
+      "diyabet"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 1,
+      "etki": 1
+     },
+     "effect": "Bilgiyi günceller",
+     "what": "Detemir, glarjin, degludek ve ikodek NPH insülinle karşılaştırıldı. Erişkinlerde HbA1c'de anlamlı fark yoktu (detemir için yüksek kesinlikli kanıt). Degludek açlık kan şekerini daha çok düşürdü; detemir ağır hipoglisemiyi azaltabilir (erişkinde RR 0,77, çocukta 0,59; düşük kesinlik), ikodek ise gece hipoglisemisini artırabilir (RR 1,23). Yazarlar analogların üstünlükten çok 'en az NPH kadar iyi' olduğunu belirtiyor.",
+     "practice": "Tip 1 diyabetli hastanın bazal insülin rejimini konuşurken analogların asıl kazancının HbA1c değil hipoglisemi ve kullanım kolaylığı olduğunu bilmek yararlı. Hipoglisemi yaşayan hastayı rejim gözden geçirmesi için yönlendirme gerekçesi olabilir.",
+     "limits": "Çalışmaların çoğu kısa süreli ve açık etiketliydi; hipoglisemi tanımları farklıydı. Çocuklarda ve ikodek için kanıt sınırlı. Tip 2 diyabete genellenemez.",
+     "rel": [
+      "temd-dm-2026",
+      "ada-soc-2026"
+     ]
+    }
+   ]
+  },
+  {
    "id": "2026-12-06",
    "title": "Hafta 49",
    "range": "30 Kasım – 6 Aralık 2026",
