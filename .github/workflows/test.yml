@@ -25,6 +25,7 @@ jobs:
           php tests/test_oryantasyon.php
           php tests/test_hesap.php
           php tests/test_anket.php
+          php tests/test_iletisim.php
       - name: Veri dosyalarını denetle
         run: python3 tools/validate.py
       - name: İlaç etkileşimi aracı testleri

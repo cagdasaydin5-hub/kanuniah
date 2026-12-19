@@ -62,7 +62,10 @@ function uye_dosya($yaz, callable $f) {
     flock($h, $yaz ? LOCK_EX : LOCK_SH);
     $s = (string)stream_get_contents($h);
     $i = strpos($s, "\n");
-    $d = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
+    $d = $i === false ? [] : json_decode(substr($s, $i + 1), true);
+    // Dosya doluyken çözülemiyorsa (yarım yazılmış ya da bozuk) yazma kipinde dokunma: üzerine boş veri yazılırsa her şey silinir.
+    if (!is_array($d) && trim($s) !== '') { if ($yaz) { flock($h, LOCK_UN); fclose($h); return false; } $d = []; }
+    if (!is_array($d)) $d = [];
     if (!isset($d['uyeler']) || !is_array($d['uyeler'])) $d['uyeler'] = [];
     $once = $d;
     $sonuc = $f($d);
@@ -279,11 +282,12 @@ function ben() {
 function donus_kaydet() {
     if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'doldur.php' && preg_match('/^[a-f0-9]{10}$/', (string)($_GET['a'] ?? '')))
         $_SESSION['donus'] = 'doldur.php?a=' . $_GET['a'];
+    elseif (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'iletisim.php') $_SESSION['donus'] = 'iletisim.php';
 }
 function donus_al($varsayilan = './') {
     $d = $_SESSION['donus'] ?? '';
     unset($_SESSION['donus']);
-    return is_string($d) && preg_match('/^doldur\.php\?a=[a-f0-9]{10}$/', $d) ? $d : $varsayilan;
+    return is_string($d) && preg_match('/^(doldur\.php\?a=[a-f0-9]{10}|iletisim\.php)\z/', $d) ? $d : $varsayilan;
 }
 function anket_paylas_adresi($a) { return ANKET_SITE . '/anket/doldur.php?a=' . rawurlencode($a['id']); }
 function giris_sart($profil_sayfasi = false) {
@@ -299,7 +303,8 @@ function csrf() {
 }
 function csrf_alan() { return '<input type="hidden" name="t" value="' . csrf() . '">'; }
 function csrf_dogrula() {
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['t'] ?? ''))) { http_response_code(400); exit('Oturum süresi doldu; sayfayı yenileyin.'); }
+    $b = (string)($_SESSION['csrf'] ?? '');
+    if ($b === '' || !hash_equals($b, (string)($_POST['t'] ?? ''))) { http_response_code(400); exit('Oturum süresi doldu; sayfayı yenileyin.'); }
 }
 
 // ---- Sayfa ----
@@ -309,7 +314,17 @@ function sayfa($baslik, $icerik) {
     $h = file_get_contents(__DIR__ . '/cerceve.html');
     // Tarayıcı site.css'in eski kopyasını (sunucu 1 gün önbellekletir) kullanmasın: dosya değişince adres değişir
     $h = str_replace('../assets/site.css"', '../assets/site.css?v=' . (int)@filemtime(dirname(__DIR__) . '/assets/site.css') . '"', $h);
-    echo str_replace(['%BASLIK%', '<!--ICERIK-->'], [e($baslik), $icerik], $h);
+    // Menüde mesaj kutusu bağlantısı: yöneticide okunmamış yazışma sayısı, üyede yeni yanıt işareti
+    $gelen = '';
+    if ($u = ben()) {
+        if (iletisim_yonetici($u)) {
+            $n = iletisim_yonetici_okunmamis();
+            $gelen = '<a href="gelen.php">Gelen kutusu' . ($n ? ' <span class="rozet">' . $n . '</span>' : '') . '</a>';
+        } else {
+            $gelen = '<a href="iletisim.php">Mesajlar' . (iletisim_uye_okunmamis($u['id']) ? ' <span class="rozet" title="Yeni yanıt">●</span>' : '') . '</a>';
+        }
+    }
+    echo str_replace(['%BASLIK%', '<!--ICERIK-->', '<!--GELEN-->'], [e($baslik), $icerik, $gelen], $h);
     exit;
 }
 function kutu_hata($m) { return $m ? '<p class="giris-hata" role="alert">' . e($m) . '</p>' : ''; }
@@ -331,3 +346,4 @@ function profil_alanlari($d, $hata, $baslangic_goster = true) {
 }
 
 require __DIR__ . '/anket-veri.php';
+require __DIR__ . '/iletisim-veri.php';

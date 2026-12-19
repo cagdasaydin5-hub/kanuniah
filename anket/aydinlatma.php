@@ -17,6 +17,8 @@ sayfa('Aydınlatma metni', '
 <p>Bazı anketler hesap açmadan doldurulabilir. Bu durumda ad, e-posta ya da IP adresi alınmaz; aynı tarayıcıdan ikinci kez doldurulmasın diye tarayıcınıza yalnızca doldurduğunuz anketlerin kimliklerini içeren bir çerez bırakılır.</p>
 <h2>Açtığınız anketler</h2>
 <p>Anket açtığınızda adınız, kurumunuz ve iliniz anketi görenlere gösterilir. Anketler yayına çıkmadan önce site yöneticisi tarafından incelenir; onay ve düzeltme bildirimleri e-posta adresinize gönderilir. Anketinizi sildiğinizde gelen yanıtlar da silinir.</p>
+<h2>Mesaj kutusu</h2>
+<p>Giriş yaptıktan sonra mesaj kutusundan site yöneticisine yazabilirsiniz. Yazdığınız mesajlar ve yöneticinin yanıtları, hesabınızla ilişkili olarak sunucuda saklanır; yalnızca siz ve site yöneticisi görür. Mesajlara hasta bilgisi yazmayın. Hesabınız yoksa ve hakkınızı kullanmak istiyorsanız yukarıdaki e-posta adresine yazın.</p>
 <h2>Toplama yöntemi, saklama ve aktarım</h2>
 <p>Veriler bu sitedeki formlardan elektronik olarak toplanır ve sitenin barındırma sunucusunda (Güzel Net) saklanır. Üçüncü kişilere aktarılmaz, satılmaz. Hesabınızın silinmesini istediğinizde hesap verileriniz silinir.</p>
 <h2>Haklarınız</h2>
