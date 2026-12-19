@@ -468,8 +468,12 @@
     var k = el.getAttribute("data-k"); if (!T[k]) return;
     var r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
     b.innerHTML = "<b>" + T[k][0] + "</b>" + T[k][1];
-    var x = r.left - wr.left + r.width / 2; x = Math.max(115, Math.min(wr.width - 115, x));
-    b.style.left = x + "px"; b.hidden = false;
+    var x = r.left - wr.left + r.width / 2;
+    b.hidden = false;
+    /* balon ekran içinde kalır, ok her zaman yapının üstünü gösterir */
+    var bw = b.offsetWidth, sol = Math.max(8, Math.min(wr.width - bw - 8, x - bw / 2));
+    b.style.left = sol + "px";
+    b.style.setProperty("--ok", Math.max(12, Math.min(bw - 12, x - sol)) + "px");
     /* üstte yer yoksa (balon başlık çubuğunun altına girecekse) yapının altına aç */
     var ust = r.top - wr.top - 8, h = b.offsetHeight, bar = document.querySelector("header");
     var barAlt = bar ? bar.getBoundingClientRect().bottom : 0;
