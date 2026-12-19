@@ -83,7 +83,7 @@ FOOT = """</main>
   </div>
   <div class="wrap altbilgi">
     <span class="kurum"><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><g fill="none" stroke="#7CC0EA" stroke-width="1.6" stroke-linecap="round"><path d="M1 3.5 Q4.25 0.5 7.5 3.5 T14 3.5 T20.5 3.5 T25 3"/><path d="M1 8 Q4.25 5 7.5 8 T14 8 T20.5 8 T25 7.5"/><path d="M1 12.5 Q4.25 9.5 7.5 12.5 T14 12.5 T20.5 12.5 T25 12"/></g></svg> Trabzon Kanuni Eğitim ve Araştırma Hastanesi</span>
-    <span>Hazırlayan: <strong>Dr. Çağdaş Aydın</strong></span>
+    <span><a href="anket/iletisim.php">İletişim</a> · Hazırlayan: <strong>Dr. Çağdaş Aydın</strong></span>
   </div>
 </footer>
 <script src="assets/site.js" defer></script>
@@ -277,6 +277,7 @@ PAGES["hakkinda.html"] = head("Hakkımızda · Trabzon Kanuni EAH Aile Hekimliğ
       <li><b>Mevzuat:</b> aile hekimliğini ilgilendiren kanun, yönetmelik ve genelgeler.</li>
       <li><b>Haftanın makaleleri:</b> Birinci basamağı ilgilendiren önemli çalışmalar, Türkçe özet ve şeffaf bir önem puanıyla.</li>
       <li><b>Araçlar:</b> Böbrek fonksiyonu, risk skorları, yaşlı değerlendirme ölçekleri ve aşı planlayıcı gibi klinik hesaplayıcılar.</li>
+      <li><b><a href="anket/">Anketler</a>:</b> aile hekimliği asistanlarına yönelik anketler. Hesabınızla giriş yapıp ankete katılabilir, kendi anketinizi oluşturup sonuçlarını izleyebilirsiniz. Yanıtlar kimlik bilgisi olmadan saklanır ve sonuçlar en az beş yanıt birikince gösterilir.</li>
     </ul>
 
     <h2>İçerik ilkeleri</h2>
@@ -295,6 +296,9 @@ PAGES["hakkinda.html"] = head("Hakkımızda · Trabzon Kanuni EAH Aile Hekimliğ
 
     <h2>Sorumluluk</h2>
     <p>Bu sitedeki bilgiler hekim ve sağlık çalışanlarına yöneliktir; tanı ve tedavi kararı, hastayı değerlendiren hekime aittir. Hata ya da eksik fark ederseniz klinik asistanlarına bildirmeniz, sitenin doğruluğunu korumamıza yardım eder.</p>
+
+    <h2>İletişim</h2>
+    <p>Soru, düzeltme önerisi ya da iş birliği için <a href="anket/iletisim.php">mesaj kutusunu</a> kullanabilirsiniz. Mesaj yazmak için anket hesabıyla (ya da Kanuni EAH hesabıyla) giriş yapmanız gerekir; yanıt aynı kutuda görünür.</p>
   </div>
 </div>
 """ % ORG + FOOT
@@ -376,6 +380,7 @@ def egitim_yaz(ad, html):
     os.makedirs("egitim", exist_ok=True)
     yol = "egitim/" + ad
     html = re.sub(r'\n  <div class="wrap notlar">.*?\n  </div>', "", html, count=1, flags=re.S)
+    html = html.replace('<a href="anket/iletisim.php">İletişim</a> · ', "")  # Eğitim bölümü dış mesaj kutusuna bağlanmaz
     yeni = alt_klasor(html.replace("{extra}", "")).replace("../dl.php", "dl.php").replace("../dosyalar.php", "dosyalar.php").replace("../?", "?")
     if os.path.exists(yol):
         eski = open(yol, encoding="utf-8").read()
