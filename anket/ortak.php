@@ -20,6 +20,8 @@ define('UYE_DOSYA', ANKET_VERI . '/.htuyeler.php');
 
 const ANKET_SITE = 'https://kanuniah.tr';
 const ANKET_GONDEREN = 'bildirim@kanuniah.tr';
+// Anket onay sırasını yöneten Kanuni EAH Eğitim kullanıcı adları (küçük harfle); ana yönetici hesabı zaten yöneticidir.
+const ANKET_YONETICI_HESAPLARI = ['kanuniadmin'];
 const SIFRE_ENAZ = 8;
 const SIFRE_ENCOK = 72;          // bcrypt 72 bayttan sonrasını yok sayar
 const GIRIS_DENEME = 5;          // bu kadar yanlış şifreden sonra hesap kısa süre kilitlenir
@@ -250,7 +252,10 @@ function kanuni_giris($ad, $sifre) {
     return $u;
 }
 // Hoca ve yönetici hesapları asistan değildir; asistanlık başlangıcı onlardan istenmez.
-function asistan_degil($u) { return in_array($u['kanuni_yetki'] ?? '', ['admin', 'hoca'], true); }
+function asistan_degil($u) {
+    return in_array($u['kanuni_yetki'] ?? '', ['admin', 'hoca'], true)
+        || (($u['kaynak'] ?? '') === 'kanuni' && in_array(kucuk($u['kanuni_ad'] ?? ''), ANKET_YONETICI_HESAPLARI, true));
+}
 function profil_eksik($u) { return !asistan_degil($u) && !baslangic_gecerli($u['baslangic'] ?? ''); }
 
 // ---- Oturum ----

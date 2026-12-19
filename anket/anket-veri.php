@@ -131,7 +131,12 @@ function anket_denetle(array $g) {
 }
 
 // ---- Yetki ve hedefleme ----
-function site_yoneticisi($u) { return ($u['kanuni_yetki'] ?? '') === 'admin'; }
+// Anket yöneticisi (onay sırası, bütün sonuçlar): Eğitim'in ana yönetici hesabı, hocalar
+// ve ANKET_YONETICI_HESAPLARI'ndaki Kanuni kullanıcı adları.
+function site_yoneticisi($u) {
+    if (in_array($u['kanuni_yetki'] ?? '', ['admin', 'hoca'], true)) return true;
+    return ($u['kaynak'] ?? '') === 'kanuni' && in_array(kucuk($u['kanuni_ad'] ?? ''), ANKET_YONETICI_HESAPLARI, true);
+}
 function anket_sahibi($u, $a) { return $u && $a && ($a['sahip'] ?? '') === $u['id']; }
 // Sonuçları görebilir mi (sahibi ya da site yöneticisi)
 function anket_yetkili($u, $a) { return anket_sahibi($u, $a) || site_yoneticisi($u); }
