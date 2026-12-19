@@ -695,3 +695,4 @@ details.sil form.giris{margin:12px 0}
 .page-head a.chip{color:var(--bordo);background:#fff;border-color:#fff}
 .page-head a.chip:hover{background:var(--pine-soft)}
 footer.site .altbilgi a{color:var(--acik-metin)}
+fieldset.gf-aktar{background:var(--sunk)}
