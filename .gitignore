@@ -3,4 +3,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 egitim/.ht*.php
+anket/.ht*.php
 egitim/tezdepo/
