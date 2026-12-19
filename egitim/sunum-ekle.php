@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $ayni = ($x['sha1'] ?? null) ? $x['sha1'] === $sha : (filesize($p) === $boy && sha1_file($p) === $sha);
                 if ($ayni) { $hata[] = "Bu dosya kütüphanede zaten var: \"$x[title]\" ($x[topic])."; break; }
                 if (katla($x['presenter'] ?? '') === katla($sunan) && katla($x['title']) === katla($baslik)) {
-                    $hata[] = "\"$baslik\" başlıklı, $sunan tarafından sunulan bir kayıt zaten var. Yeni sürümü eklemek için yöneticiye yazın."; break;
+                    $hata[] = "\"$baslik\" başlıklı, $sunan tarafından sunulan bir kayıt zaten var. Yeni sürümü kütüphanede o sunumun yanındaki "Yeni sürüm" bağlantısıyla yükleyin."; break;
                 }
             }
         }

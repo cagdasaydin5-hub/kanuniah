@@ -2,6 +2,9 @@
 (function () {
   "use strict";
   var KOK = "Kütüphane/";
+  // "Yeni sürüm": asistan kendi türlerini değiştirebilir (silemez); hoca sunumu ve rehber yalnızca yöneticide.
+  var YONETICI = (document.getElementById("kutuphane") || { dataset: {} }).dataset.yonetici === "1";
+  var DEGISIR = { "Seminer": 1, "Makale Sunumu": 1, "Olgu Sunumu": 1, "ASM Sunumu": 1 };
   var ES = {
     ht: "hipertansiyon", tansiyon: "hipertansiyon", kb: "kan basinci",
     dm: "diyabet", seker: "diyabet", diabet: "diyabet", oad: "antidiyabetik",
@@ -120,6 +123,10 @@
     m.appendChild(el("span", "kitap-bilgi", bilgi.join(" · ")));
     var i = el("a", "kitap-indir", "İndir"); i.href = href(x.path, true);
     m.appendChild(i);
+    if (YONETICI || DEGISIR[x.type]) {
+      var d = el("a", "kitap-degis", "Yeni sürüm"); d.href = "sunum-degistir.php?p=" + encodeURIComponent(x.path);
+      d.title = "Bu sunumun güncel dosyasını yükle"; m.appendChild(d);
+    }
     a.appendChild(m);
     if (x.article && x.article.title) {
       var k = el("div", "meta kunye");

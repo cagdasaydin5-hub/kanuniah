@@ -1,0 +1,39 @@
+--- a/index.html
++++ b/index.html
+@@ -54,7 +54,7 @@
+   <section class="hero">
+     <div class="hero-ust">
+       <h1>Aile Hekimliği Kliniği</h1>
+-      <span class="koordinat">41.00° K / 39.72° D</span>
++      <a class="koordinat" href="https://www.google.com/maps/search/?api=1&amp;query=40.95542454528548,39.82075982512488" target="_blank" rel="noopener" title="Google Haritalar'da aç">40.96° K / 39.82° D</a>
+     </div>
+     <p class="denetim">Son denetim: <b id="checked"></b></p>
+     <div class="siluet" style="position:relative">
+--- a/assets/site.css
++++ b/assets/site.css
+@@ -553,3 +553,9 @@
+ /* siluet her genişlikte kenardan kenara; çok geniş ekranda yükseklik sınırlı, üstten kırpılır */
+ .siluet{width:100vw;margin-inline:calc(50% - 50vw)}
+ .siluet svg{height:min(calc(100vw * 150 / 680),320px)}
++/* koordinat Google Haritalar bağlantısı */
++a.koordinat{text-decoration:none}
++a.koordinat:hover,a.koordinat:focus-visible{text-decoration:underline;text-underline-offset:3px}
++/* balon yapının altına açıldığında ok yukarıyı gösterir */
++.siluet .balon.alt{transform:translate(-50%,0)}
++.siluet .balon.alt:after{bottom:auto;top:-6px;border-top:0;border-bottom:6px solid #7CC0EA}
+--- a/assets/site.js
++++ b/assets/site.js
+@@ -469,7 +469,12 @@
+     var r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
+     b.innerHTML = "<b>" + T[k][0] + "</b>" + T[k][1];
+     var x = r.left - wr.left + r.width / 2; x = Math.max(115, Math.min(wr.width - 115, x));
+-    b.style.left = x + "px"; b.style.top = (r.top - wr.top - 8) + "px"; b.hidden = false;
++    b.style.left = x + "px"; b.hidden = false;
++    /* üstte yer yoksa (balon başlık çubuğunun altına girecekse) yapının altına aç */
++    var ust = r.top - wr.top - 8, h = b.offsetHeight, bar = document.querySelector("header");
++    var barAlt = bar ? bar.getBoundingClientRect().bottom : 0;
++    if (r.top - 8 - h < barAlt + 8) { b.classList.add("alt"); b.style.top = (r.bottom - wr.top + 8) + "px"; }
++    else { b.classList.remove("alt"); b.style.top = ust + "px"; }
+   }
+   function hide() { b.hidden = true; }
+   w.querySelectorAll(".hz").forEach(function (z) {
