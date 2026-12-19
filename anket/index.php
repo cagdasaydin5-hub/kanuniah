@@ -78,7 +78,7 @@ if ($u) {
     sayfa('Anketler', '
 <div class="page-head"><div class="eyebrow">Aile hekimliği asistanları</div><h1>Anketler</h1>
 <p class="lede">' . $kim . '</p>
-<p class="chips"><a class="chip" href="profil.php">Profil</a> <a class="chip" href="./?cikis=1">Çıkış</a></p></div>
+<p class="chips"><a class="chip" href="kilavuz.php">Kullanma kılavuzu</a> <a class="chip" href="profil.php">Profil</a> <a class="chip" href="./?cikis=1">Çıkış</a></p></div>
 ' . kutu_tamam(flas_al()) . '<div class="anket-bolum">' . $bolum1 . $bolum2 . $bolum3 . '</div>');
 }
 
@@ -96,4 +96,5 @@ sayfa('Giriş', '
   ' . $tekrar . '
   <p class="sub" style="font-size:14px">Kanuni EAH asistanları Eğitim kullanıcı adı ve şifresiyle girer.</p>
   <p class="sub" style="font-size:14px"><a href="kayit.php">Hesap aç</a> · <a href="sifre.php">Şifremi unuttum</a></p>
+  <p class="sub" style="font-size:14px"><a href="kilavuz.php">Kullanma kılavuzu</a></p>
 </form>');
