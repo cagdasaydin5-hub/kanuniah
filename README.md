@@ -232,6 +232,19 @@ Tıpta ve Diş Hekimliğinde Uzmanlık Eğitimi Yönetmeliği Md. 17/2-d, 19, 20
 - Herkesi bir kerede çıkarmak için sunucuda `egitim/.htkalici.php` silinir.
 - O sırada açık olan PHP oturumu şifre değişiminden etkilenmez; kullanılmadığında ~24 dk içinde biter.
 
+## Anket hesabı (`anket/`)
+
+Türkiye'deki aile hekimliği asistanlarına açık anket bölümünün ilk adımı: hesap açma ve giriş. Anket açma/doldurma sonraki adımda.
+
+- **Kayıt** (`kayit.php`): ad soyad, e-posta, şifre (8–72), kurum, kurum türü, il, asistanlığa başlama ayı, "aile hekimliği asistanıyım" beyanı, aydınlatma onayı. Hesap e-posta bağlantısına tıklanınca açılır (`dogrula.php`, 48 saat). Kurumsal e-posta (saglik.gov.tr, .edu.tr) zorunlu değil; kullananın yanında işaret çıkar. Bot önlemi: görünmez alan + 3 saniyeden hızlı gönderim reddi.
+- **Giriş** (`index.php`): e-posta + şifre. Kanuni EAH Eğitim hesapları kayıt olmadan Eğitim kullanıcı adı ve şifresiyle girer; ilk girişte üye kaydı açılır ve asistanlık başlangıcı sorulur (hoca/admin'den sorulmaz). Ortak asistan hesabı giremez. 5 yanlış şifreden sonra hesap 15 dakika kilitlenir.
+- **Şifremi unuttum** (`sifre.php`): 2 saat geçerli bağlantı; yanıttan hesabın var olup olmadığı anlaşılmaz. Aynı hesaba iki e-posta arasında en az 2 dakika.
+- **Profil** (`profil.php`): kurum, kurum türü, il, başlangıç ayı (ileride anket hedeflemesi için).
+- **Veri:** `anket/.htuyeler.php` (sunucuda, depoda yok, 0600; ilk satır PHP çıkışı, sonrası JSON). Şifre özeti, doğrulama/yenileme belirteçlerinin yalnızca özeti tutulur. IP kaydedilmez. Oturum çerezi `kah_anket`, path `/anket/`; Eğitim oturumundan ayrıdır. Service worker `/anket/`'i önbelleğe almaz.
+- **E-posta:** PHP `mail()`, gönderen `bildirim@kanuniah.tr` (`ANKET_GONDEREN`). Sunucuda bu adresin (ya da alan adının SPF kaydının) gönderime izin verdiği denetlenmeli; yoksa e-postalar istenmeyen klasörüne düşer.
+- **Aydınlatma metni:** `aydinlatma.php` (KVKK md. 10).
+- **Test:** `php tests/test_anket.php` (geçici klasörde sahte üye ve Kanuni hesaplarıyla).
+
 ## Akademik program (`egitim/akademik.php`)
 
 - Kliniğin haftalık seminer, makale ve olgu sunumu takvimi; yalnızca giriş yapanlara açık. Arama, dönem (gelecek/geçmiş/tümü) ve kişi süzgeci tarayıcıda yapılır (`assets/akademik.js`); seçilen kişi tarayıcıda hatırlanır.
