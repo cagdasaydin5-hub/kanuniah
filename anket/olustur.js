@@ -20,6 +20,16 @@
     return x;
   }
 
+  var IPUCU = {
+    tek: "Katılımcı seçeneklerden yalnızca birini işaretler. Sonuçta her seçeneğin sayısı ve yüzdesi çıkar. Örnek: \u201cKaçıncı yıl asistanısınız?\u201d (2\u201320 seçenek)",
+    coklu: "Katılımcı birden fazla seçenek işaretleyebilir. Sonuçta her seçeneğin kaç kişi tarafından işaretlendiği çıkar. Örnek: \u201cHangi rotasyonları yaptınız?\u201d (2\u201320 seçenek)",
+    olcek: "Katılımcı 1\u20135 arasında puan verir; seçenek yazmazsınız. Aşağıya 1 ve 5 için kısa etiket yazabilirsiniz. Sonuçta dağılım ve ortalama çıkar. Örnek: \u201cEğitimden memnuniyetiniz?\u201d",
+    kisa: "Tek satırlık serbest yanıt (en çok 200 karakter). Sonuçta yanıtlar liste olarak görünür. Örnek: \u201cÇalıştığınız ilçe?\u201d",
+    uzun: "Paragraf yazılabilen serbest yanıt (en çok 2000 karakter). Sonuçta yanıtlar liste olarak görünür. Örnek: \u201cÖnerileriniz neler?\u201d",
+    sayi: "Yalnızca sayı girilir. Sonuçta ortalama, ortanca, en az ve en çok değer çıkar. Örnek: \u201cAyda kaç nöbet tutuyorsunuz?\u201d"
+  };
+  var GENEL_IPUCU = "Zorunlu işaretli soru boş bırakılıp gönderilemez. \u2191 \u2193 soruyu yukarı ya da aşağı taşır; Kopyala aynı sorudan bir tane daha oluşturur.";
+
   function oku() {
     // Ekrandaki kartlardan güncel soru listesini çıkarır
     sorular = Array.prototype.map.call(liste.querySelectorAll(".soru-kart"), function (k) {
@@ -65,6 +75,7 @@
       var kart = el("div", { "class": "soru-kart" }, [
         el("div", { "class": "soru-ust" }, [el("b", { text: (i + 1) + "." }), tur,
           el("label", { "class": "onay" }, [el("input", { type: "checkbox", "data-a": "zorunlu", checked: s.zorunlu }), document.createTextNode(" Zorunlu")])]),
+        el("small", { "class": "muted soru-ipucu", text: IPUCU[s.tur] || "" }),
         metin, ek,
         el("div", { "class": "chips" }, [
           dugme("↑", (i + 1) + ". soruyu yukarı al", function () { sorular.splice(i - 1, 0, sorular.splice(i, 1)[0]); }, i === 0),
@@ -75,7 +86,8 @@
       ]);
       liste.appendChild(kart);
     });
-    if (odak) { var son = liste.querySelector(".soru-kart:last-child [data-a=metin]"); if (son) son.focus(); }
+    if (sorular.length) liste.appendChild(el("p", { "class": "muted soru-ipucu", text: GENEL_IPUCU }));
+    if (odak) { var kk = liste.querySelectorAll(".soru-kart"); var son = kk.length ? kk[kk.length - 1].querySelector("[data-a=metin]") : null; if (son) son.focus(); }
   }
 
   document.getElementById("soru-ekle").addEventListener("click", function () {

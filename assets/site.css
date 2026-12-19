@@ -664,6 +664,7 @@ form.anket-form{max-width:720px}
 .soru-ust{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .soru-kart label{display:grid;gap:4px}
 .soru-ust label.onay{display:flex}
+.soru-ipucu{font-size:13px;line-height:1.45;margin:0}
 .olcek-uclar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .anket-doldur,.onizleme{max-width:720px;margin:16px 0}
 .anket-doldur fieldset.soru legend{font-size:15.5px}

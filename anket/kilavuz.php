@@ -38,7 +38,7 @@ sayfa('Kullanma kılavuzu', '
 <li>Ana sayfada <b>Yeni anket</b>e basın. Başlık (5–120 karakter) ve isteğe bağlı açıklama yazın: amaç, kimin yürüttüğü, tahmini süre, etik kurul bilgisi.</li>
 <li><b>Kimler doldurabilir</b> bölümünden seçin (aşağıda anlatılıyor). Hesaplı ankette hedef kitleyi asistanlık yılı, kurum türü ve ile göre daraltabilirsiniz; hiçbiri işaretli değilse herkes görür.</li>
 <li>İsterseniz <b>son gün</b> koyun; o günden sonra anket kapanır.</li>
-<li><b>Sorular</b> bölümünde "+ Soru ekle" ile soru ekleyin (en çok 50). Türler: tek seçim, çoklu seçim (2–20 seçenek), ölçek (1–5, uçlara etiket yazılabilir), kısa metin, uzun metin, sayı. Her soruyu zorunlu yapabilirsiniz.</li>
+<li><b>Sorular</b> bölümünde "+ Soru ekle" ile soru ekleyin (en çok 50). Türler: tek seçim, çoklu seçim (2–20 seçenek), ölçek (1–5, uçlara etiket yazılabilir), kısa metin, uzun metin, sayı. Her soruyu zorunlu yapabilirsiniz. Soru türünü seçince kartta o türü anlatan kısa bir ipucu çıkar; oklar soruyu taşır, Kopyala aynı sorudan bir tane daha oluşturur.</li>
 <li><b>Google Form\'dan aktar:</b> herkese açık bir Google Form bağlantısını yapıştırıp "Soruları getir"e basarsanız sorular forma dolar; kaydetmeden önce düzenlersiniz. Yalnızca sorular gelir, yanıtlar gelmez. Giriş isteyen (kuruma kısıtlı) formlar okunamaz; tablo ve dosya yükleme soruları aktarılmaz, atlananlar ekranda listelenir.</li>
 <li><b>Taslağı kaydet</b> ile sonra devam edebilirsiniz. Hazırsanız <b>Onaya gönder</b>e basın.</li>
 </ol>
