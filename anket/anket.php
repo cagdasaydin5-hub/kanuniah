@@ -55,8 +55,20 @@ if ($sahip && $durum === 'onayda') $islemler .= $dugme('geri_cek', 'Onaydan geri
 if (($sahip || $yonetici) && $durum === 'yayinda') $islemler .= $dugme('kapat', 'Anketi kapat') . ' ';
 if ($sahip && $durum === 'kapali' && !anket_suresi_doldu($a)) $islemler .= $dugme('ac', 'Yeniden aç') . ' ';
 if (in_array($durum, ['yayinda', 'kapali'], true)) $islemler .= '<a class="chip" href="sonuc.php?a=' . e($a['id']) . '">Sonuçlar</a> ';
-if ($durum === 'yayinda' && !anket_suresi_doldu($a)) $islemler .= '<a class="chip" href="doldur.php?a=' . e($a['id']) . '">Doldurma bağlantısı</a> ';
 
+// Paylaşma: yayındaki anketin doğrudan bağlantısı (giriş yapmamış kişi girişten sonra ankete gelir)
+$paylas = '';
+if ($durum === 'yayinda' && !anket_suresi_doldu($a)) {
+    $adres = anket_paylas_adresi($a);
+    $paylas = '<div class="paylas"><h2>Paylaş</h2><p class="sub">Bu bağlantıyı asistanlara gönderin. Açan kişi giriş yapınca (hesabı yoksa açınca) doğrudan ankete gelir; anketi yalnızca hedef kitlesindekiler doldurabilir.</p>'
+        . '<div class="paylas-satir"><input type="text" id="paylas-adres" value="' . e($adres) . '" readonly aria-label="Anket bağlantısı">'
+        . '<button type="button" class="chip" id="paylas-kopyala">Kopyala</button>'
+        . '<a class="chip" href="https://wa.me/?text=' . rawurlencode($a['baslik'] . ' ' . $adres) . '" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></div>'
+        . '<script>(function(){var i=document.getElementById("paylas-adres"),b=document.getElementById("paylas-kopyala");'
+        . 'i.addEventListener("focus",function(){i.select();});'
+        . 'b.addEventListener("click",function(){var y=function(){b.textContent="Kopyalandı";setTimeout(function(){b.textContent="Kopyala";},2000);};'
+        . 'if(navigator.clipboard){navigator.clipboard.writeText(i.value).then(y,function(){i.select();document.execCommand("copy");y();});}else{i.select();document.execCommand("copy");y();}});})();</script>';
+}
 $onay = '';
 if ($yonetici && $durum === 'onayda')
     $onay = '<form method="post" class="giris genis onay-kutu" action="anket.php?a=' . e($a['id']) . '">' . csrf_alan()
@@ -78,7 +90,7 @@ sayfa($a['baslik'], '
     . ($durum === 'reddedildi' && !empty($a['ret_neden']) ? '<p class="callout"><b>Yöneticinin notu:</b> ' . nl2br(e($a['ret_neden'])) . '</p>' : '')
     . $bilgi
     . ($islemler !== '' ? '<form method="post" class="chips" action="anket.php?a=' . e($a['id']) . '">' . csrf_alan() . $islemler . '</form>' : '')
-    . $onay . '
+    . $onay . $paylas . '
 <h2>Önizleme</h2>
 <div class="giris genis anket-doldur onizleme">'
     . ($a['aciklama'] !== '' ? '<p class="sub">' . nl2br(e($a['aciklama'])) . '</p>' : '')

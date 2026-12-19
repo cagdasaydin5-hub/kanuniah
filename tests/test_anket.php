@@ -184,4 +184,12 @@ ok(!google_form_adresi_gecerli('http://docs.google.com/forms/x') && !google_form
    && !google_form_adresi_gecerli('https://evil.com/forms/x') && !google_form_adresi_gecerli('https://docs.google.com.evil.com/forms/x'), 'Başka adresler reddedilir');
 ok(google_form_getir('https://127.0.0.1/forms/')[0] === null, 'Yerel adrese istek atılmaz');
 
+// Paylaşılan bağlantıdan girişe dönüş
+$_SERVER['SCRIPT_FILENAME'] = '/x/doldur.php'; $_GET['a'] = 'abcdef0123';
+donus_kaydet(); ok(donus_al() === 'doldur.php?a=abcdef0123' && donus_al() === './', 'Girişten sonra paylaşılan ankete dönülür, bir kez');
+$_GET['a'] = '../evil'; donus_kaydet(); ok(donus_al() === './', 'Geçersiz dönüş adresi kaydedilmez');
+$_SESSION['donus'] = 'https://evil.com/'; ok(donus_al() === './', 'Dış adrese dönülmez');
+$_SERVER['SCRIPT_FILENAME'] = __FILE__; unset($_GET['a']);
+ok(anket_paylas_adresi(['id' => 'abcdef0123']) === 'https://kanuniah.tr/anket/doldur.php?a=abcdef0123', 'Paylaşma adresi');
+
 echo "anket: tüm testler geçti\n";

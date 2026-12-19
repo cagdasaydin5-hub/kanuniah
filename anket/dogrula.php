@@ -8,7 +8,7 @@ if ($u && !empty($u['dogrulandi'])) { header('Location: ./'); exit; }
 if ($u && belirtec_dogru($u, 'dogrula', $_GET['k'] ?? '')) {
     $u = uye_guncelle($id, ['dogrulandi' => time(), 'dogrula_ozet' => null, 'dogrula_son' => null]);
     oturum_ac($u);
-    header('Location: ' . (profil_eksik($u) ? 'profil.php' : './'));
+    header('Location: ' . (profil_eksik($u) ? 'profil.php' : donus_al()));
     exit;
 }
 sayfa('Bağlantı geçersiz', '
