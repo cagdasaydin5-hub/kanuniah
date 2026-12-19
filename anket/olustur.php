@@ -58,6 +58,8 @@ $kutular = function ($ad, $liste, $secili, $anahtar = false) {
 };
 $alan = function ($ad) use ($hata) { return isset($hata[$ad]) ? '<small class="alan-hata">' . e($hata[$ad]) . '</small>' : ''; };
 $iller_secili = $hd['iller'] ?? [];
+// Yeni ankette hiçbir erişim seçeneği önceden işaretli gelmez (hedef kitle bölümü yalnızca "hesabı olan asistanlar" seçilince açılır).
+$erisim = $d['erisim'] ?? ($a ? 'uye' : '');
 
 // Google Form aktarma alanı ana formun içinde durur ama ayrı forma (gf-form) gönderir.
 $google = $a ? '' : '
@@ -81,9 +83,9 @@ sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
   <label>Başlık<input name="baslik" type="text" maxlength="120" value="' . e($d['baslik']) . '" required>' . $alan('baslik') . '</label>
   <label>Açıklama <small class="muted">Amaç, kimin yürüttüğü, tahmini süre, etik kurul bilgisi</small><textarea name="aciklama" rows="4" maxlength="1500">' . e($d['aciklama']) . '</textarea>' . $alan('aciklama') . '</label>
   <fieldset class="erisim"><legend>Kimler doldurabilir</legend>
-    <label class="onay"><input type="radio" name="erisim" value="uye"' . (($d['erisim'] ?? 'uye') !== 'herkes' ? ' checked' : '') . '> <span><b>Hesabı olan asistanlar</b><br><small class="muted">Ne için: Asistanlara yönelik anketler. Hedef kitleye (yıl, kurum türü, il) göre listede görünür.</small><br><small class="erisim-dikkat"><b>Dikkat:</b> Herkes yalnızca bir kez doldurur; en güvenilir seçenek. Doldurmak için hesap gerekir, hesabı olmayan kişiler katılamaz.</small></span></label>
-    <label class="onay"><input type="radio" name="erisim" value="herkes"' . (($d['erisim'] ?? '') === 'herkes' ? ' checked' : '') . '> <span><b>Hesapsız, tek ortak bağlantı</b><br><small class="muted">Ne için: Hesabı olmayan kişiler (sahadaki aile hekimleri gibi) ve hızlı, kesin sonuç gerektirmeyen anketler.</small><br><small class="erisim-dikkat"><b>Dikkat:</b> Bağlantı kimseyle sınırlı değildir; paylaşılan her yere yayılabilir. Tekrar doldurma yalnızca tarayıcı çerezine bağlıdır: başka tarayıcı ya da gizli pencereyle yeniden doldurulabilir, bu yüzden sonuçlar daha az güvenilirdir. Hedef kitle seçimi uygulanmaz.</small></span></label>
-    <label class="onay"><input type="radio" name="erisim" value="davet"' . (($d['erisim'] ?? '') === 'davet' ? ' checked' : '') . '> <span><b>Hesapsız, kişiye özel tek kullanımlık bağlantılar</b><br><small class="muted">Ne için: Hesapsız ama her kişinin tam bir kez dolduracağı anketler.</small><br><small class="erisim-dikkat"><b>Dikkat:</b> Anket sayfasından bağlantı üretirsiniz; her kişiye ayrı bağlantıyı tek tek siz göndermelisiniz. Bir bağlantı bir kez çalışır, bağlantı ele geçirilirse yanıt o kişi yerine verilebilir. Hedef kitle seçimi uygulanmaz.</small></span></label>
+    <label class="onay"><input type="radio" name="erisim" value="uye" required' . ($erisim === 'uye' ? ' checked' : '') . '> <span><b>Hesabı olan asistanlar</b><br><small class="muted">Ne için: Asistanlara yönelik anketler. Hedef kitleye (yıl, kurum türü, il) göre listede görünür.</small><br><small class="erisim-dikkat"><b>Dikkat:</b> Herkes yalnızca bir kez doldurur; en güvenilir seçenek. Doldurmak için hesap gerekir, hesabı olmayan kişiler katılamaz.</small></span></label>
+    <label class="onay"><input type="radio" name="erisim" value="herkes"' . ($erisim === 'herkes' ? ' checked' : '') . '> <span><b>Hesapsız, tek ortak bağlantı</b><br><small class="muted">Ne için: Hesabı olmayan kişiler (sahadaki aile hekimleri gibi) ve hızlı, kesin sonuç gerektirmeyen anketler.</small><br><small class="erisim-dikkat"><b>Dikkat:</b> Bağlantı kimseyle sınırlı değildir; paylaşılan her yere yayılabilir. Tekrar doldurma yalnızca tarayıcı çerezine bağlıdır: başka tarayıcı ya da gizli pencereyle yeniden doldurulabilir, bu yüzden sonuçlar daha az güvenilirdir. Hedef kitle seçimi uygulanmaz.</small></span></label>
+    <label class="onay"><input type="radio" name="erisim" value="davet"' . ($erisim === 'davet' ? ' checked' : '') . '> <span><b>Hesapsız, kişiye özel tek kullanımlık bağlantılar</b><br><small class="muted">Ne için: Hesapsız ama her kişinin tam bir kez dolduracağı anketler.</small><br><small class="erisim-dikkat"><b>Dikkat:</b> Anket sayfasından bağlantı üretirsiniz; her kişiye ayrı bağlantıyı tek tek siz göndermelisiniz. Bir bağlantı bir kez çalışır, bağlantı ele geçirilirse yanıt o kişi yerine verilebilir. Hedef kitle seçimi uygulanmaz.</small></span></label>
   </fieldset>
   <fieldset class="hedef"><legend>Hedef kitle <small class="muted">Hiçbiri işaretli değilse herkes</small></legend>
     <div class="kutular"><b>Asistanlık yılı</b>' . $kutular('yillar', ASISTANLIK_YILLARI, $hd['yillar'] ?? [], true) . '</div>
@@ -105,5 +107,5 @@ sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
 </form>
 <script>window.SORU_TURLERI = ' . json_encode(SORU_TURLERI, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';</script>
 <script src="olustur.js"></script>
-<script>(function(){var h=document.querySelector("fieldset.hedef");function g(){var r=document.querySelector("input[name=erisim]:checked");h.style.display=(r&&r.value!=="uye")?"none":"";}
+<script>(function(){var h=document.querySelector("fieldset.hedef");function g(){var r=document.querySelector("input[name=erisim]:checked");h.style.display=(r&&r.value==="uye")?"":"none";}
 Array.prototype.forEach.call(document.querySelectorAll("input[name=erisim]"),function(x){x.addEventListener("change",g);});g();})();</script>');
