@@ -76,4 +76,78 @@ $GLOBALS['anket_giden'] = [];
 uye_guncelle($u['id'], ['posta_t' => null]);
 ok(sifirlama_gonder(uye_al($u['id'])) === true && str_contains($GLOBALS['anket_giden'][0][2], '/anket/sifre.php?u='), 'Şifre yenileme bağlantısı');
 
+// ---- Anketler ----
+$taslak = ['baslik' => 'Tükenmişlik anketi', 'aciklama' => "Kısa bir anket.\r\nTeşekkürler.", 'yillar' => ['1', '2'], 'kurum_turleri' => [], 'iller' => ['Trabzon', 'Atlantis'],
+    'bitis' => '', 'sorular' => json_encode([
+        ['tur' => 'tek', 'metin' => 'Cinsiyet', 'zorunlu' => true, 'secenekler' => ['Kadın', 'Erkek', 'Kadın', ' ']],
+        ['tur' => 'coklu', 'metin' => 'Hangi rotasyonlar?', 'secenekler' => ['Dahiliye', 'Pediatri', 'Kadın doğum']],
+        ['tur' => 'olcek', 'metin' => 'Ne kadar yorgunsunuz?', 'zorunlu' => true, 'sol' => 'Hiç', 'sag' => 'Çok'],
+        ['tur' => 'sayi', 'metin' => 'Haftalık nöbet sayısı'],
+        ['tur' => 'uzun', 'metin' => 'Eklemek istedikleriniz'],
+    ], JSON_UNESCAPED_UNICODE)];
+[$h, $t] = anket_denetle($taslak);
+ok($h === [], 'Geçerli anket hatasız: ' . json_encode($h, JSON_UNESCAPED_UNICODE));
+ok($t['sorular'][0]['secenekler'] === ['Kadın', 'Erkek'] && $t['sorular'][0]['id'] === 's1', 'Seçenekler tekilleşir, boşlar atılır');
+ok($t['hedef']['iller'] === ['Trabzon'] && $t['hedef']['yillar'] === [1, 2] && $t['aciklama'] === "Kısa bir anket.\nTeşekkürler.", 'Hedef ve açıklama temizlenir');
+[$h] = anket_denetle(['sorular' => '[]'] + $taslak); ok(isset($h['sorular']), 'Sorusuz anket reddedilir');
+[$h] = anket_denetle(['sorular' => json_encode([['tur' => 'tek', 'metin' => 'Tek seçenekli', 'secenekler' => ['A']]])] + $taslak); ok(isset($h['sorular']), 'Tek seçenekli soru reddedilir');
+[$h] = anket_denetle(['sorular' => json_encode([['tur' => 'yok', 'metin' => 'Tür yok']])] + $taslak); ok(isset($h['sorular']), 'Bilinmeyen tür reddedilir');
+[$h] = anket_denetle(['bitis' => '2000-01-01'] + $taslak); ok(isset($h['bitis']), 'Geçmiş son gün reddedilir');
+[$h, $t2] = anket_denetle(['yillar' => [1, 2, 3, 4]] + $taslak); ok($t2['hedef']['yillar'] === [], 'Bütün yıllar seçiliyse kısıt yok');
+
+$an = anket_ekle($t + ['sahip' => $u['id'], 'durum' => 'yayinda', 'olusturma' => time(), 'yanit' => 0]);
+ok(anket_gecerli_id($an['id']) && anket_al($an['id'])['baslik'] === 'Tükenmişlik anketi', 'Anket eklenir');
+ok(strpos(file_get_contents(ANKET_DOSYA), "<?php exit; ?>\n") === 0, 'Anket dosyası PHP olarak çalıştırılınca boş döner');
+ok(anket_al('../../etc') === null, 'Geçersiz kimlik reddedilir');
+
+// Hedefleme: Ayşe 2025-03 başladı, Trabzon, EAH
+$ayse = uye_al($u['id']);
+$yil = asistanlik_yili($ayse['baslangic']);
+ok(in_array($yil, [1, 2], true), 'Ayşe 1. ya da 2. yılda');
+ok(hedef_disi($ayse, $an) === null && doldurabilir($ayse, $an), 'Hedef kitledeki asistan doldurabilir');
+ok(hedef_disi(['il' => 'Rize'] + $ayse, $an) !== null, 'Başka ildeki asistan dışarıda');
+ok(hedef_disi(['baslangic' => '2015-01'] + $ayse, $an) !== null, '4. yıl ve üstü bu ankette dışarıda');
+ok(hedef_disi(uye_al(kanuni_uye_id('hoca.b')), $an) !== null, 'Hoca doldurmaz');
+ok(!doldurabilir($ayse, ['durum' => 'onayda'] + $an) && !doldurabilir($ayse, ['bitis' => '2000-01-01'] + $an), 'Onaydaki ya da süresi dolan doldurulamaz');
+
+// Yanıt denetimi
+[$h] = yanit_denetle($an, []); ok(isset($h['s1'], $h['s3']) && !isset($h['s2']), 'Zorunlu sorular boş bırakılamaz');
+[$h] = yanit_denetle($an, ['s1' => 'Diğer', 's3' => '7']); ok(isset($h['s1']) && isset($h['s3']), 'Seçenek dışı ve ölçek dışı değer reddedilir');
+[$h, $y] = yanit_denetle($an, ['s1' => 'Kadın', 's2' => ['Pediatri', 'Uydurma'], 's3' => '4', 's4' => '2,5', 's5' => '  ']);
+ok($h === [] && $y === ['s1' => 'Kadın', 's2' => ['Pediatri'], 's3' => 4, 's4' => 2.5], 'Yanıt temizlenir: ' . json_encode($y, JSON_UNESCAPED_UNICODE));
+[$h] = yanit_denetle($an, ['s1' => 'Kadın', 's3' => '3', 's4' => 'iki']); ok(isset($h['s4']), 'Sayı olmayan reddedilir');
+
+// Kaydetme: bir kez, kimliksiz
+ok(yanit_kaydet($u['id'], $an, $y) === true, 'Yanıt kaydedilir');
+ok(yanit_kaydet($u['id'], $an, $y) === 'dolduruldu', 'İkinci kez doldurulamaz');
+ok(doldurdu_mu(uye_al($u['id']), $an['id']) && !doldurabilir(uye_al($u['id']), anket_al($an['id'])), 'Üyede doldurdu işareti');
+$ham = file_get_contents(yanit_yolu($an['id']));
+ok(strpos($ham, "<?php exit; ?>\n") === 0 && strpos($ham, $u['id']) === false && strpos($ham, 'ayse') === false, 'Yanıt dosyasında kimlik yok');
+ok((int)anket_al($an['id'])['yanit'] === 1, 'Yanıt sayısı artar');
+for ($i = 0; $i < 5; $i++) {
+    $x = uye_ekle(['eposta' => "a$i@x.tr", 'ad' => "Asistan $i"]);
+    ok(yanit_kaydet($x['id'], $an, ['s1' => $i % 2 ? 'Erkek' : 'Kadın', 's3' => $i + 1, 's4' => $i, 's5' => "not $i"]) === true, "Yanıt $i");
+}
+$kap = anket_ekle(['durum' => 'kapali', 'sahip' => $u['id'], 'sorular' => $an['sorular'], 'hedef' => [], 'bitis' => '']);
+ok(yanit_kaydet($u['id'], $kap, $y) === 'kapali', 'Kapalı ankete yanıt yazılmaz');
+
+$yn = yanitlar($an['id']);
+ok(count($yn) === 6, '6 yanıt');
+$oz = sonuc_ozet($an, $yn);
+ok($oz['s1']['sayim'] === ['Kadın' => 4, 'Erkek' => 2], 'Tek seçim sayımı');
+ok($oz['s2']['n'] === 1 && $oz['s2']['sayim']['Pediatri'] === 1, 'Çoklu seçim sayımı');
+ok(abs($oz['s3']['ort'] - (4 + 1 + 2 + 3 + 4 + 5) / 6) < 1e-9 && $oz['s3']['sayim'][4] === 2, 'Ölçek ortalaması');
+ok($oz['s4']['ortanca'] == 2.25 && $oz['s4']['enaz'] == 0 && $oz['s4']['encok'] == 4, 'Sayı özeti');
+ok(count($oz['s5']['metinler']) === 5, 'Metin yanıtları');
+$csv = sonuc_csv($an, $yn);
+ok(strpos($csv, "\xEF\xBB\xBF") === 0 && substr_count($csv, "\n") === 7 && str_contains($csv, 'Hangi rotasyonlar?') && str_contains($csv, '2,5'), 'CSV');
+ok(!str_contains(sonuc_csv($an, [['s5' => '=HYPERLINK("x")']]), ';=HYP'), 'CSV formül saldırısı etkisiz');
+
+// Yetki
+ok(anket_yetkili($ayse, $an) && !anket_yetkili(uye_al(kanuni_uye_id('mehmet.k')), $an), 'Sonuçları yalnızca sahibi görür');
+ok(anket_yetkili(['id' => 'x', 'kanuni_yetki' => 'admin'], $an), 'Site yöneticisi görür');
+ok(str_contains(soru_alanlari($an, ['s1' => 'Erkek'], ['s3' => 'Bu soru zorunlu.']), 'value="Erkek" checked'), 'Form önceki yanıtı korur');
+anket_sil($an['id']);
+ok(anket_al($an['id']) === null && !is_file(yanit_yolu($an['id'])), 'Silinen anketin yanıtları da silinir');
+
 echo "anket: tüm testler geçti\n";

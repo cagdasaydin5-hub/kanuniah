@@ -1,6 +1,6 @@
 Options -Indexes
 DirectoryIndex index.php
-# ortak.php, sayfa çerçevesi ve .ht* veri dosyaları (üyeler) doğrudan erişime kapalıdır
-<FilesMatch "^(\.ht.*|ortak\.php|cerceve\.html)$">
+# ortak.php, anket-veri.php, sayfa çerçevesi ve .ht* veri dosyaları (üyeler, anketler, yanıtlar) doğrudan erişime kapalıdır
+<FilesMatch "^(\.ht.*|ortak\.php|anket-veri\.php|cerceve\.html)$">
   Require all denied
 </FilesMatch>
