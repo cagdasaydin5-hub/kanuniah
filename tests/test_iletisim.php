@@ -55,3 +55,23 @@ ok(strpos(file_get_contents(ILETISIM_DOSYA), "<?php exit; ?>\n") === 0, 'Dosya P
 ok(glob($gecici . '/egitim/*') === [], 'Mesaj kutusu egitim/ klasörüne yazmaz');
 ok(!isset($_SESSION['egitim']) && !isset($_SESSION['kullanici']), 'Mesaj kutusu Eğitim oturumu açmaz');
 echo "iletisim: tamam\n";
+
+// Bozuk dosyanın üzerine yazılmaz; açılamayan dosyada kayıt başarılı sayılmaz; boş CSRF belirteci geçmez
+file_put_contents(ILETISIM_DOSYA, "<?php exit; ?>\n{\"konular\": {bozuk");
+$bozuk = file_get_contents(ILETISIM_DOSYA);
+ok(iletisim_ekle($ayse['id'], 'u', 'Yeni mesaj') === false && file_get_contents(ILETISIM_DOSYA) === $bozuk, 'Bozuk dosya üzerine yazılmaz');
+file_put_contents(UYE_DOSYA, "<?php exit; ?>\n{\"uyeler\": {bozuk");
+$bozukU = file_get_contents(UYE_DOSYA);
+ok(uye_ekle(['eposta' => 'z@x.tr']) === false && file_get_contents(UYE_DOSYA) === $bozukU, 'Bozuk üye dosyası üzerine yazılmaz');
+unlink(ILETISIM_DOSYA);
+if (function_exists('posix_geteuid') && posix_geteuid() !== 0) {   // root her yere yazabildiği için yalnızca root olmayanda denenir
+    chmod($gecici, 0500);
+    ok(iletisim_ekle($ayse['id'], 'u', 'Yazılamayan yer') === false, 'Yazılamazsa false döner');
+    chmod($gecici, 0700);
+}
+// Boş oturum belirteci + boş form belirteci eşleşmiş sayılmamalı (csrf_dogrula exit eder, ayrı süreçte denenir)
+$kod = 'define("ANKET_VERI", sys_get_temp_dir()); define("ANKET_EGITIM", sys_get_temp_dir()); $_SERVER["SCRIPT_FILENAME"] = "x"; require ' . var_export(dirname(__DIR__) . '/anket/ortak.php', true)
+     . '; $_SESSION = ["csrf" => ""]; $_POST = ["t" => ""]; csrf_dogrula(); echo "GECTI";';
+exec('php -r ' . escapeshellarg($kod) . ' 2>&1', $cikti);
+ok(strpos(implode("\n", $cikti), 'GECTI') === false, 'Boş CSRF belirteci reddedilir');
+echo "iletisim (ek): tamam\n";

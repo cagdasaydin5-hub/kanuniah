@@ -23,11 +23,14 @@ function iletisim_yonetici($u) {
 
 function iletisim_dosya($yaz, callable $f) {
     $h = @fopen(ILETISIM_DOSYA, $yaz ? 'c+' : 'r');
-    if (!$h) { $d = ['konular' => []]; return $f($d); }
+    if (!$h) { if ($yaz) return false; $d = ['konular' => []]; return $f($d); }
     flock($h, $yaz ? LOCK_EX : LOCK_SH);
     $s = (string)stream_get_contents($h);
     $i = strpos($s, "\n");
-    $d = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
+    $d = $i === false ? [] : json_decode(substr($s, $i + 1), true);
+    // Dosya doluyken çözülemiyorsa (yarım yazılmış ya da bozuk) yazma kipinde dokunma: üzerine boş veri yazılırsa her şey silinir.
+    if (!is_array($d) && trim($s) !== '') { if ($yaz) { flock($h, LOCK_UN); fclose($h); return false; } $d = []; }
+    if (!is_array($d)) $d = [];
     if (!isset($d['konular']) || !is_array($d['konular'])) $d['konular'] = [];
     $once = $d;
     $sonuc = $f($d);

@@ -62,7 +62,10 @@ function uye_dosya($yaz, callable $f) {
     flock($h, $yaz ? LOCK_EX : LOCK_SH);
     $s = (string)stream_get_contents($h);
     $i = strpos($s, "\n");
-    $d = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
+    $d = $i === false ? [] : json_decode(substr($s, $i + 1), true);
+    // Dosya doluyken çözülemiyorsa (yarım yazılmış ya da bozuk) yazma kipinde dokunma: üzerine boş veri yazılırsa her şey silinir.
+    if (!is_array($d) && trim($s) !== '') { if ($yaz) { flock($h, LOCK_UN); fclose($h); return false; } $d = []; }
+    if (!is_array($d)) $d = [];
     if (!isset($d['uyeler']) || !is_array($d['uyeler'])) $d['uyeler'] = [];
     $once = $d;
     $sonuc = $f($d);
@@ -284,7 +287,7 @@ function donus_kaydet() {
 function donus_al($varsayilan = './') {
     $d = $_SESSION['donus'] ?? '';
     unset($_SESSION['donus']);
-    return is_string($d) && preg_match('/^(doldur\.php\?a=[a-f0-9]{10}|iletisim\.php)$/', $d) ? $d : $varsayilan;
+    return is_string($d) && preg_match('/^(doldur\.php\?a=[a-f0-9]{10}|iletisim\.php)\z/', $d) ? $d : $varsayilan;
 }
 function anket_paylas_adresi($a) { return ANKET_SITE . '/anket/doldur.php?a=' . rawurlencode($a['id']); }
 function giris_sart($profil_sayfasi = false) {
@@ -300,7 +303,8 @@ function csrf() {
 }
 function csrf_alan() { return '<input type="hidden" name="t" value="' . csrf() . '">'; }
 function csrf_dogrula() {
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['t'] ?? ''))) { http_response_code(400); exit('Oturum süresi doldu; sayfayı yenileyin.'); }
+    $b = (string)($_SESSION['csrf'] ?? '');
+    if ($b === '' || !hash_equals($b, (string)($_POST['t'] ?? ''))) { http_response_code(400); exit('Oturum süresi doldu; sayfayı yenileyin.'); }
 }
 
 // ---- Sayfa ----

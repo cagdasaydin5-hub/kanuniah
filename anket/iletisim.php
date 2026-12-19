@@ -5,7 +5,7 @@ require __DIR__ . '/ortak.php';
 $u = giris_sart(true);
 if (iletisim_yonetici($u)) { header('Location: gelen.php'); exit; }
 
-$hata = '';
+$hata = ''; $m = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_dogrula();
     [$hata, $m] = iletisim_denetle($_POST['mesaj'] ?? '');
@@ -27,7 +27,7 @@ sayfa('Mesaj kutusu', '
 <div class="yazisma">' . ($k ? iletisim_goster($k, $u['ad'], false) : '<p class="callout">Henüz mesaj yok. Soru, düzeltme önerisi ya da iş birliği için yazabilirsiniz.</p>') . '</div>
 <form class="giris genis" method="post" action="iletisim.php">
   ' . ($tamam ? kutu_tamam('Mesajınız iletildi.') : '') . kutu_hata($hata) . csrf_alan() . '
-  <label>Mesajınız<textarea name="mesaj" rows="6" maxlength="' . ILETISIM_ENCOK . '" required></textarea></label>
+  <label>Mesajınız<textarea name="mesaj" rows="6" maxlength="' . ILETISIM_ENCOK . '" required>' . e($m) . '</textarea></label>
   <button type="submit" class="btn">Gönder</button>
   <p class="sub" style="font-size:14px">Lütfen hasta bilgisi yazmayın. Mesajlarınızı yalnızca siz ve site yöneticisi görür. Ayrıntı: <a href="aydinlatma.php">aydınlatma metni</a>.</p>
 </form>');

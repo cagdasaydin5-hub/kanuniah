@@ -6,7 +6,7 @@ if (!iletisim_yonetici($u)) { http_response_code(403); sayfa('Gelen kutusu', '<p
 
 $uid = (string)($_GET['u'] ?? $_POST['u'] ?? '');
 if ($uid !== '' && !preg_match('/^[a-f0-9]{12}$|^k-[a-f0-9]{12}$/', $uid)) $uid = '';
-$hata = '';
+$hata = ''; $m = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_dogrula();
     $islem = (string)($_POST['islem'] ?? '');
@@ -33,7 +33,7 @@ if ($uid !== '' && ($k = iletisim_konu($uid))) {
 <div class="yazisma">' . iletisim_goster($k, $x['ad'], true) . '</div>
 <form class="giris genis" method="post" action="gelen.php?u=' . e($uid) . '">
   ' . kutu_hata($hata) . csrf_alan() . '<input type="hidden" name="islem" value="yanit">
-  <label>Yanıtınız<textarea name="mesaj" rows="5" maxlength="' . ILETISIM_ENCOK . '" required></textarea></label>
+  <label>Yanıtınız<textarea name="mesaj" rows="5" maxlength="' . ILETISIM_ENCOK . '" required>' . e($m) . '</textarea></label>
   <button type="submit" class="btn">Yanıtla</button>
 </form>
 <div class="chips">
