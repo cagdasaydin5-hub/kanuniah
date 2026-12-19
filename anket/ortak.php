@@ -8,6 +8,11 @@
 // IP adresi kaydedilmez.
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
 
+// Sunucu PHP 7 olabilir: PHP 8'in metin işlevleri yoksa burada tanımlanır (yoksa girişte HTTP 500 çıkar).
+if (!function_exists('str_contains')) { function str_contains($h, $n) { return $n === '' || strpos((string)$h, (string)$n) !== false; } }
+if (!function_exists('str_starts_with')) { function str_starts_with($h, $n) { return strncmp((string)$h, (string)$n, strlen((string)$n)) === 0; } }
+if (!function_exists('str_ends_with')) { function str_ends_with($h, $n) { $n = (string)$n; return $n === '' || substr((string)$h, -strlen($n)) === $n; } }
+
 date_default_timezone_set('Europe/Istanbul');
 if (!defined('ANKET_VERI')) define('ANKET_VERI', __DIR__);
 if (!defined('ANKET_EGITIM')) define('ANKET_EGITIM', dirname(__DIR__) . '/egitim');
