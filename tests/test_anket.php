@@ -197,6 +197,20 @@ cerez_doldu_ekle($ah['id']); ok(in_array($ah['id'], cerez_doldu(), true), 'Çere
 $_COOKIE[DOLDU_CEREZ] = 'x.' . $ah['id'] . '.<script>'; ok(cerez_doldu() === [$ah['id']], 'Çerezdeki geçersiz değerler atılır');
 ok(str_contains(hedef_ozet($ah), 'hesap gerekmez'), 'Hedef özeti');
 
+// Kişiye özel tek kullanımlık bağlantılar
+[$h, $td] = anket_denetle(['erisim' => 'davet'] + $taslak);
+ok($h === [] && $td['erisim'] === 'davet' && $td['hedef']['yillar'] === [], 'Davetli ankette hedef kitle yok');
+$ad = anket_ekle($td + ['sahip' => $u['id'], 'durum' => 'yayinda', 'yanit' => 0]);
+ok(davetli($ad) && herkese_acik($ad) && !doldurabilir($ayse, $ad), 'Davetli anket listede görünmez');
+$kodlar = davet_uret($ad['id'], 3);
+ok(count($kodlar) === 3 && davet_gecerli_kod($kodlar[0]), '3 bağlantı üretilir');
+$ad = anket_al($ad['id']);
+ok(davet_durumu($ad, $kodlar[0]) === 'bos' && davet_durumu($ad, 'ffffffffffff') === 'yok' && davet_durumu($ad, '../x') === 'yok', 'Bağlantı durumu');
+ok(davet_kullan($ad['id'], $kodlar[0]) === true && davet_kullan($ad['id'], $kodlar[0]) === false, 'Bağlantı bir kez kullanılır');
+ok(davet_durumu(anket_al($ad['id']), $kodlar[0]) === 'kullanildi' && davet_durumu(anket_al($ad['id']), $kodlar[1]) === 'bos', 'Diğer bağlantılar etkilenmez');
+ok(str_contains(davet_adresi($ad, $kodlar[1]), 'doldur.php?a=' . $ad['id'] . '&d=' . $kodlar[1]), 'Bağlantı adresi');
+ok(count(davet_uret($ad['id'], 9999)) === 500 && count(anket_al($ad['id'])['davetler']) === 503, 'Tek seferde en çok 500');
+
 // Paylaşılan bağlantıdan girişe dönüş
 $_SERVER['SCRIPT_FILENAME'] = '/x/doldur.php'; $_GET['a'] = 'abcdef0123';
 donus_kaydet(); ok(donus_al() === 'doldur.php?a=abcdef0123' && donus_al() === './', 'Girişten sonra paylaşılan ankete dönülür, bir kez');

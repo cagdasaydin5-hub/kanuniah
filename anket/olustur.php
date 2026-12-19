@@ -82,7 +82,8 @@ sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
   <label>Açıklama <small class="muted">Amaç, kimin yürüttüğü, tahmini süre, etik kurul bilgisi</small><textarea name="aciklama" rows="4" maxlength="1500">' . e($d['aciklama']) . '</textarea>' . $alan('aciklama') . '</label>
   <fieldset class="erisim"><legend>Kimler doldurabilir</legend>
     <label class="onay"><input type="radio" name="erisim" value="uye"' . (($d['erisim'] ?? 'uye') !== 'herkes' ? ' checked' : '') . '> <span><b>Hesabı olan asistanlar</b><br><small class="muted">Hedef kitleye göre gösterilir; herkes bir kez doldurur. Sonuçlar en güvenilir hâliyle.</small></span></label>
-    <label class="onay"><input type="radio" name="erisim" value="herkes"' . (($d['erisim'] ?? '') === 'herkes' ? ' checked' : '') . '> <span><b>Bağlantıya sahip herkes (hesap gerekmez)</b><br><small class="muted">Sahadaki aile hekimleri gibi hesabı olmayanlar için. Tekrar doldurma yalnızca tarayıcıya göre engellenir; başka tarayıcıdan yeniden doldurulabilir. Hedef kitle seçimi uygulanmaz.</small></span></label>
+    <label class="onay"><input type="radio" name="erisim" value="herkes"' . (($d['erisim'] ?? '') === 'herkes' ? ' checked' : '') . '> <span><b>Hesapsız, tek ortak bağlantı</b><br><small class="muted">Bağlantıya sahip herkes doldurur; sahadaki aile hekimleri gibi hesabı olmayanlar için. Tekrar doldurma yalnızca tarayıcıya göre engellenir; başka tarayıcıdan yeniden doldurulabilir. Hedef kitle seçimi uygulanmaz.</small></span></label>
+    <label class="onay"><input type="radio" name="erisim" value="davet"' . (($d['erisim'] ?? '') === 'davet' ? ' checked' : '') . '> <span><b>Hesapsız, kişiye özel tek kullanımlık bağlantılar</b><br><small class="muted">Anket sayfasından istediğiniz sayıda bağlantı üretip her kişiye ayrı gönderirsiniz; her bağlantı bir kez çalışır. Tekrar doldurmayı kesin engeller. Hedef kitle seçimi uygulanmaz.</small></span></label>
   </fieldset>
   <fieldset class="hedef"><legend>Hedef kitle <small class="muted">Hiçbiri işaretli değilse herkes</small></legend>
     <div class="kutular"><b>Asistanlık yılı</b>' . $kutular('yillar', ASISTANLIK_YILLARI, $hd['yillar'] ?? [], true) . '</div>
@@ -104,5 +105,5 @@ sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
 </form>
 <script>window.SORU_TURLERI = ' . json_encode(SORU_TURLERI, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';</script>
 <script src="olustur.js"></script>
-<script>(function(){var h=document.querySelector("fieldset.hedef");function g(){var r=document.querySelector("input[name=erisim]:checked");h.style.display=(r&&r.value==="herkes")?"none":"";}
+<script>(function(){var h=document.querySelector("fieldset.hedef");function g(){var r=document.querySelector("input[name=erisim]:checked");h.style.display=(r&&r.value!=="uye")?"none":"";}
 Array.prototype.forEach.call(document.querySelectorAll("input[name=erisim]"),function(x){x.addEventListener("change",g);});g();})();</script>');
