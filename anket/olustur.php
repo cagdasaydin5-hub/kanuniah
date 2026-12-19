@@ -80,6 +80,10 @@ sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
   ' . kutu_hata($hata ? 'Formdaki işaretli alanları düzeltin.' : '') . csrf_alan() . $google . '
   <label>Başlık<input name="baslik" type="text" maxlength="120" value="' . e($d['baslik']) . '" required>' . $alan('baslik') . '</label>
   <label>Açıklama <small class="muted">Amaç, kimin yürüttüğü, tahmini süre, etik kurul bilgisi</small><textarea name="aciklama" rows="4" maxlength="1500">' . e($d['aciklama']) . '</textarea>' . $alan('aciklama') . '</label>
+  <fieldset class="erisim"><legend>Kimler doldurabilir</legend>
+    <label class="onay"><input type="radio" name="erisim" value="uye"' . (($d['erisim'] ?? 'uye') !== 'herkes' ? ' checked' : '') . '> <span><b>Hesabı olan asistanlar</b><br><small class="muted">Hedef kitleye göre gösterilir; herkes bir kez doldurur. Sonuçlar en güvenilir hâliyle.</small></span></label>
+    <label class="onay"><input type="radio" name="erisim" value="herkes"' . (($d['erisim'] ?? '') === 'herkes' ? ' checked' : '') . '> <span><b>Bağlantıya sahip herkes (hesap gerekmez)</b><br><small class="muted">Sahadaki aile hekimleri gibi hesabı olmayanlar için. Tekrar doldurma yalnızca tarayıcıya göre engellenir; başka tarayıcıdan yeniden doldurulabilir. Hedef kitle seçimi uygulanmaz.</small></span></label>
+  </fieldset>
   <fieldset class="hedef"><legend>Hedef kitle <small class="muted">Hiçbiri işaretli değilse herkes</small></legend>
     <div class="kutular"><b>Asistanlık yılı</b>' . $kutular('yillar', ASISTANLIK_YILLARI, $hd['yillar'] ?? [], true) . '</div>
     <div class="kutular"><b>Kurum türü</b>' . $kutular('kurum_turleri', KURUM_TURLERI, $hd['kurum_turleri'] ?? []) . '</div>
@@ -99,4 +103,6 @@ sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
   </div>
 </form>
 <script>window.SORU_TURLERI = ' . json_encode(SORU_TURLERI, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';</script>
-<script src="olustur.js"></script>');
+<script src="olustur.js"></script>
+<script>(function(){var h=document.querySelector("fieldset.hedef");function g(){var r=document.querySelector("input[name=erisim]:checked");h.style.display=(r&&r.value==="herkes")?"none":"";}
+Array.prototype.forEach.call(document.querySelectorAll("input[name=erisim]"),function(x){x.addEventListener("change",g);});g();})();</script>');

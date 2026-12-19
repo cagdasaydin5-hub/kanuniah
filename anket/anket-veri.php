@@ -97,6 +97,9 @@ function anket_denetle(array $g) {
             && $bitis >= date('Y-m-d') && $bitis <= date('Y-m-d', strtotime('+1 year'))) $t['bitis'] = $bitis;
     else $h['bitis'] = 'Bitiş tarihi bugünden sonraki bir yıl içinde olmalı.';
 
+    // Kimler doldurur: 'uye' (hesabı olan asistanlar, hedef kitleye göre; varsayılan) ya da 'herkes' (bağlantıya sahip herkes, hesapsız)
+    $t['erisim'] = ($g['erisim'] ?? '') === 'herkes' ? 'herkes' : 'uye';
+    if ($t['erisim'] === 'herkes') $t['hedef'] = ['yillar' => [], 'kurum_turleri' => [], 'iller' => []];
     $sorular = $g['sorular'] ?? [];
     if (is_string($sorular)) $sorular = json_decode($sorular, true);
     if (!is_array($sorular)) $sorular = [];
@@ -146,7 +149,9 @@ function doldurdu_mu($u, $id) { return in_array($id, $u['doldurdu'] ?? [], true)
 
 // Üye bu anketin hedef kitlesinde mi? Hoca ve yöneticiler doldurmaz (anketler asistanlar için).
 // Döner: null (uygun) ya da neden uygun olmadığı.
+function herkese_acik($a) { return ($a['erisim'] ?? 'uye') === 'herkes'; }
 function hedef_disi($u, $a) {
+    if (herkese_acik($a)) return null;
     if (asistan_degil($u)) return 'Anketleri yalnızca asistanlar doldurur.';
     $hd = $a['hedef'] ?? [];
     $yil = asistanlik_yili($u['baslangic'] ?? '');
@@ -157,6 +162,7 @@ function hedef_disi($u, $a) {
 }
 function doldurabilir($u, $a) { return anket_acik($a) && !doldurdu_mu($u, $a['id']) && hedef_disi($u, $a) === null; }
 function hedef_ozet($a) {
+    if (herkese_acik($a)) return 'Bağlantıya sahip herkes (hesap gerekmez)';
     $hd = $a['hedef'] ?? []; $p = [];
     $p[] = empty($hd['yillar']) ? 'Tüm yıllar' : implode(', ', array_map(function ($y) { return ASISTANLIK_YILLARI[$y]; }, $hd['yillar']));
     $p[] = empty($hd['kurum_turleri']) ? 'tüm kurum türleri' : implode(', ', $hd['kurum_turleri']);
@@ -208,9 +214,10 @@ function yanitlar($id) {
 }
 // Yanıtı kaydeder. Önce üyeyi "doldurdu" diye işaretler (aynı anda iki gönderimde ikincisi düşer), sonra yanıtı rastgele bir sıraya ekler.
 // Döner: true | 'dolduruldu' | 'kapali'
+// $uye_id null ise (hesapsız doldurma) üye işareti atlanır; tekrarı doldur.php tarayıcı çereziyle önler.
 function yanit_kaydet($uye_id, $a, array $y) {
     $id = $a['id'];
-    $ilk = uye_dosya(true, function (&$d) use ($uye_id, $id) {
+    $ilk = $uye_id === null ? true : uye_dosya(true, function (&$d) use ($uye_id, $id) {
         if (!isset($d['uyeler'][$uye_id])) return false;
         $l = $d['uyeler'][$uye_id]['doldurdu'] ?? [];
         if (in_array($id, $l, true)) return false;
@@ -229,6 +236,22 @@ function yanit_kaydet($uye_id, $a, array $y) {
         array_splice($d, random_int(0, count($d)), 0, [$y]);
     });
     return true;
+}
+
+// ---- Hesapsız doldurma ----
+// Tarayıcıda doldurulan anketlerin kimlikleri çerezde tutulur (kişisel veri değil). Başka tarayıcı ya da gizli pencereyle
+// yeniden doldurulabilir; bu yüzden hesapsız anketler kesin tekillik gerektirmeyen durumlar içindir.
+const DOLDU_CEREZ = 'kah_anket_doldu';
+function cerez_doldu() {
+    $l = explode('.', (string)($_COOKIE[DOLDU_CEREZ] ?? ''));
+    return array_values(array_filter($l, function ($x) { return (bool)preg_match('/^[a-f0-9]{10}$/', $x); }));
+}
+function cerez_doldu_ekle($id) {
+    $l = cerez_doldu(); $l[] = $id;
+    $l = array_slice(array_values(array_unique($l)), -200);
+    $_COOKIE[DOLDU_CEREZ] = implode('.', $l);
+    if (PHP_SAPI !== 'cli') setcookie(DOLDU_CEREZ, $_COOKIE[DOLDU_CEREZ], ['expires' => time() + 2 * 365 * 86400, 'path' => '/anket/',
+        'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
 }
 
 // ---- Sonuç özeti ----

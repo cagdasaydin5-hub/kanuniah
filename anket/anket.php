@@ -60,7 +60,7 @@ if (in_array($durum, ['yayinda', 'kapali'], true)) $islemler .= '<a class="chip"
 $paylas = '';
 if ($durum === 'yayinda' && !anket_suresi_doldu($a)) {
     $adres = anket_paylas_adresi($a);
-    $paylas = '<div class="paylas"><h2>Paylaş</h2><p class="sub">Bu bağlantıyı asistanlara gönderin. Açan kişi giriş yapınca (hesabı yoksa açınca) doğrudan ankete gelir; anketi yalnızca hedef kitlesindekiler doldurabilir.</p>'
+    $paylas = '<div class="paylas"><h2>Paylaş</h2><p class="sub">' . (herkese_acik($a) ? 'Bu bağlantıyı açan herkes hesap açmadan doldurabilir.' : 'Bu bağlantıyı asistanlara gönderin. Açan kişi giriş yapınca (hesabı yoksa açınca) doğrudan ankete gelir; anketi yalnızca hedef kitlesindekiler doldurabilir.') . '</p>'
         . '<div class="paylas-satir"><input type="text" id="paylas-adres" value="' . e($adres) . '" readonly aria-label="Anket bağlantısı">'
         . '<button type="button" class="chip" id="paylas-kopyala">Kopyala</button>'
         . '<a class="chip" href="https://wa.me/?text=' . rawurlencode($a['baslik'] . ' ' . $adres) . '" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></div>'
