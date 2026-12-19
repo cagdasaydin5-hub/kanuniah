@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $s = (string)($_POST['s'] ?? '');
         if (str_contains($k, '@')) {
             $r = uye_giris($k, $s);
-            if ($r[0] === 'tamam') { oturum_ac($r[1]); header('Location: ' . (profil_eksik($r[1]) ? 'profil.php' : './')); exit; }
+            if ($r[0] === 'tamam') { oturum_ac($r[1]); header('Location: ' . (profil_eksik($r[1]) ? 'profil.php' : donus_al())); exit; }
             if ($r[0] === 'dogrulanmadi') {
                 $_SESSION['bekleyen'] = $r[1]['id'];
                 $hata = 'E-posta adresiniz henüz doğrulanmadı. Gelen kutunuzdaki (gerekirse istenmeyen klasöründeki) bağlantıya tıklayın.';
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } elseif ($k !== '') {
             $u = kanuni_giris($k, $s);
-            if ($u) { oturum_ac($u); header('Location: ' . (profil_eksik($u) ? 'profil.php' : './')); exit; }
+            if ($u) { oturum_ac($u); header('Location: ' . (profil_eksik($u) ? 'profil.php' : donus_al())); exit; }
         }
         if ($hata === '') { sleep(1); $hata = 'E-posta (ya da Kanuni kullanıcı adı) veya şifre hatalı.'; }
     }
@@ -88,7 +88,7 @@ sayfa('Giriş', '
 <form class="giris" method="post" action="./" autocomplete="on">
   <div class="eyebrow">Aile hekimliği asistanları</div>
   <h1>Anketler</h1>
-  <p class="sub">Anket açmak ve doldurmak için giriş yapın.</p>
+  <p class="sub">' . (!empty($_SESSION['donus']) ? 'Size gönderilen anketi doldurmak için giriş yapın ya da hesap açın; ardından anket açılır.' : 'Anket açmak ve doldurmak için giriş yapın.') . '</p>
   ' . kutu_hata($hata) . kutu_tamam($bilgi) . csrf_alan() . '
   <label>E-posta<input name="k" type="text" autocomplete="username" autocapitalize="none" required autofocus></label>
   <label>Şifre<input name="s" type="password" autocomplete="current-password" required></label>

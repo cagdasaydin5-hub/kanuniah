@@ -275,9 +275,20 @@ function ben() {
     if ($id && !$u) oturum_kapat();
     return $u;
 }
+// Paylaşılan anket bağlantısıyla (doldur.php?a=..) gelip giriş yapmamış kişi girişten sonra o ankete döner.
+function donus_kaydet() {
+    if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'doldur.php' && preg_match('/^[a-f0-9]{10}$/', (string)($_GET['a'] ?? '')))
+        $_SESSION['donus'] = 'doldur.php?a=' . $_GET['a'];
+}
+function donus_al($varsayilan = './') {
+    $d = $_SESSION['donus'] ?? '';
+    unset($_SESSION['donus']);
+    return is_string($d) && preg_match('/^doldur\.php\?a=[a-f0-9]{10}$/', $d) ? $d : $varsayilan;
+}
+function anket_paylas_adresi($a) { return ANKET_SITE . '/anket/doldur.php?a=' . rawurlencode($a['id']); }
 function giris_sart($profil_sayfasi = false) {
     $u = ben();
-    if (!$u) { header('Location: ./'); exit; }
+    if (!$u) { donus_kaydet(); header('Location: ./'); exit; }
     if (!$profil_sayfasi && profil_eksik($u)) { header('Location: profil.php'); exit; }
     return $u;
 }

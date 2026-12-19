@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$hata) {
         $ilk = profil_eksik($u);
         $u = uye_guncelle($u['id'], $t);
-        if ($ilk) { header('Location: ./'); exit; }
+        if ($ilk) { header('Location: ' . donus_al()); exit; }
         $tamam = 'Kaydedildi.'; $d = $u;
     }
 }

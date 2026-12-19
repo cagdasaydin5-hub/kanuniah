@@ -696,3 +696,7 @@ details.sil form.giris{margin:12px 0}
 .page-head a.chip:hover{background:var(--pine-soft)}
 footer.site .altbilgi a{color:var(--acik-metin)}
 fieldset.gf-aktar{background:var(--sunk)}
+.paylas{max-width:720px;margin:16px 0}
+.paylas h2{margin:0 0 4px}
+.paylas-satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.paylas-satir input{flex:1 1 280px;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
