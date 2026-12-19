@@ -473,6 +473,43 @@ function b64e($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
 function b64d($s) { return base64_decode(strtr($s, '-_', '+/')); }
 function tam_yol($rel) { return ARSIV . ($rel === '' ? '' : '/' . $rel); }
 
+// Dosyayı gövde olarak gönderir; "Range: bytes=a-b" isteğine 206 ile yalnızca o parçayı verir (video ileri/geri sarma).
+// Giriş denetimi çağıran sayfada yapılmış olmalı. Oturum kilidi önce bırakılır: uzun video akışı sürerken
+// aynı kullanıcının diğer sayfaları beklemez.
+function dosya_gonder($p) {
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    // Sunucuda çıktı tamponu ya da sıkıştırma açıksa dosya belleğe birikmesin
+    @ini_set('zlib.output_compression', '0');
+    while (ob_get_level() > 0) ob_end_clean();
+    $boy = filesize($p);
+    $bas = 0; $son = $boy - 1;
+    header('Accept-Ranges: bytes');
+    $r = $_SERVER['HTTP_RANGE'] ?? '';
+    if ($r !== '' && $boy > 0) {
+        if (!preg_match('/^bytes=(\d*)-(\d*)$/', trim($r), $m) || ($m[1] === '' && $m[2] === '')) {
+            http_response_code(416); header("Content-Range: bytes */$boy"); return;
+        }
+        if ($m[1] === '') { $bas = max(0, $boy - (int)$m[2]); }
+        else { $bas = (int)$m[1]; if ($m[2] !== '') $son = min($son, (int)$m[2]); }
+        if ($bas > $son || $bas >= $boy) { http_response_code(416); header("Content-Range: bytes */$boy"); return; }
+        http_response_code(206);
+        header("Content-Range: bytes $bas-$son/$boy");
+    }
+    $kalan = $son - $bas + 1;
+    header('Content-Length: ' . max(0, $kalan));
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD' || $boy === 0) return;
+    $h = fopen($p, 'rb');
+    if (!$h) return;
+    if ($bas > 0) fseek($h, $bas);
+    while ($kalan > 0 && !feof($h) && !connection_aborted()) {
+        $parca = fread($h, (int)min(1048576, $kalan));
+        if ($parca === false || $parca === '') break;
+        echo $parca; flush();
+        $kalan -= strlen($parca);
+    }
+    fclose($h);
+}
+
 function boyut($b) {
     if ($b < 1024) return $b . ' B';
     if ($b < 1048576) return round($b / 1024) . ' KB';

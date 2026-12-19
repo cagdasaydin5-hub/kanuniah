@@ -5,3 +5,5 @@ Thumbs.db
 egitim/.ht*.php
 anket/.ht*.php
 egitim/tezdepo/
+egitim/arsiv/*
+!egitim/arsiv/.htaccess
