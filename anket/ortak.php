@@ -307,6 +307,8 @@ function sayfa($baslik, $icerik) {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     $h = file_get_contents(__DIR__ . '/cerceve.html');
+    // Tarayıcı site.css'in eski kopyasını (sunucu 1 gün önbellekletir) kullanmasın: dosya değişince adres değişir
+    $h = str_replace('../assets/site.css"', '../assets/site.css?v=' . (int)@filemtime(dirname(__DIR__) . '/assets/site.css') . '"', $h);
     echo str_replace(['%BASLIK%', '<!--ICERIK-->'], [e($baslik), $icerik], $h);
     exit;
 }
