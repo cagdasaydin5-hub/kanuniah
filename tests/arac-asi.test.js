@@ -24,3 +24,13 @@ test("Suçiçeği 2. doz: 1 Eylül 2026'da 72 ayı dolmuş çocuğun takviminde 
 test("Diğer dozlar etkilenmez", () => {
   assert.strictEqual(A.asiKapsam(doz("KKK", "1. doz"), d("2015-01-01"), d("2026-12-19")), null);
 });
+
+test("Erişkin aşı: gebede Td geçmişi ne olursa olsun 18–24. haftada Tdab önerilir", () => {
+  const E = require("../assets/arac-asi-eriskin.js");
+  for (const td of ["hic", "eksik", "tam10ustu", "tam"]) {
+    const r = E.planla({ yas: 28, kadin: true, gebe: true, durum: {}, meslek: {}, onceki: { td } });
+    const x = r.liste.find((i) => i.asi.startsWith("Td"));
+    assert.strictEqual(x.tur, "simdi");
+    assert.match(x.metin, /18–24\. haftada bir doz Tdab/);
+  }
+});
