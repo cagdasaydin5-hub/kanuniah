@@ -701,3 +701,4 @@ fieldset.gf-aktar{background:var(--sunk)}
 .paylas-satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .paylas-satir input{flex:1 1 280px;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 fieldset.erisim label.onay{align-items:flex-start}
+fieldset.erisim .erisim-dikkat{display:block;margin-top:4px;padding:4px 8px;border-left:3px solid var(--brass);background:var(--card,rgba(127,127,127,.08));border-radius:4px;color:var(--ink);font-size:13px;line-height:1.45}
