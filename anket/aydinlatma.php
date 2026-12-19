@@ -6,7 +6,7 @@ sayfa('Aydınlatma metni', '
 <p class="lede">6698 sayılı Kişisel Verilerin Korunması Kanunu md. 10 uyarınca, anket hesabı için.</p></div>
 <div class="metin" style="max-width:68ch">
 <h2>Veri sorumlusu</h2>
-<p>kanuniah.tr sitesinin sahibi Dr. Çağdaş Aydın. İletişim: cagdasaydin5@gmail.com</p>
+<p>kanuniah.tr sitesinin sahibi Dr. Çağdaş Aydın. İletişim: kvkk@kanuniah.tr</p>
 <h2>Hangi veriler</h2>
 <p>Hesap açarken yazdığınız ad soyad, e-posta adresi, kurum, kurum türü, il ve asistanlığa başlama ayı; şifrenizin geri çevrilemez özeti; kayıt, doğrulama ve son giriş zamanları. Kanuni EAH hesabıyla girenlerde kullanıcı adı ve hesap yetkisi. Sitenin kendi kayıtlarında IP adresiniz tutulmaz (barındırma firmasının sunucu günlükleri bunun dışındadır).</p>
 <h2>Amaç ve hukuki sebep</h2>
