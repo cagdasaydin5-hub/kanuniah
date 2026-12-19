@@ -78,10 +78,11 @@
 
     /* Td / Tdap */
     if (gebe) {
-      if (on.td === "hic" || on.td === "eksik") ekle("Td / Tdap", "simdi", "Gebelikte tetanos aşısı",
-        "4 hafta arayla iki doz; en az biri Tdap (Tdab) olmalı. 18–24. haftada bir doz Tdap, 4 hafta sonra bir doz Td uygulanabilir. Aşı, doğumdan en az 1 ay önce tamamlanmalı.", "Ücretsiz (GBP)");
-      else if (on.td === "tam10ustu") ekle("Td / Tdap", "simdi", "Gebelikte tetanos aşısı", "Birincil seri tamam ama son 10 yılda pekiştirme yok: bir doz tetanos aşısı (boğmaca içeren Tdap tercih edilir).", "Ücretsiz (GBP)");
-      else ekle("Td / Tdap", "yok", "Gebelikte tetanos aşısı", "Birincil seri tamam ve son doz 10 yıl içinde: bu gebelikte zorunlu ek doz tanımlanmamış. Aşı kartında gebeler için Tdap yazılıdır; aşı kaydını ATS'den doğrulayın.");
+      /* 2 Nisan 2025'ten beri her gebelikte 18–24. haftada bir doz Tdab (Bağışıklama Danışma Kurulu tavsiyesi; Adana İl Sağlık Müdürlüğü duyurusu). */
+      var tdab = "Her gebelikte, önceki aşılarından bağımsız olarak 18–24. haftada bir doz Tdab (tetanos-difteri-asellüler boğmaca) yapılır (2 Nisan 2025'ten beri). Tdab ile Td arasında en az 4 hafta olmalı.";
+      if (on.td === "hic" || on.td === "eksik") ekle("Td / Tdab", "simdi", "Gebelikte tetanos-boğmaca aşısı",
+        tdab + " Td serisi eksik ya da kayıtsız: seriye Td ile devam edilir (1. – 2. doz en az 1 ay, 2. – 3. doz en az 6 ay).", "Ücretsiz (GBP)");
+      else ekle("Td / Tdab", "simdi", "Gebelikte tetanos-boğmaca aşısı", tdab, "Ücretsiz (GBP)");
     } else if (on.td === "hic") {
       ekle("Td", "simdi", "Td ilk seri (3 doz)", "Kayıtlı aşısı olmayan erişkine 3 doz: 1. ile 2. doz arası en az 1 ay, 2. ile 3. doz arası en az 6 ay. Sonra 10 yılda bir Td." + (saglikAny ? " Sağlık çalışanı için dozlardan biri boğmaca içeren (Tdap) olmalı." : ""), "Ücretsiz (GBP)");
     } else if (on.td === "eksik") {
@@ -324,6 +325,7 @@
           ["HSGM, Sağlık Çalışanlarına Yönelik Uygulanması Gerekli Aşılar ve Uygulama Şemaları", "https://hsgm.saglik.gov.tr/tr/saglik-calisanlari-asilama.html"],
           ["Aşı Portalı – Erişkin Aşılama", "https://asi.saglik.gov.tr/kimlere-asi-yapilir/eriskin-asilama.html"],
           ["Aşı Portalı – Mesleğe Bağlı Riskler Nedeniyle Aşılama", "https://asi.saglik.gov.tr/kimlere-asi-yapilir/meslege-bagli-riskler-nedeniyle-asilama-2.html"],
+          ["Adana İl Sağlık Müdürlüğü – Gebelikte Tetanoz Difteri Boğmaca Aşısı (05.02.2026)", "https://adanaism.saglik.gov.tr/TR-345597/gebelikte-tetanoz-difteri-bogmaca-asisi.html"],
           ["Sağlık Bakanlığı Erişkin Dönemi Aşı Uygulamaları (aşı kartı, 2026)", "https://hsgm.saglik.gov.tr/depo/birimler/asi-ile-onlenebilir-hastaliklar-db/dokumanlar/asi_karti_2026.pdf"]],
     note: "Şema metni, Bakanlığın risk grubu belgesinin (Sayı 21001706) bir il sağlık müdürlüğünde yayımlı, 2016 tarihli ekinden alınmıştır; belgenin üst yazısı 2018–2019'da Hib, meningokok, hepatit B ve konjuge pnömokok şemalarında değişiklik yapıldığını bildirir. Bu değişikliklerin ekleri bulunamadığı için aracın çıktısını güncel Bakanlık yazılarıyla doğrulayın. Kullanılan şema bölümleri: Hepatit A, Hepatit B, KKK, pnömokok, Hib, suçiçeği, İPA, aspleni, meningokok, influenza. Seyahat aşıları (sarı humma, kuduz vb.) bu araca dahil değildir. Aşı yapmadan önce ATS sorgulaması ve kontrendikasyon değerlendirmesi gerekir; öneri hekim kararının yerine geçmez."
   };
