@@ -22,6 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$sahip) anket_bildir($a, 'Anketiniz kaldırıldı', "\"{$a['baslik']}\" başlıklı anketiniz site yöneticisi tarafından kaldırıldı.");
             anket_sil($a['id']); flas_ver('Anket ve yanıtları silindi.'); header('Location: ./'); exit;
         }
+    } elseif ($islem === 'davet_uret' && $sahip && davetli($a) && $durum !== 'kapali') {
+        $yeni = davet_uret($a['id'], (int)($_POST['sayi'] ?? 0));
+        flas_ver($yeni ? count($yeni) . ' yeni bağlantı üretildi.' : 'En çok ' . DAVET_ENCOK . ' bağlantı üretilebilir.');
+        $git .= '#paylas';
     } elseif ($islem === 'geri_cek' && $sahip && $durum === 'onayda') {
         anket_guncelle($a['id'], ['durum' => 'taslak']); flas_ver('Anket onay sırasından çekildi.');
     } elseif ($islem === 'kapat' && ($sahip || $yonetici) && $durum === 'yayinda') {
@@ -56,9 +60,34 @@ if (($sahip || $yonetici) && $durum === 'yayinda') $islemler .= $dugme('kapat', 
 if ($sahip && $durum === 'kapali' && !anket_suresi_doldu($a)) $islemler .= $dugme('ac', 'Yeniden aç') . ' ';
 if (in_array($durum, ['yayinda', 'kapali'], true)) $islemler .= '<a class="chip" href="sonuc.php?a=' . e($a['id']) . '">Sonuçlar</a> ';
 
+// Kişiye özel bağlantıları CSV olarak indir (yalnızca sahibi)
+if ($sahip && davetli($a) && isset($_GET['davetler'])) {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="anket-baglantilari-' . $a['id'] . '.csv"');
+    header('Cache-Control: no-store');
+    echo "\xEF\xBB\xBFBağlantı;Durum\r\n";
+    foreach ($a['davetler'] ?? [] as $k => $v) echo davet_adresi($a, $k) . ';' . ($v ? 'Kullanıldı' : 'Kullanılmadı') . "\r\n";
+    exit;
+}
 // Paylaşma: yayındaki anketin doğrudan bağlantısı (giriş yapmamış kişi girişten sonra ankete gelir)
 $paylas = '';
-if ($durum === 'yayinda' && !anket_suresi_doldu($a)) {
+if ($sahip && davetli($a) && $durum !== 'kapali') {
+    $dv = $a['davetler'] ?? [];
+    $bos = array_keys(array_filter($dv, function ($v) { return !$v; }));
+    $paylas = '<div class="paylas" id="paylas"><h2>Kişiye özel bağlantılar</h2>'
+        . '<p class="sub">Her bağlantı bir kez çalışır; her kişiye ayrı bağlantı gönderin. Toplam ' . count($dv) . ', kullanılan ' . (count($dv) - count($bos)) . '.'
+        . ($durum !== 'yayinda' ? ' Bağlantılar anket yayına çıkınca çalışır.' : '') . '</p>'
+        . '<form method="post" class="paylas-satir" action="anket.php?a=' . e($a['id']) . '">' . csrf_alan()
+        . '<input type="number" name="sayi" min="1" max="500" value="20" style="flex:0 0 100px" aria-label="Bağlantı sayısı">'
+        . '<button type="submit" name="islem" value="davet_uret" class="chip">Bağlantı üret</button>'
+        . ($dv ? '<a class="chip" href="anket.php?a=' . e($a['id']) . '&amp;davetler=1">CSV indir</a>' : '') . '</form>'
+        . ($bos ? '<label class="sub" style="display:grid;gap:4px;margin-top:10px">Kullanılmamış bağlantılar (' . count($bos) . ')'
+            . '<textarea id="paylas-adres" rows="6" readonly>' . e(implode("\n", array_map(function ($k) use ($a) { return davet_adresi($a, $k); }, $bos))) . '</textarea></label>'
+            . '<p class="chips"><button type="button" class="chip" id="paylas-kopyala">Hepsini kopyala</button></p>' : '')
+        . '</div>' . ($bos ? '<script>(function(){var i=document.getElementById("paylas-adres"),b=document.getElementById("paylas-kopyala");'
+        . 'b.addEventListener("click",function(){var y=function(){b.textContent="Kopyalandı";setTimeout(function(){b.textContent="Hepsini kopyala";},2000);};'
+        . 'if(navigator.clipboard){navigator.clipboard.writeText(i.value).then(y,function(){i.select();document.execCommand("copy");y();});}else{i.select();document.execCommand("copy");y();}});})();</script>' : '');
+} elseif ($durum === 'yayinda' && !anket_suresi_doldu($a) && !davetli($a)) {
     $adres = anket_paylas_adresi($a);
     $paylas = '<div class="paylas"><h2>Paylaş</h2><p class="sub">' . (herkese_acik($a) ? 'Bu bağlantıyı açan herkes hesap açmadan doldurabilir.' : 'Bu bağlantıyı asistanlara gönderin. Açan kişi giriş yapınca (hesabı yoksa açınca) doğrudan ankete gelir; anketi yalnızca hedef kitlesindekiler doldurabilir.') . '</p>'
         . '<div class="paylas-satir"><input type="text" id="paylas-adres" value="' . e($adres) . '" readonly aria-label="Anket bağlantısı">'

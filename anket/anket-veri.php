@@ -97,9 +97,10 @@ function anket_denetle(array $g) {
             && $bitis >= date('Y-m-d') && $bitis <= date('Y-m-d', strtotime('+1 year'))) $t['bitis'] = $bitis;
     else $h['bitis'] = 'Bitiş tarihi bugünden sonraki bir yıl içinde olmalı.';
 
-    // Kimler doldurur: 'uye' (hesabı olan asistanlar, hedef kitleye göre; varsayılan) ya da 'herkes' (bağlantıya sahip herkes, hesapsız)
-    $t['erisim'] = ($g['erisim'] ?? '') === 'herkes' ? 'herkes' : 'uye';
-    if ($t['erisim'] === 'herkes') $t['hedef'] = ['yillar' => [], 'kurum_turleri' => [], 'iller' => []];
+    // Kimler doldurur: 'uye' (hesabı olan asistanlar, hedef kitleye göre; varsayılan), 'herkes' (tek ortak bağlantı, hesapsız)
+    // ya da 'davet' (kişiye özel tek kullanımlık bağlantılar, hesapsız)
+    $t['erisim'] = in_array($g['erisim'] ?? '', ['herkes', 'davet'], true) ? $g['erisim'] : 'uye';
+    if ($t['erisim'] !== 'uye') $t['hedef'] = ['yillar' => [], 'kurum_turleri' => [], 'iller' => []];
     $sorular = $g['sorular'] ?? [];
     if (is_string($sorular)) $sorular = json_decode($sorular, true);
     if (!is_array($sorular)) $sorular = [];
@@ -149,7 +150,8 @@ function doldurdu_mu($u, $id) { return in_array($id, $u['doldurdu'] ?? [], true)
 
 // Üye bu anketin hedef kitlesinde mi? Hoca ve yöneticiler doldurmaz (anketler asistanlar için).
 // Döner: null (uygun) ya da neden uygun olmadığı.
-function herkese_acik($a) { return ($a['erisim'] ?? 'uye') === 'herkes'; }
+function herkese_acik($a) { return in_array($a['erisim'] ?? 'uye', ['herkes', 'davet'], true); }
+function davetli($a) { return ($a['erisim'] ?? 'uye') === 'davet'; }
 function hedef_disi($u, $a) {
     if (herkese_acik($a)) return null;
     if (asistan_degil($u)) return 'Anketleri yalnızca asistanlar doldurur.';
@@ -160,8 +162,9 @@ function hedef_disi($u, $a) {
     if (!empty($hd['iller']) && !in_array($u['il'] ?? '', $hd['iller'], true)) return 'Bu anket başka iller için.';
     return null;
 }
-function doldurabilir($u, $a) { return anket_acik($a) && !doldurdu_mu($u, $a['id']) && hedef_disi($u, $a) === null; }
+function doldurabilir($u, $a) { return !davetli($a) && anket_acik($a) && !doldurdu_mu($u, $a['id']) && hedef_disi($u, $a) === null; }
 function hedef_ozet($a) {
+    if (davetli($a)) return 'Kişiye özel tek kullanımlık bağlantısı olanlar (hesap gerekmez)';
     if (herkese_acik($a)) return 'Bağlantıya sahip herkes (hesap gerekmez)';
     $hd = $a['hedef'] ?? []; $p = [];
     $p[] = empty($hd['yillar']) ? 'Tüm yıllar' : implode(', ', array_map(function ($y) { return ASISTANLIK_YILLARI[$y]; }, $hd['yillar']));
@@ -253,6 +256,37 @@ function cerez_doldu_ekle($id) {
     if (PHP_SAPI !== 'cli') setcookie(DOLDU_CEREZ, $_COOKIE[DOLDU_CEREZ], ['expires' => time() + 2 * 365 * 86400, 'path' => '/anket/',
         'httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
 }
+
+// ---- Kişiye özel tek kullanımlık bağlantılar ----
+// Anket kaydında 'davetler' => {kod: 0 (kullanılmadı) | 1 (kullanıldı)}. Kod bağlantıda durur: doldur.php?a=<id>&d=<kod>.
+// Hangi kodun kullanıldığı görünür ama yanıtlar koddan bağımsız ve rastgele sırada saklanır.
+const DAVET_ENCOK = 1000;
+function davet_gecerli_kod($k) { return is_string($k) && preg_match('/^[a-f0-9]{12}$/', $k); }
+function davet_uret($id, $sayi) {
+    $sayi = max(1, min(500, (int)$sayi));
+    return anket_dosya(true, function (&$d) use ($id, $sayi) {
+        if (!isset($d['anketler'][$id])) return [];
+        $l = $d['anketler'][$id]['davetler'] ?? [];
+        $sayi = min($sayi, DAVET_ENCOK - count($l));
+        $yeni = [];
+        while (count($yeni) < $sayi) { $k = bin2hex(random_bytes(6)); if (!isset($l[$k])) { $l[$k] = 0; $yeni[] = $k; } }
+        $d['anketler'][$id]['davetler'] = $l;
+        return $yeni;
+    });
+}
+function davet_durumu($a, $k) {   // 'yok' | 'bos' | 'kullanildi'
+    if (!davet_gecerli_kod($k) || !isset($a['davetler'][$k])) return 'yok';
+    return $a['davetler'][$k] ? 'kullanildi' : 'bos';
+}
+// Kodu kullanıldı diye işaretler; zaten kullanılmışsa ya da yoksa false.
+function davet_kullan($id, $k) {
+    return anket_dosya(true, function (&$d) use ($id, $k) {
+        if (!davet_gecerli_kod($k) || !isset($d['anketler'][$id]['davetler'][$k]) || $d['anketler'][$id]['davetler'][$k]) return false;
+        $d['anketler'][$id]['davetler'][$k] = 1;
+        return true;
+    });
+}
+function davet_adresi($a, $k) { return ANKET_SITE . '/anket/doldur.php?a=' . rawurlencode($a['id']) . '&d=' . $k; }
 
 // ---- Sonuç özeti ----
 // Her soru için: tek/çoklu → seçenek sayıları; ölçek → 1–5 dağılımı ve ortalama; sayı → n, ort, ortanca, en az, en çok; metin → yanıt listesi.
