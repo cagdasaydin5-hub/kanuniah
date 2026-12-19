@@ -30,8 +30,11 @@ jobs:
         if: env.FTP_SERVER == ''
         run: echo "FTP secret'ları tanımlanmadığı için yükleme atlandı. README'deki adımlara bakın."
 
-      - name: FTP ile yükle
+      # Güzel Hosting FTP'si zaman zaman birkaç dakika "Timeout (control socket)" veriyor; 3 kez denenir (90 sn ve 4 dk arayla), hepsi düşerse iş kırmızı biter.
+      - name: FTP ile yükle (1. deneme)
+        id: ftp1
         if: env.FTP_SERVER != ''
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -47,3 +50,52 @@ jobs:
             tests/**
             README.md
             TASARIM.md
+      - name: Yeniden denemeden önce bekle
+        if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure'
+        run: sleep 90
+      - name: FTP ile yükle (2. deneme)
+        id: ftp2
+        if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ secrets.FTP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            tools/**
+            tests/**
+            README.md
+            TASARIM.md
+      - name: Yeniden denemeden önce bekle (2)
+        if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        run: sleep 240
+      - name: FTP ile yükle (3. deneme)
+        id: ftp3
+        if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ secrets.FTP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            tools/**
+            tests/**
+            README.md
+            TASARIM.md
+      - name: Yükleme başarısız
+        if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure' && steps.ftp3.outcome == 'failure'
+        run: |
+          echo "::error::FTP yüklemesi 3 denemede de başarısız oldu; değişiklik canlıya çıkmadı. Actions'ta 'Re-run failed jobs' ile yeniden deneyin."
+          exit 1

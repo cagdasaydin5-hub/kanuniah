@@ -5,7 +5,8 @@ const near = (a, b, e) => assert.ok(Math.abs(a - b) <= (e || 0.01), a + " ≈ " 
 test("formüller", () => {
   near(L.egfr(1.0, 60, false), 86.2, 0.6);
   near(L.fib4(60, 40, 25, 200), 2.4, 0.01);
-  near(L.kalsiyumDuzeltilmis(7.6, 2.0), 9.6);
+  near(L.kalsiyumDuzeltilmis(7.6, 2.0), 9.2);
+  near(L.kalsiyumDuzeltilmis(8.0, 2.5), 9.2);
   near(L.sodyumDuzeltilmis(130, 600, 1.6), 138, 0.01);
   near(L.anyonAcigiDuzeltilmis(10, 2.4), 15, 0.01);
   near(L.ldlFriedewald(200, 50, 150), 120);

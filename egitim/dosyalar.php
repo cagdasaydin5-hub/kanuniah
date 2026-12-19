@@ -14,9 +14,8 @@ if (isset($_GET['d'])) {
     $mod = in_array(uzanti($ad), TARAYICIDA, true) && !isset($_GET['indir']) ? 'inline' : 'attachment';
     header('Content-Type: ' . (uzanti($ad) === 'txt' ? 'text/plain; charset=utf-8' : (mime_content_type($p) ?: 'application/octet-stream')));
     header("Content-Disposition: $mod; filename*=UTF-8''" . rawurlencode($ad));
-    header('Content-Length: ' . filesize($p));
     header('Cache-Control: private, no-store');
-    readfile($p);
+    dosya_gonder($p);
     exit;
 }
 

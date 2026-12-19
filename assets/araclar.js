@@ -88,9 +88,10 @@
         if (!(v.ca > 0 && v.alb > 0)) return null;
         var c = v.ca + 0.8 * (4 - v.alb);
         return { main: fmt(c, 1) + " mg/dL", level: (c < 8.5 || c > 10.5) ? "mid" : "ok",
-          sub: "Formül: Ca + 0,8 × (4 − albümin). Kesin değerlendirme gerekiyorsa iyonize kalsiyum ölçülmeli." };
+          sub: "Formül: Ca + 0,8 × (4 − albümin); Laboratuvar değerlendiriciyle aynı. Yaklaşık bir düzeltmedir (Payne 1973'ün özgün formülü katsayısız: Ca − albümin + 4,0). Kesin değerlendirme gerekiyorsa iyonize kalsiyum ölçülmeli." };
       },
-      src: [["Payne RB ve ark. Br Med J 1973;4:643–6", "https://pubmed.ncbi.nlm.nih.gov/4758544/"]]
+      src: [["MSD Manuals – Hipoalbüminemide kalsiyum düzeltmesi hesaplayıcısı", "https://msdmanuals.com/medical-calculators/CalciumAlbumin-en.htm"],
+            ["Payne RB ve ark. Br Med J 1973;4:643–6", "https://pubmed.ncbi.nlm.nih.gov/4758544/"]]
     },
     {
       id: "cha2ds2va", g: "kardiyo", t: "CHA₂DS₂-VA (AF'de inme riski)",
@@ -292,7 +293,7 @@
         var b = band(s, [[24, "Düşük risk", "ok"], [44, "Orta risk", "mid"], [125, "Yüksek risk", "high"]]);
         return { main: s + " puan – " + b[1], level: b[2], sub: "Kesme noktaları kurumdan kuruma değişebilir; en sık kullanılan 25 ve 45 eşikleri uygulanmıştır." };
       },
-      src: [["AHRQ Düşme Önleme Araç Seti – Morse Düşme Ölçeği", "https://www.ahrq.gov/patient-safety/settings/hospital/fall-prevention/toolkit/morse-fall-scale.html"]]
+      src: [["ABD Gaziler Bakanlığı (VA) Hasta Güvenliği – Morse Düşme Ölçeği cep kartı", "https://patientsafety.va.gov/patientsafety/docs/fallsToolkit/morse_falls_pocket_card.pdf"]]
     },
     {
       id: "gds15", g: "ruh", t: "Geriatrik Depresyon Ölçeği – kısa form (GDS-15)",
@@ -376,11 +377,28 @@
     ["6'lı karma (DaBT-İPA-Hib-HepB)", "1. doz", 2], ["6'lı karma (DaBT-İPA-Hib-HepB)", "2. doz", 4],
     ["6'lı karma (DaBT-İPA-Hib-HepB)", "3. doz", 6], ["6'lı karma (DaBT-İPA-Hib-HepB)", "Rapel", 18],
     ["Oral polio (OPA)", "1. doz", 6], ["Oral polio (OPA)", "2. doz", 18],
-    ["KKK (kızamık-kızamıkçık-kabakulak)", "Ek doz", 9], ["KKK (kızamık-kızamıkçık-kabakulak)", "1. doz", 12], ["KKK (kızamık-kızamıkçık-kabakulak)", "2. doz", 48],
-    ["Suçiçeği", "1. doz", 12], ["Suçiçeği", "2. doz", 48],
+    ["KKK (kızamık-kızamıkçık-kabakulak)", "Ek doz", 9, { sonGun: 329 }], ["KKK (kızamık-kızamıkçık-kabakulak)", "1. doz", 12], ["KKK (kızamık-kızamıkçık-kabakulak)", "2. doz", 48],
+    ["Suçiçeği", "1. doz", 12], ["Suçiçeği", "2. doz", 48, { baslangic: "2026-09-01", sonAy: 72 }],
     ["Hepatit A", "1. doz", 18], ["Hepatit A", "2. doz", 24],
     ["DaBT-İPA", "Rapel", 48], ["Td (erişkin tetanoz-difteri)", "Rapel", 156]
   ];
+  /* Takvime sonradan giren ya da yalnızca belli bir aralıkta yapılan dozlar (a[3]):
+     sonGun – yalnızca doğumdan sonraki bu güne kadar yapılır; aralık geçince sonradan yapılmaz, "zamanı geçti" sayılmaz.
+       KKK 9–11. ay ek dozu: 270–329. günler, takvim dışı uygulama yok (Bakanlık yazısı 18.08.2025, E-21001706-131.10.02-285237240).
+     baslangic + sonAy – doz bu tarihte takvime girdi; o gün sonAy'ı doldurmuş çocuğun takviminde yoktur, dolduranlar
+       sonAy'a kadar yakalanır. Suçiçeği 2. doz: 1 Eylül 2026'dan itibaren 48. ayda, almamış ve 72. ayını doldurmamış
+       çocuklara yakalama (Klimik, 25.09.2026). */
+  function asiKapsam(a, dt, t) {
+    var x = a[3]; if (!x) return null;
+    if (x.sonGun != null && Math.floor((t - dt) / 864e5) > x.sonGun) return "aralik";
+    if (x.baslangic) {
+      var bas = parseDate(x.baslangic), sinir = addMonths(dt, x.sonAy);
+      if (sinir <= bas) return "yok";
+      if (t >= sinir) return "aralik";
+    }
+    return null;
+  }
+  var ALTILI_BASLANGIC = parseDate("2025-04-14");
   function ayYazi(m) { return m === 0 ? "Doğumda" : m === 156 ? "13 yaş" : m === 48 ? "48. ay" : m + ". ay sonu"; }
 
   function buildAsi(host) {
@@ -395,6 +413,7 @@
       var dt = parseDate(inp.value); if (!dt) { out.appendChild(el("p", "hint", "Doğum tarihini girin; takvimdeki tüm dozların tarihi listelenir. Yapılan dozları işaretleyin, zamanı geçmiş olanlar kırmızıyla görünür.")); return; }
       var t = today(), ayGun = Math.floor((t - dt) / 864e5);
       out.appendChild(el("p", "hint", "Bugün " + Math.floor(ayGun / 30.4375) + " aylık (" + ayGun + " gün). Kutucuklar yalnızca bu ekranda tutulur, hiçbir yere kaydedilmez."));
+      if (addMonths(dt, 2) < ALTILI_BASLANGIC) out.appendChild(el("p", "hint", "Bu çocuğun 2. ay aşısı 14 Nisan 2025'te 6'lı karma aşıya geçilmeden önceye denk geliyor: o dönemde 5'li karma (DaBT-İPA-Hib) yapılır, hepatit B 2. ve 3. dozları 1. ve 6. ayda ayrı uygulanırdı. 6'lı karma satırlarını buna göre okuyun; 5'li ile başlayanlar kalan dozları 6'lı ile tamamlar."));
       var tb = el("table", "asi"); var th = el("thead"); var tr = el("tr");
       ["Yapıldı", "Aşı", "Doz", "Zamanı", "Tarih", "Durum"].forEach(function (h) { tr.appendChild(el("th", null, h)); }); th.appendChild(tr); tb.appendChild(th);
       var tbody = el("tbody"); var gec = 0;
@@ -407,7 +426,10 @@
         var st = el("td", "st"); tr.appendChild(st);
         function upd() {
           tr.className = "";
+          var kap = asiKapsam(a, dt, t);
           if (c.checked) { st.textContent = "Yapıldı"; tr.className = "done"; }
+          else if (kap === "yok") st.textContent = "Bu çocuğun takviminde yok";
+          else if (kap === "aralik") st.textContent = a[3].sonGun != null ? "Uygulama aralığı geçti; sonradan yapılmaz" : "Yakalama yaşı geçti";
           else if (due > t) { var gun = Math.round((due - t) / 864e5); st.textContent = gun <= 30 ? gun + " gün sonra" : "Henüz zamanı gelmedi"; if (gun <= 30) tr.className = "soon"; }
           else { st.textContent = "Zamanı geçti"; tr.className = "late"; }
           count();
@@ -500,8 +522,10 @@
     all.push({ id: "asi", g: "asi", t: "Aşı planlayıcı (Ulusal Aşı Takvimi 2026)", d: "Doğum tarihine göre tüm doz tarihleri ve zamanı geçmiş dozlar.",
       kw: "aşı takvimi planlayıcı yakalama geciken doz bebek çocuk suçiçeği kkk", custom: buildAsi,
       src: [["Ulusal Çocukluk Dönemi Aşılama Takvimi (1 Eylül 2026 güncellemesi)", "https://hsgm.saglik.gov.tr/depo/birimler/asi-ile-onlenebilir-hastaliklar-db/dokumanlar/asi_karti_2026.pdf"],
-            ["Aşı Portalı – son güncellemeler", "https://asi.saglik.gov.tr/bagisiklama-programi-ve-asi-takvimi/asi-takvimindeki-son-guencellemeler.html"]],
-      note: "Takvim, Bakanlığın 2026 aşı kartından aktarılmıştır. Yakalama dozlarının aralıkları hesaplanmaz; genelgeye göre planlanmalıdır." });
+            ["Aşı Portalı – son güncellemeler", "https://asi.saglik.gov.tr/bagisiklama-programi-ve-asi-takvimi/asi-takvimindeki-son-guencellemeler.html"],
+            ["Sağlık Bakanlığı – 9–11. ay ek doz KKK uygulaması (18.08.2025)", "https://www.asivebagisiklama.org/upload/9_-_11_Ay_Ek_Doz_Kizamik_Kizamikcik_Kabakulak_KKK_Asisi_Uygulamasipdf.pdf"],
+            ["Klimik – Takvime suçiçeği ikinci dozu eklendi (25.09.2026)", "https://www.klimik.org.tr/2026/09/25/208450/"]],
+      note: "Takvim, Bakanlığın 2026 aşı kartından aktarılmıştır. KKK ek dozu yalnızca 9–11. aylarda (270–329. gün) yapılır; suçiçeği 2. doz 1 Eylül 2026'da takvime girdi, 72. ayını doldurmamış çocuklara yakalanır. Yakalama dozlarının aralıkları hesaplanmaz; genelgeye göre planlanmalıdır." });
 
     var groups = GROUPS.filter(function (g) { return all.some(function (t) { return t.g === g[0]; }); });
     var state = { q: "", g: "all" };
@@ -551,5 +575,5 @@
   if (typeof window !== "undefined" && typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   }
-  if (typeof module !== "undefined") module.exports = { TOOLS: TOOLS, ASI: ASI, addMonths: addMonths };
+  if (typeof module !== "undefined") module.exports = { TOOLS: TOOLS, ASI: ASI, addMonths: addMonths, asiKapsam: asiKapsam };
 })();
