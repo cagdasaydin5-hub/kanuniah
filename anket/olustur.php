@@ -14,7 +14,22 @@ if (isset($_GET['a'])) {
 $yonetici = site_yoneticisi($u);
 
 $hata = []; $d = $a ?? ['baslik' => '', 'aciklama' => '', 'hedef' => [], 'bitis' => '', 'sorular' => []];
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$aktarim = ''; $aktarim_hata = ''; $gf_adres = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['islem'] ?? '') === 'google' && !$a) {
+    // Google Form'daki soruları forma doldurur; kaydetmez, kişi gözden geçirip kaydeder.
+    csrf_dogrula();
+    $gf_adres = trim((string)($_POST['gf'] ?? ''));
+    [$html, $aktarim_hata] = google_form_getir($gf_adres);
+    if ($html !== null) {
+        [$g, $atlanan] = google_form_coz($html);
+        if ($g === null) $aktarim_hata = $atlanan;
+        else {
+            $d = $g + ['hedef' => [], 'bitis' => ''];
+            $aktarim = count($g['sorular']) . ' soru aktarıldı. Gözden geçirip kaydedin.'
+                . ($atlanan ? ' Karşılığı olmadığı için atlanan sorular (tablo, dosya yükleme vb.): ' . implode('; ', array_slice($atlanan, 0, 8)) . '.' : '');
+        }
+    }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_dogrula();
     [$hata, $t] = anket_denetle($_POST);
     $d = $t;
@@ -44,15 +59,25 @@ $kutular = function ($ad, $liste, $secili, $anahtar = false) {
 $alan = function ($ad) use ($hata) { return isset($hata[$ad]) ? '<small class="alan-hata">' . e($hata[$ad]) . '</small>' : ''; };
 $iller_secili = $hd['iller'] ?? [];
 
-sayfa($a ? 'Anketi düzenle' : 'Yeni anket', '
+// Google Form aktarma alanı ana formun içinde durur ama ayrı forma (gf-form) gönderir.
+$google = $a ? '' : '
+  <fieldset class="gf-aktar"><legend>Google Form\'dan aktar <small class="muted">isteğe bağlı</small></legend>
+    <p class="sub" style="font-size:14px">Herkese açık bir Google Form bağlantısı yapıştırın; sorular bu forma gelir, kaydetmeden önce düzenlersiniz. Yanıtlar aktarılmaz.</p>
+    ' . kutu_hata($aktarim_hata) . kutu_tamam($aktarim) . '
+    <input name="gf" type="url" form="gf-form" placeholder="https://forms.gle/..." value="' . e($gf_adres) . '" aria-label="Google Form bağlantısı">
+    <div class="chips"><button type="submit" form="gf-form" name="islem" value="google" class="chip">Soruları getir</button></div>
+  </fieldset>';
+$gf_form = $a ? '' : '<form id="gf-form" method="post" action="olustur.php">' . csrf_alan() . '</form>';
+
+sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
 <form class="giris anket-form" method="post" action="olustur.php' . ($a ? '?a=' . e($a['id']) : '') . '" id="anket-form">
   <div class="eyebrow"><a href="./">Anketler</a></div>
   <h1>' . ($a ? 'Anketi düzenle' : 'Yeni anket') . '</h1>
   ' . ($a && ($a['durum'] ?? '') === 'reddedildi' && !empty($a['ret_neden']) ? '<p class="callout"><b>Yöneticinin notu:</b> ' . e($a['ret_neden']) . '</p>' : '') . '
   <p class="sub">' . ($yonetici ? 'Kaydettiğiniz anketi "Yayınla" ile hedef kitlenize açarsınız.'
-      : 'Anket, site yöneticisi onayladıktan sonra hedef kitlenize görünür. Yayına çıkan anketin soruları değiştirilemez.') . '
+      : 'Anket, bir hoca ya da site yöneticisi onayladıktan sonra hedef kitlenize görünür. Yayına çıkan anketin soruları değiştirilemez.') . '
   Yanıtlar kimlik bilgisi olmadan tutulur; ' . SONUC_ENAZ . ' yanıt gelmeden sonuç gösterilmez.</p>
-  ' . kutu_hata($hata ? 'Formdaki işaretli alanları düzeltin.' : '') . csrf_alan() . '
+  ' . kutu_hata($hata ? 'Formdaki işaretli alanları düzeltin.' : '') . csrf_alan() . $google . '
   <label>Başlık<input name="baslik" type="text" maxlength="120" value="' . e($d['baslik']) . '" required>' . $alan('baslik') . '</label>
   <label>Açıklama <small class="muted">Amaç, kimin yürüttüğü, tahmini süre, etik kurul bilgisi</small><textarea name="aciklama" rows="4" maxlength="1500">' . e($d['aciklama']) . '</textarea>' . $alan('aciklama') . '</label>
   <fieldset class="hedef"><legend>Hedef kitle <small class="muted">Hiçbiri işaretli değilse herkes</small></legend>

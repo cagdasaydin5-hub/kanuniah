@@ -155,4 +155,33 @@ ok(str_contains(soru_alanlari($an, ['s1' => 'Erkek'], ['s3' => 'Bu soru zorunlu.
 anket_sil($an['id']);
 ok(anket_al($an['id']) === null && !is_file(yanit_yolu($an['id'])), 'Silinen anketin yanıtları da silinir');
 
+// Google Form aktarma (sayfadaki FB_PUBLIC_LOAD_DATA_ yapısıyla örnek)
+$fb = [null, ["Asistanlara kısa anket.", [
+    [101, "Cinsiyet", null, 2, [[1001, [["Kadın"], ["Erkek"], ["", null, null, null, 1]], 1]]],
+    [102, "Hangi rotasyonlar?", null, 4, [[1002, [["Dahiliye"], ["Pediatri"]], 0]]],
+    [103, "Yorgunluk", "Son bir ay", 5, [[1003, [["1"], ["2"], ["3"], ["4"], ["5"]], 1, ["Hiç", "Çok"]]]],
+    [104, "Memnuniyet", null, 5, [[1004, [["0"], ["1"], ["2"], ["3"], ["4"], ["5"], ["6"], ["7"], ["8"], ["9"], ["10"]], 0, ["", ""]]]],
+    [105, "Bölüm 2", null, 8, null],
+    [106, "Görüşleriniz", null, 1, [[1006, null, 0]]],
+    [107, "Nöbet tablosu", null, 7, [[1007, [["Pzt"]], 0]]],
+    [108, "Belge yükleyin", null, 13, [[1008, null, 0]]],
+    [109, "Doğum tarihi", null, 9, [[1009, null, 0]]],
+    [110, "Kurum", null, 3, [[1010, [["EAH"], ["Üniversite"]], 1]]],
+], null, null, null, null, null, null, "Tükenmişlik Anketi"], "/forms", "Tükenmişlik Anketi (Yanıtlar)"];
+$html = '<html><script>var FB_PUBLIC_LOAD_DATA_ = ' . json_encode($fb, JSON_UNESCAPED_UNICODE) . ';</script></html>';
+[$g, $atlanan] = google_form_coz($html);
+ok(is_array($g) && $g['baslik'] === 'Tükenmişlik Anketi' && $g['aciklama'] === 'Asistanlara kısa anket.', 'Google Form başlık ve açıklama');
+ok(count($g['sorular']) === 7 && $atlanan === ['Nöbet tablosu', 'Belge yükleyin'], 'Tablo ve dosya atlanır, bölüm başlığı soru sayılmaz: ' . json_encode($atlanan, JSON_UNESCAPED_UNICODE));
+ok($g['sorular'][0] === ['metin' => 'Cinsiyet', 'zorunlu' => true, 'tur' => 'tek', 'secenekler' => ['Kadın', 'Erkek', 'Diğer']], '"Diğer" seçeneği');
+ok($g['sorular'][2]['tur'] === 'olcek' && $g['sorular'][2]['sol'] === 'Hiç' && $g['sorular'][2]['metin'] === 'Yorgunluk (Son bir ay)', '1–5 ölçek');
+ok($g['sorular'][3]['tur'] === 'tek' && count($g['sorular'][3]['secenekler']) === 11, '0–10 ölçek tek seçime döner');
+ok($g['sorular'][5]['tur'] === 'kisa' && $g['sorular'][6]['tur'] === 'tek', 'Tarih kısa metin, açılır liste tek seçim');
+[$h] = anket_denetle(['baslik' => $g['baslik'], 'aciklama' => $g['aciklama'], 'sorular' => json_encode($g['sorular'], JSON_UNESCAPED_UNICODE)]);
+ok($h === [], 'Aktarılan anket denetimden geçer: ' . json_encode($h, JSON_UNESCAPED_UNICODE));
+ok(google_form_coz('<html>giriş</html>')[0] === null, 'Sorusu okunamayan sayfa hata verir');
+ok(google_form_adresi_gecerli('https://forms.gle/abc') && google_form_adresi_gecerli('https://docs.google.com/forms/d/e/x/viewform'), 'Google Form adresleri');
+ok(!google_form_adresi_gecerli('http://docs.google.com/forms/x') && !google_form_adresi_gecerli('https://docs.google.com/document/d/x')
+   && !google_form_adresi_gecerli('https://evil.com/forms/x') && !google_form_adresi_gecerli('https://docs.google.com.evil.com/forms/x'), 'Başka adresler reddedilir');
+ok(google_form_getir('https://127.0.0.1/forms/')[0] === null, 'Yerel adrese istek atılmaz');
+
 echo "anket: tüm testler geçti\n";

@@ -356,3 +356,84 @@ function soru_alanlari($a, array $d = [], array $hata = [], $kapali = false) {
     }
     return $h;
 }
+
+// ---- Google Form'dan aktarma ----
+// Herkese açık bir Google Form sayfasındaki soru tanımları (FB_PUBLIC_LOAD_DATA_) okunur ve anket taslağına çevrilir.
+// Yalnızca sorular gelir, yanıtlar gelmez. Giriş isteyen formlar okunamaz.
+// Google'ın soru türü numaraları: 0 kısa metin, 1 paragraf, 2 çoktan seçmeli, 3 açılır liste, 4 onay kutuları,
+// 5 doğrusal ölçek, 6 başlık/açıklama, 7 tablo, 8 bölüm, 9 tarih, 10 saat, 11 görsel, 12 video, 13 dosya yükleme, 18 puanlama.
+function google_form_adresi_gecerli($url) {
+    $p = parse_url(trim((string)$url));
+    if (!$p || ($p['scheme'] ?? '') !== 'https') return false;
+    $host = strtolower($p['host'] ?? '');
+    if ($host === 'forms.gle') return true;
+    return $host === 'docs.google.com' && strpos($p['path'] ?? '', '/forms/') === 0;
+}
+// Formun HTML'i ya da [null, hata]. Yönlendirmeler (forms.gle) en çok 3 kez ve yalnızca Google form adreslerine izlenir.
+function google_form_getir($url) {
+    $url = trim((string)$url);
+    for ($i = 0; $i < 4; $i++) {
+        if (!google_form_adresi_gecerli($url)) return [null, 'Bağlantı bir Google Form adresi değil (docs.google.com/forms/... ya da forms.gle/...).'];
+        $c = stream_context_create(['http' => ['method' => 'GET', 'follow_location' => 0, 'timeout' => 10, 'ignore_errors' => true,
+            'header' => "User-Agent: Mozilla/5.0 (kanuniah.tr anket)\r\nAccept-Language: tr\r\n"]]);
+        $html = @file_get_contents($url, false, $c, 0, 3000000);
+        $basliklar = isset($http_response_header) ? $http_response_header : [];
+        $kod = 0; $yer = '';
+        foreach ($basliklar as $b) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $b, $m)) $kod = (int)$m[1];
+            elseif (stripos($b, 'Location:') === 0) $yer = trim(substr($b, 9));
+        }
+        if ($kod >= 300 && $kod < 400 && $yer !== '') {
+            if (strpos($yer, '/') === 0) { $p = parse_url($url); $yer = 'https://' . $p['host'] . $yer; }
+            if (strpos($yer, 'accounts.google.com') !== false) return [null, 'Form giriş istiyor (kuruma kısıtlı). Formu "herkese açık" yapın ya da soruları elle girin.'];
+            $url = $yer; continue;
+        }
+        if ($html === false || $kod !== 200) return [null, 'Form açılamadı. Bağlantıyı ve formun yanıt almaya açık olduğunu denetleyin.'];
+        return [$html, null];
+    }
+    return [null, 'Çok fazla yönlendirme.'];
+}
+// HTML'den anket alanları: [temiz alanlar (baslik, aciklama, sorular), atlanan soru başlıkları] ya da [null, hata metni]
+function google_form_coz($html) {
+    if (!preg_match('/FB_PUBLIC_LOAD_DATA_\s*=\s*(\[.*?\]);\s*<\/script>/s', (string)$html, $m)) return [null, 'Formun soruları okunamadı. Form giriş istiyor ya da yanıt almaya kapalı olabilir.'];
+    $d = json_decode($m[1], true);
+    if (!is_array($d) || !isset($d[1]) || !is_array($d[1])) return [null, 'Formun soruları okunamadı.'];
+    $f = $d[1];
+    $metin = function ($x) { return is_string($x) ? trim(preg_replace('/\s+/u', ' ', $x)) : ''; };
+    $baslik = $metin($f[8] ?? '') ?: $metin($d[3] ?? '');
+    $aciklama = is_string($f[0] ?? null) ? trim(str_replace("\r", '', $f[0])) : '';
+    $sorular = []; $atlanan = [];
+    foreach ((array)($f[1] ?? []) as $o) {
+        if (!is_array($o)) continue;
+        $ad = $metin($o[1] ?? '');
+        $aciklama_ek = $metin($o[2] ?? '');
+        $tur = (int)($o[3] ?? -1);
+        $giris = is_array($o[4][0] ?? null) ? $o[4][0] : [];
+        $zorunlu = !empty($giris[2]);
+        $secenekler = []; $diger = false;
+        foreach ((array)($giris[1] ?? []) as $s) {
+            if (!is_array($s)) continue;
+            if (!empty($s[4])) { $diger = true; continue; }
+            $x = $metin($s[0] ?? '');
+            if ($x !== '') $secenekler[] = $x;
+        }
+        if ($diger) $secenekler[] = 'Diğer';
+        if (in_array($tur, [6, 8, 11, 12], true)) continue;   // başlık, bölüm, görsel, video: soru değil
+        $soru_metni = $ad . ($aciklama_ek !== '' && mb_strlen($ad . $aciklama_ek) < 280 ? ' (' . $aciklama_ek . ')' : '');
+        $s = ['metin' => mb_substr($soru_metni, 0, 300), 'zorunlu' => $zorunlu];
+        if ($tur === 0 || $tur === 9 || $tur === 10) $s['tur'] = 'kisa';
+        elseif ($tur === 1) $s['tur'] = 'uzun';
+        elseif ($tur === 2 || $tur === 3) { $s['tur'] = 'tek'; $s['secenekler'] = $secenekler; }
+        elseif ($tur === 4) { $s['tur'] = 'coklu'; $s['secenekler'] = $secenekler; }
+        elseif ($tur === 5 || $tur === 18) {
+            $uclar = is_array($giris[3] ?? null) ? $giris[3] : [];
+            if ($secenekler === ['1', '2', '3', '4', '5']) $s += ['tur' => 'olcek', 'sol' => mb_substr($metin($uclar[0] ?? ''), 0, 40), 'sag' => mb_substr($metin($uclar[1] ?? ''), 0, 40)];
+            else { $s['tur'] = 'tek'; $s['secenekler'] = $secenekler; }
+        } else { $atlanan[] = $ad !== '' ? $ad : 'Adsız soru'; continue; }
+        if (in_array($s['tur'], ['tek', 'coklu'], true) && count($s['secenekler']) < 2) { $atlanan[] = $ad; continue; }
+        if (isset($s['secenekler'])) $s['secenekler'] = array_slice($s['secenekler'], 0, SECENEK_ENCOK);
+        $sorular[] = $s;
+    }
+    if (!$sorular) return [null, 'Formda aktarılabilecek soru bulunamadı.'];
+    return [['baslik' => mb_substr($baslik, 0, 120), 'aciklama' => mb_substr($aciklama, 0, 1500), 'sorular' => array_slice($sorular, 0, SORU_ENCOK)], $atlanan];
+}
