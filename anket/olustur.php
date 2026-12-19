@@ -106,6 +106,6 @@ sayfa($a ? 'Anketi düzenle' : 'Yeni anket', $gf_form . '
   </div>
 </form>
 <script>window.SORU_TURLERI = ' . json_encode(SORU_TURLERI, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';</script>
-<script src="olustur.js"></script>
+<script src="olustur.js?v=' . (int)@filemtime(__DIR__ . '/olustur.js') . '"></script>
 <script>(function(){var h=document.querySelector("fieldset.hedef");function g(){var r=document.querySelector("input[name=erisim]:checked");h.style.display=(r&&r.value==="uye")?"":"none";}
 Array.prototype.forEach.call(document.querySelectorAll("input[name=erisim]"),function(x){x.addEventListener("change",g);});g();})();</script>');
