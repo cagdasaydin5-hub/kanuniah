@@ -146,6 +146,11 @@ ok(!str_contains(sonuc_csv($an, [['s5' => '=HYPERLINK("x")']]), ';=HYP'), 'CSV f
 // Yetki
 ok(anket_yetkili($ayse, $an) && !anket_yetkili(uye_al(kanuni_uye_id('mehmet.k')), $an), 'Sonuçları yalnızca sahibi görür');
 ok(anket_yetkili(['id' => 'x', 'kanuni_yetki' => 'admin'], $an), 'Site yöneticisi görür');
+ok(site_yoneticisi(uye_al(kanuni_uye_id('hoca.b'))), 'Hoca anket yöneticisi');
+ok(!site_yoneticisi(uye_al(kanuni_uye_id('mehmet.k'))) && !site_yoneticisi($ayse), 'Asistan yönetici değil');
+$yaz('.htyoneticiler.php', ['KanuniAdmin' => ['hash' => password_hash('Adm-1', PASSWORD_DEFAULT), 'yetki' => 'basasistan', 'isim' => '', 'ilk' => false]]);
+$ka = kanuni_giris('kanuniadmin', 'Adm-1');
+ok($ka && site_yoneticisi($ka) && asistan_degil($ka) && !profil_eksik($ka), 'Kanuniadmin hesabı yönetici, asistan sayılmaz');
 ok(str_contains(soru_alanlari($an, ['s1' => 'Erkek'], ['s3' => 'Bu soru zorunlu.']), 'value="Erkek" checked'), 'Form önceki yanıtı korur');
 anket_sil($an['id']);
 ok(anket_al($an['id']) === null && !is_file(yanit_yolu($an['id'])), 'Silinen anketin yanıtları da silinir');

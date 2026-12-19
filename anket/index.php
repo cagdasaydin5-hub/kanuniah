@@ -39,9 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $u = ben();
 if ($u) {
     if (profil_eksik($u)) { header('Location: profil.php'); exit; }
-    $yil = asistanlik_yili($u['baslangic'] ?? '');
-    $rozet = ($u['kaynak'] ?? '') === 'kanuni' ? '<span class="rozet">Kanuni EAH hesabı</span>'
-           : (kurumsal_eposta($u['eposta'] ?? '') ? '<span class="rozet">Kurumsal e-posta</span>' : '');
+    $yil = asistan_degil($u) ? null : asistanlik_yili($u['baslangic'] ?? '');
+    $rozet = site_yoneticisi($u) ? '<span class="rozet">Anket yöneticisi</span>' : (($u['kaynak'] ?? '') === 'kanuni' ? '<span class="rozet">Kanuni EAH hesabı</span>'
+           : (kurumsal_eposta($u['eposta'] ?? '') ? '<span class="rozet">Kurumsal e-posta</span>' : ''));
     $kim = e($u['ad']) . ' ' . $rozet . '<br><span class="muted">' . e($u['kurum']) . ' · ' . e($u['il'])
          . ($yil ? ' · ' . $yil . '. yıl asistan' : '') . '</span>';
     $tum = anketler();
@@ -66,7 +66,7 @@ if ($u) {
     $bolum2 = '<h2>Anketlerim</h2><p><a class="btn-kucuk" href="olustur.php">Yeni anket</a></p>'
         . ($benim ? anket_tablosu($benim, $u) : '<p class="muted">Henüz anket açmadınız. Açtığınız anket yönetici onayından sonra hedef kitlenize görünür.</p>');
 
-    // Site yöneticisi: onay sırası ve diğer anketler
+    // Anket yöneticisi (ana yönetici, hocalar, Kanuniadmin): onay sırası ve diğer anketler
     $bolum3 = '';
     if (site_yoneticisi($u)) {
         $sira = array_filter($tum, function ($a) { return ($a['durum'] ?? '') === 'onayda'; });
