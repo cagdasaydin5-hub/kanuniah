@@ -12,7 +12,7 @@ TODAY = json.load(open("data/meta.json", encoding="utf-8"))["checked"]
 NAV = [("home", "./", "Ana sayfa"), ("rehberler", "rehberler.html", "Rehberler"),
        ("mevzuat", "mevzuat.html", "Mevzuat"),
        ("makaleler", "makaleler.html", "Makaleler"), ("haftalik", "haftanin-makaleleri.html", "Haftanın makaleleri"), ("araclar", "araclar.html", "Araçlar"),
-       ("takvim", "takvim.html", "Takvim"),
+       ("takvim", "takvim.html", "Takvim"), ("anket", "anket/", "Anketler"),
        ("hakkinda", "hakkinda.html", "Hakkımızda")]
 
 

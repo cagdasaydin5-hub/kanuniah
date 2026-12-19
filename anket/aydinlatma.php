@@ -12,7 +12,9 @@ sayfa('Aydınlatma metni', '
 <h2>Amaç ve hukuki sebep</h2>
 <p>Hesabınızı açmak ve yönetmek, aile hekimliği asistanı olduğunuz beyanına dayanarak anketleri size uygun olanlarla eşleştirmek, anket açma ve doldurma sırasını işletmek ve hesabın kötüye kullanımını önlemek. Hukuki sebep: üyeliğin kurulması ve ifası (md. 5/2-c) ile hesap güvenliği için meşru menfaat (md. 5/2-f).</p>
 <h2>Anket yanıtları</h2>
-<p>Doldurduğunuz anketlerin yanıtları hesabınızla ilişkilendirilmeden ayrı tutulur. Hesabınızda yalnızca hangi anketi doldurduğunuz bilgisi durur; anket sahibi ve site yöneticisi kimin ne yanıt verdiğini göremez.</p>
+<p>Doldurduğunuz anketlerin yanıtları hesabınızla ilişkilendirilmeden ayrı tutulur. Hesabınızda yalnızca hangi anketi doldurduğunuz bilgisi durur; anket sahibi ve site yöneticisi kimin ne yanıt verdiğini göremez. Yanıtlarda zaman ya da IP bilgisi tutulmaz; bir anketin sonuçları en az 5 yanıt geldikten sonra, yalnızca anketi açana ve site yöneticisine gösterilir.</p>
+<h2>Açtığınız anketler</h2>
+<p>Anket açtığınızda adınız, kurumunuz ve iliniz anketi görenlere gösterilir. Anketler yayına çıkmadan önce site yöneticisi tarafından incelenir; onay ve düzeltme bildirimleri e-posta adresinize gönderilir. Anketinizi sildiğinizde gelen yanıtlar da silinir.</p>
 <h2>Toplama yöntemi, saklama ve aktarım</h2>
 <p>Veriler bu sitedeki formlardan elektronik olarak toplanır ve sitenin barındırma sunucusunda (Güzel Net) saklanır. Üçüncü kişilere aktarılmaz, satılmaz. Hesabınızın silinmesini istediğinizde hesap verileriniz silinir.</p>
 <h2>Haklarınız</h2>

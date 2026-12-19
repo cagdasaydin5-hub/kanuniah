@@ -44,11 +44,42 @@ if ($u) {
            : (kurumsal_eposta($u['eposta'] ?? '') ? '<span class="rozet">Kurumsal e-posta</span>' : '');
     $kim = e($u['ad']) . ' ' . $rozet . '<br><span class="muted">' . e($u['kurum']) . ' · ' . e($u['il'])
          . ($yil ? ' · ' . $yil . '. yıl asistan' : '') . '</span>';
+    $tum = anketler();
+    uasort($tum, function ($x, $y) { return ($y['yayin'] ?? $y['olusturma'] ?? 0) <=> ($x['yayin'] ?? $x['olusturma'] ?? 0); });
+    $sahip_adi = function ($a) { $s = uye_al($a['sahip'] ?? ''); return $s ? $s['ad'] . ' · ' . $s['kurum'] : ''; };
+
+    // Doldurulabilecekler
+    $acik = array_filter($tum, function ($a) use ($u) { return doldurabilir($u, $a); });
+    $liste = '';
+    foreach ($acik as $a)
+        $liste .= '<li><a href="doldur.php?a=' . e($a['id']) . '"><b>' . e($a['baslik']) . '</b></a><br><span class="muted">'
+            . e($sahip_adi($a)) . ' · ' . count($a['sorular']) . ' soru'
+            . (($a['bitis'] ?? '') !== '' ? ' · son gün ' . e(tarih_tr($a['bitis'])) : '') . '</span></li>';
+    $doldurulan = count(array_filter($u['doldurdu'] ?? [], function ($id) use ($tum) { return isset($tum[$id]); }));
+    if (asistan_degil($u)) $bolum1 = '<p class="callout">Anketleri asistanlar doldurur. Siz anket açabilir, onay sırasını yönetebilirsiniz.</p>';
+    else $bolum1 = '<h2>Doldurabileceğiniz anketler</h2>'
+        . ($liste !== '' ? '<ul class="anket-liste">' . $liste . '</ul>' : '<p class="callout">Şu an size uygun, doldurmadığınız anket yok.</p>')
+        . ($doldurulan ? '<p class="muted">Doldurduğunuz anket: ' . $doldurulan . '</p>' : '');
+
+    // Kendi anketleri
+    $benim = array_filter($tum, function ($a) use ($u) { return anket_sahibi($u, $a); });
+    $bolum2 = '<h2>Anketlerim</h2><p><a class="btn-kucuk" href="olustur.php">Yeni anket</a></p>'
+        . ($benim ? anket_tablosu($benim, $u) : '<p class="muted">Henüz anket açmadınız. Açtığınız anket yönetici onayından sonra hedef kitlenize görünür.</p>');
+
+    // Site yöneticisi: onay sırası ve diğer anketler
+    $bolum3 = '';
+    if (site_yoneticisi($u)) {
+        $sira = array_filter($tum, function ($a) { return ($a['durum'] ?? '') === 'onayda'; });
+        uasort($sira, function ($x, $y) { return ($x['gonderim'] ?? 0) <=> ($y['gonderim'] ?? 0); });
+        $diger = array_filter($tum, function ($a) use ($u) { return !anket_sahibi($u, $a) && in_array($a['durum'] ?? '', ['yayinda', 'kapali'], true); });
+        $bolum3 = '<h2>Onay bekleyenler</h2>' . ($sira ? anket_tablosu($sira, $u, $sahip_adi) : '<p class="muted">Onay bekleyen anket yok.</p>')
+            . ($diger ? '<h2>Diğer anketler</h2>' . anket_tablosu($diger, $u, $sahip_adi) : '');
+    }
     sayfa('Anketler', '
 <div class="page-head"><div class="eyebrow">Aile hekimliği asistanları</div><h1>Anketler</h1>
 <p class="lede">' . $kim . '</p>
 <p class="chips"><a class="chip" href="profil.php">Profil</a> <a class="chip" href="./?cikis=1">Çıkış</a></p></div>
-<p class="callout">Henüz yayında anket yok.</p>');
+' . kutu_tamam(flas_al()) . '<div class="anket-bolum">' . $bolum1 . $bolum2 . $bolum3 . '</div>');
 }
 
 $tekrar = !empty($_SESSION['bekleyen']) && $hata !== '' && str_contains($hata, 'doğrulanmadı')

@@ -311,3 +311,5 @@ function profil_alanlari($d, $hata, $baslangic_goster = true) {
         $h .= '<label>Asistanlığa başladığınız ay<input name="baslangic" type="month" min="2010-01" max="' . bu_ay() . '" value="' . e($d['baslangic'] ?? '') . '" required>' . $alan('baslangic') . '</label>';
     return $h;
 }
+
+require __DIR__ . '/anket-veri.php';

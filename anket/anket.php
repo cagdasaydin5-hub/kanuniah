@@ -1,0 +1,90 @@
+<?php
+// Anket sayfası (sahibi ve site yöneticisi): bilgiler, soruların önizlemesi ve duruma göre işlemler.
+// Sahibi: düzenle, onaydan geri çek, kapat, yeniden aç, sil. Site yöneticisi: onayla, düzeltme iste (notla), kapat, sil.
+// Diğer üyeler doldurma sayfasına yönlendirilir.
+require __DIR__ . '/ortak.php';
+$u = giris_sart();
+$a = anket_al((string)($_GET['a'] ?? ''));
+if ($a && !anket_yetkili($u, $a)) { header('Location: doldur.php?a=' . $a['id']); exit; }
+if (!$a) { http_response_code(404); sayfa('Bulunamadı', '<p class="callout">Anket bulunamadı.</p><p><a href="./">Anketler</a></p>'); }
+
+$sahip = anket_sahibi($u, $a);
+$yonetici = site_yoneticisi($u);
+$hata = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_dogrula();
+    $islem = (string)($_POST['islem'] ?? '');
+    $durum = $a['durum'];
+    $git = 'anket.php?a=' . $a['id'];
+    if ($islem === 'sil' && ($sahip || $yonetici)) {
+        if (empty($_POST['eminim'])) $hata = 'Silmek için kutuyu işaretleyin.';
+        else {
+            if (!$sahip) anket_bildir($a, 'Anketiniz kaldırıldı', "\"{$a['baslik']}\" başlıklı anketiniz site yöneticisi tarafından kaldırıldı.");
+            anket_sil($a['id']); flas_ver('Anket ve yanıtları silindi.'); header('Location: ./'); exit;
+        }
+    } elseif ($islem === 'geri_cek' && $sahip && $durum === 'onayda') {
+        anket_guncelle($a['id'], ['durum' => 'taslak']); flas_ver('Anket onay sırasından çekildi.');
+    } elseif ($islem === 'kapat' && ($sahip || $yonetici) && $durum === 'yayinda') {
+        anket_guncelle($a['id'], ['durum' => 'kapali', 'kapanis' => time()]); flas_ver('Anket kapatıldı; yeni yanıt alınmaz.');
+    } elseif ($islem === 'ac' && $sahip && $durum === 'kapali') {
+        if (anket_suresi_doldu($a)) $hata = 'Son gün geçmiş; anket yeniden açılamaz.';
+        else { anket_guncelle($a['id'], ['durum' => 'yayinda', 'kapanis' => null]); flas_ver('Anket yeniden açıldı.'); }
+    } elseif ($islem === 'onayla' && $yonetici && $durum === 'onayda') {
+        anket_guncelle($a['id'], ['durum' => 'yayinda', 'yayin' => time(), 'onaylayan' => $u['id'], 'ret_neden' => null]);
+        anket_bildir($a, 'Anketiniz yayında', "\"{$a['baslik']}\" başlıklı anketiniz onaylandı ve hedef kitlenize açıldı.");
+        flas_ver('Anket onaylandı ve yayına çıktı.'); $git = './';
+    } elseif ($islem === 'reddet' && $yonetici && $durum === 'onayda') {
+        $neden = trim(mb_substr(str_replace("\r", '', (string)($_POST['neden'] ?? '')), 0, 1000));
+        if (mb_strlen($neden) < 5) $hata = 'Anket sahibine neyi düzeltmesi gerektiğini yazın.';
+        else {
+            anket_guncelle($a['id'], ['durum' => 'reddedildi', 'ret_neden' => $neden]);
+            anket_bildir($a, 'Anketiniz için düzeltme istendi', "\"{$a['baslik']}\" başlıklı anketiniz için site yöneticisinin notu:\n\n$neden\n\nAnketi düzenleyip yeniden onaya gönderebilirsiniz.");
+            flas_ver('Anket sahibine düzeltme notu gönderildi.'); $git = './';
+        }
+    }
+    if ($hata === '') { header('Location: ' . $git); exit; }
+    $a = anket_al($a['id']);
+}
+
+$durum = $a['durum'];
+$s = uye_al($a['sahip'] ?? '');
+$islemler = '';
+$dugme = function ($islem, $yazi, $sinif = 'chip') { return '<button type="submit" name="islem" value="' . $islem . '" class="' . $sinif . '">' . $yazi . '</button>'; };
+if ($sahip && in_array($durum, ['taslak', 'reddedildi', 'onayda'], true)) $islemler .= '<a class="chip" href="olustur.php?a=' . e($a['id']) . '">Düzenle</a> ';
+if ($sahip && $durum === 'onayda') $islemler .= $dugme('geri_cek', 'Onaydan geri çek') . ' ';
+if (($sahip || $yonetici) && $durum === 'yayinda') $islemler .= $dugme('kapat', 'Anketi kapat') . ' ';
+if ($sahip && $durum === 'kapali' && !anket_suresi_doldu($a)) $islemler .= $dugme('ac', 'Yeniden aç') . ' ';
+if (in_array($durum, ['yayinda', 'kapali'], true)) $islemler .= '<a class="chip" href="sonuc.php?a=' . e($a['id']) . '">Sonuçlar</a> ';
+if ($durum === 'yayinda' && !anket_suresi_doldu($a)) $islemler .= '<a class="chip" href="doldur.php?a=' . e($a['id']) . '">Doldurma bağlantısı</a> ';
+
+$onay = '';
+if ($yonetici && $durum === 'onayda')
+    $onay = '<form method="post" class="giris genis onay-kutu" action="anket.php?a=' . e($a['id']) . '">' . csrf_alan()
+        . '<h2>Onay</h2><p class="sub">Uygunsa yayına alın; değilse sahibine neyi düzeltmesi gerektiğini yazın (e-postayla gider).</p>'
+        . $dugme('onayla', 'Onayla ve yayınla', 'btn')
+        . '<label>Düzeltme notu<textarea name="neden" rows="3" maxlength="1000"></textarea></label>'
+        . $dugme('reddet', 'Düzeltme iste') . '</form>';
+
+$bilgi = '<dl class="anket-bilgi">'
+    . '<dt>Durum</dt><dd>' . e(durum_etiketi($a)) . '</dd>'
+    . '<dt>Açan</dt><dd>' . e($s ? $s['ad'] . ' · ' . $s['kurum'] . ' · ' . $s['il'] : '—') . '</dd>'
+    . '<dt>Hedef kitle</dt><dd>' . e(hedef_ozet($a)) . '</dd>'
+    . '<dt>Son gün</dt><dd>' . (($a['bitis'] ?? '') !== '' ? e(tarih_tr($a['bitis'])) : 'Yok') . '</dd>'
+    . '<dt>Yanıt</dt><dd>' . (int)($a['yanit'] ?? 0) . '</dd></dl>';
+
+sayfa($a['baslik'], '
+<div class="page-head"><div class="eyebrow"><a href="./">Anketler</a></div><h1>' . e($a['baslik']) . '</h1></div>
+' . kutu_hata($hata) . kutu_tamam(flas_al())
+    . ($durum === 'reddedildi' && !empty($a['ret_neden']) ? '<p class="callout"><b>Yöneticinin notu:</b> ' . nl2br(e($a['ret_neden'])) . '</p>' : '')
+    . $bilgi
+    . ($islemler !== '' ? '<form method="post" class="chips" action="anket.php?a=' . e($a['id']) . '">' . csrf_alan() . $islemler . '</form>' : '')
+    . $onay . '
+<h2>Önizleme</h2>
+<div class="giris genis anket-doldur onizleme">'
+    . ($a['aciklama'] !== '' ? '<p class="sub">' . nl2br(e($a['aciklama'])) . '</p>' : '')
+    . soru_alanlari($a, [], [], true) . '</div>
+<details class="sil"><summary>Anketi sil</summary>
+<form method="post" class="giris genis" action="anket.php?a=' . e($a['id']) . '">' . csrf_alan() . '
+<p class="sub">Anket ve gelen bütün yanıtlar kalıcı olarak silinir.</p>
+<label class="onay"><input type="checkbox" name="eminim" value="1"> Eminim, silinsin</label>
+' . $dugme('sil', 'Sil') . '</form></details>');

@@ -1,0 +1,77 @@
+<?php
+// Anket açma ve düzenleme. olustur.php → yeni anket; olustur.php?a=<id> → kendi anketini düzenleme (yayına çıkmadan önce).
+// "Onaya gönder" anketi site yöneticisinin onay sırasına koyar; site yöneticisinin kendi anketi doğrudan yayına çıkar.
+// Sorular olustur.js ile tarayıcıda düzenlenir ve gizli alanda JSON olarak gelir; denetim sunucuda anket_denetle ile yapılır.
+require __DIR__ . '/ortak.php';
+$u = giris_sart();
+
+$a = null;
+if (isset($_GET['a'])) {
+    $a = anket_al((string)$_GET['a']);
+    if (!anket_sahibi($u, $a)) { http_response_code(404); sayfa('Bulunamadı', '<p class="callout">Anket bulunamadı.</p><p><a href="./">Anketler</a></p>'); }
+    if (!in_array($a['durum'], ['taslak', 'reddedildi', 'onayda'], true)) { header('Location: anket.php?a=' . $a['id']); exit; }
+}
+$yonetici = site_yoneticisi($u);
+
+$hata = []; $d = $a ?? ['baslik' => '', 'aciklama' => '', 'hedef' => [], 'bitis' => '', 'sorular' => []];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_dogrula();
+    [$hata, $t] = anket_denetle($_POST);
+    $d = $t;
+    $gonder = ($_POST['islem'] ?? '') === 'gonder';
+    if (!$hata) {
+        $durum = $gonder ? ($yonetici ? 'yayinda' : 'onayda') : 'taslak';
+        $t += ['durum' => $durum, 'guncelleme' => time(), 'ret_neden' => null];
+        if ($gonder) $t['gonderim'] = time();
+        if ($durum === 'yayinda') $t += ['yayin' => time(), 'onaylayan' => $u['id']];
+        if ($a) $a = anket_guncelle($a['id'], $t);
+        else $a = anket_ekle($t + ['sahip' => $u['id'], 'olusturma' => time(), 'yanit' => 0]);
+        flas_ver($durum === 'yayinda' ? 'Anket yayına çıktı.' : ($durum === 'onayda' ? 'Anket onaya gönderildi. Onaylanınca e-postayla haber verilir.' : 'Taslak kaydedildi.'));
+        header('Location: anket.php?a=' . $a['id']); exit;
+    }
+}
+
+$hd = $d['hedef'] ?? [];
+$kutular = function ($ad, $liste, $secili, $anahtar = false) {
+    $h = '';
+    foreach ($liste as $k => $x) {
+        $deger = $anahtar ? $k : $x;
+        $h .= '<label class="onay"><input type="checkbox" name="' . $ad . '[]" value="' . e($deger) . '"'
+            . (in_array($deger, $secili, true) ? ' checked' : '') . '> ' . e($x) . '</label>';
+    }
+    return $h;
+};
+$alan = function ($ad) use ($hata) { return isset($hata[$ad]) ? '<small class="alan-hata">' . e($hata[$ad]) . '</small>' : ''; };
+$iller_secili = $hd['iller'] ?? [];
+
+sayfa($a ? 'Anketi düzenle' : 'Yeni anket', '
+<form class="giris anket-form" method="post" action="olustur.php' . ($a ? '?a=' . e($a['id']) : '') . '" id="anket-form">
+  <div class="eyebrow"><a href="./">Anketler</a></div>
+  <h1>' . ($a ? 'Anketi düzenle' : 'Yeni anket') . '</h1>
+  ' . ($a && ($a['durum'] ?? '') === 'reddedildi' && !empty($a['ret_neden']) ? '<p class="callout"><b>Yöneticinin notu:</b> ' . e($a['ret_neden']) . '</p>' : '') . '
+  <p class="sub">' . ($yonetici ? 'Kaydettiğiniz anketi "Yayınla" ile hedef kitlenize açarsınız.'
+      : 'Anket, site yöneticisi onayladıktan sonra hedef kitlenize görünür. Yayına çıkan anketin soruları değiştirilemez.') . '
+  Yanıtlar kimlik bilgisi olmadan tutulur; ' . SONUC_ENAZ . ' yanıt gelmeden sonuç gösterilmez.</p>
+  ' . kutu_hata($hata ? 'Formdaki işaretli alanları düzeltin.' : '') . csrf_alan() . '
+  <label>Başlık<input name="baslik" type="text" maxlength="120" value="' . e($d['baslik']) . '" required>' . $alan('baslik') . '</label>
+  <label>Açıklama <small class="muted">Amaç, kimin yürüttüğü, tahmini süre, etik kurul bilgisi</small><textarea name="aciklama" rows="4" maxlength="1500">' . e($d['aciklama']) . '</textarea>' . $alan('aciklama') . '</label>
+  <fieldset class="hedef"><legend>Hedef kitle <small class="muted">Hiçbiri işaretli değilse herkes</small></legend>
+    <div class="kutular"><b>Asistanlık yılı</b>' . $kutular('yillar', ASISTANLIK_YILLARI, $hd['yillar'] ?? [], true) . '</div>
+    <div class="kutular"><b>Kurum türü</b>' . $kutular('kurum_turleri', KURUM_TURLERI, $hd['kurum_turleri'] ?? []) . '</div>
+    <details class="kutular"' . ($iller_secili ? ' open' : '') . '><summary><b>İl</b> <span class="muted">' . ($iller_secili ? count($iller_secili) . ' il seçili' : 'tüm iller') . '</span></summary>
+      <div class="il-kutulari">' . $kutular('iller', ILLER, $iller_secili) . '</div></details>
+  </fieldset>
+  <label>Son gün <small class="muted">İsteğe bağlı; bu günden sonra anket kapanır</small><input name="bitis" type="date" min="' . date('Y-m-d') . '" max="' . date('Y-m-d', strtotime('+1 year')) . '" value="' . e($d['bitis'] ?? '') . '" style="max-width:200px">' . $alan('bitis') . '</label>
+  <fieldset class="sorular"><legend>Sorular</legend>' . $alan('sorular') . '
+    <input type="hidden" name="sorular" id="sorular-json" value="' . e(json_encode($d['sorular'], JSON_UNESCAPED_UNICODE)) . '">
+    <div id="soru-listesi"></div>
+    <noscript><p class="giris-hata">Soruları düzenlemek için tarayıcınızda JavaScript açık olmalı.</p></noscript>
+    <p class="chips"><button type="button" class="chip" id="soru-ekle">+ Soru ekle</button></p>
+  </fieldset>
+  <div class="chips">
+    <button type="submit" name="islem" value="kaydet" class="chip">Taslağı kaydet</button>
+    <button type="submit" name="islem" value="gonder" class="btn">' . ($yonetici ? 'Yayınla' : 'Onaya gönder') . '</button>
+  </div>
+</form>
+<script>window.SORU_TURLERI = ' . json_encode(SORU_TURLERI, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';</script>
+<script src="olustur.js"></script>');

@@ -1,0 +1,353 @@
+<?php
+// Anketler: tanım, hedefleme, onay sırası, yanıt kaydı, sonuç özeti. ortak.php'nin sonunda yüklenir.
+// Veri yalnızca sunucuda durur (depoda yok):
+//   .htanketler.php     → anket tanımları (soru, hedef kitle, durum, sahibi olan üye)
+//   .htyanit-<id>.php   → o anketin yanıtları; üye kimliği, zaman ya da IP tutulmaz, yeni yanıt rastgele bir sıraya eklenir
+// Üye kaydında yalnızca doldurduğu anketlerin kimlikleri durur ('doldurdu'), sırası da zamanı da yoktur.
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'anket-veri.php') { http_response_code(403); exit; }
+
+define('ANKET_DOSYA', ANKET_VERI . '/.htanketler.php');
+
+const SORU_TURLERI = ['tek' => 'Tek seçim', 'coklu' => 'Çoklu seçim', 'olcek' => 'Ölçek (1–5)',
+                      'kisa' => 'Kısa metin', 'uzun' => 'Uzun metin', 'sayi' => 'Sayı'];
+const ANKET_DURUM = ['taslak' => 'Taslak', 'onayda' => 'Onay bekliyor', 'reddedildi' => 'Düzeltme istendi',
+                     'yayinda' => 'Yayında', 'kapali' => 'Kapandı'];
+const ASISTANLIK_YILLARI = [1 => '1. yıl', 2 => '2. yıl', 3 => '3. yıl', 4 => '4. yıl ve üstü'];
+const SORU_ENCOK = 50;
+const SECENEK_ENCOK = 20;
+const SONUC_ENAZ = 5;            // bu kadar yanıt gelmeden sonuç gösterilmez (az yanıtta kim olduğu tahmin edilebilir)
+const KISA_ENCOK = 200;
+const UZUN_ENCOK = 2000;
+
+// ---- Dosyalar ----
+// Biçim üye dosyasıyla aynı: ilk satır PHP çıkışı, sonrası JSON. $bos: dosya yoksa başlangıç verisi.
+function json_dosya($yol, $yaz, array $bos, callable $f) {
+    $h = @fopen($yol, $yaz ? 'c+' : 'r');
+    if (!$h) { $d = $bos; return $f($d); }
+    flock($h, $yaz ? LOCK_EX : LOCK_SH);
+    $s = (string)stream_get_contents($h);
+    $i = strpos($s, "\n");
+    $d = $i === false ? $bos : (json_decode(substr($s, $i + 1), true) ?: $bos);
+    $once = $d;
+    $sonuc = $f($d);
+    if ($yaz && $d !== $once) {
+        rewind($h); ftruncate($h, 0);
+        fwrite($h, "<?php exit; ?>\n" . json_encode($d, JSON_UNESCAPED_UNICODE));
+        fflush($h); @chmod($yol, 0600);
+    }
+    flock($h, LOCK_UN); fclose($h);
+    return $sonuc;
+}
+function anket_dosya($yaz, callable $f) {
+    return json_dosya(ANKET_DOSYA, $yaz, ['anketler' => []], function (&$d) use ($f) {
+        if (!isset($d['anketler']) || !is_array($d['anketler'])) $d['anketler'] = [];
+        return $f($d);
+    });
+}
+function yanit_yolu($id) { return ANKET_VERI . '/.htyanit-' . preg_replace('/[^a-f0-9]/', '', (string)$id) . '.php'; }
+function anket_gecerli_id($id) { return is_string($id) && preg_match('/^[a-f0-9]{10}$/', $id); }
+
+function anket_al($id) {
+    if (!anket_gecerli_id($id)) return null;
+    return anket_dosya(false, function ($d) use ($id) { return $d['anketler'][$id] ?? null; });
+}
+function anketler() { return anket_dosya(false, function ($d) { return $d['anketler']; }); }
+function anket_guncelle($id, array $degis) {
+    return anket_dosya(true, function (&$d) use ($id, $degis) {
+        if (!isset($d['anketler'][$id])) return null;
+        foreach ($degis as $k => $v) { if ($v === null) unset($d['anketler'][$id][$k]); else $d['anketler'][$id][$k] = $v; }
+        return $d['anketler'][$id];
+    });
+}
+function anket_ekle(array $a) {
+    return anket_dosya(true, function (&$d) use ($a) {
+        do { $a['id'] = bin2hex(random_bytes(5)); } while (isset($d['anketler'][$a['id']]));
+        $d['anketler'][$a['id']] = $a;
+        return $a;
+    });
+}
+function anket_sil($id) {
+    anket_dosya(true, function (&$d) use ($id) { unset($d['anketler'][$id]); });
+    @unlink(yanit_yolu($id));
+}
+
+// ---- Anket formu denetimi ----
+// $g: başlık, açıklama, hedef seçimleri ve sorular (JSON metni ya da dizi). [hatalar, temiz alanlar]
+function anket_denetle(array $g) {
+    $h = []; $t = [];
+    $tek = function ($s) { return trim(preg_replace('/\s+/u', ' ', (string)$s)); };
+    $t['baslik'] = $tek($g['baslik'] ?? '');
+    if (mb_strlen($t['baslik']) < 5 || mb_strlen($t['baslik']) > 120) $h['baslik'] = 'Başlık 5–120 karakter olmalı.';
+    $t['aciklama'] = trim(str_replace("\r", '', (string)($g['aciklama'] ?? '')));
+    if (mb_strlen($t['aciklama']) > 1500) $h['aciklama'] = 'Açıklama en çok 1500 karakter olabilir.';
+
+    $yillar = array_values(array_unique(array_map('intval', (array)($g['yillar'] ?? []))));
+    $turler = array_values(array_intersect(KURUM_TURLERI, (array)($g['kurum_turleri'] ?? [])));
+    $iller = array_values(array_intersect(ILLER, (array)($g['iller'] ?? [])));
+    sort($yillar);
+    $yillar = array_values(array_filter($yillar, function ($y) { return isset(ASISTANLIK_YILLARI[$y]); }));
+    // Hepsi seçiliyse kısıt yok sayılır
+    $t['hedef'] = ['yillar' => count($yillar) === count(ASISTANLIK_YILLARI) ? [] : $yillar,
+                   'kurum_turleri' => count($turler) === count(KURUM_TURLERI) ? [] : $turler,
+                   'iller' => count($iller) === count(ILLER) ? [] : $iller];
+
+    $bitis = trim((string)($g['bitis'] ?? ''));
+    if ($bitis === '') $t['bitis'] = '';
+    elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $bitis) && checkdate((int)substr($bitis, 5, 2), (int)substr($bitis, 8, 2), (int)substr($bitis, 0, 4))
+            && $bitis >= date('Y-m-d') && $bitis <= date('Y-m-d', strtotime('+1 year'))) $t['bitis'] = $bitis;
+    else $h['bitis'] = 'Bitiş tarihi bugünden sonraki bir yıl içinde olmalı.';
+
+    $sorular = $g['sorular'] ?? [];
+    if (is_string($sorular)) $sorular = json_decode($sorular, true);
+    if (!is_array($sorular)) $sorular = [];
+    $t['sorular'] = []; $sh = [];
+    foreach (array_values($sorular) as $i => $s) {
+        if (!is_array($s)) continue;
+        $n = $i + 1;
+        $tur = (string)($s['tur'] ?? '');
+        $metin = $tek($s['metin'] ?? '');
+        if (!isset(SORU_TURLERI[$tur])) { $sh[] = "$n. sorunun türünü seçin."; continue; }
+        if (mb_strlen($metin) < 3 || mb_strlen($metin) > 300) $sh[] = "$n. sorunun metni 3–300 karakter olmalı.";
+        $soru = ['id' => 's' . $n, 'tur' => $tur, 'metin' => $metin, 'zorunlu' => !empty($s['zorunlu'])];
+        if ($tur === 'tek' || $tur === 'coklu') {
+            $sec = [];
+            foreach ((array)($s['secenekler'] ?? []) as $x) {
+                $x = $tek($x);
+                if ($x !== '' && !in_array($x, $sec, true)) $sec[] = mb_substr($x, 0, 120);
+            }
+            if (count($sec) < 2 || count($sec) > SECENEK_ENCOK) $sh[] = "$n. soruya 2–" . SECENEK_ENCOK . ' farklı seçenek yazın.';
+            $soru['secenekler'] = $sec;
+        }
+        if ($tur === 'olcek') {
+            $soru['sol'] = mb_substr($tek($s['sol'] ?? ''), 0, 40);
+            $soru['sag'] = mb_substr($tek($s['sag'] ?? ''), 0, 40);
+        }
+        $t['sorular'][] = $soru;
+    }
+    if (!$t['sorular'] && !$sh) $sh[] = 'En az bir soru ekleyin.';
+    if (count($t['sorular']) > SORU_ENCOK) $sh[] = 'En çok ' . SORU_ENCOK . ' soru olabilir.';
+    if ($sh) $h['sorular'] = implode(' ', array_slice($sh, 0, 5));
+    return [$h, $t];
+}
+
+// ---- Yetki ve hedefleme ----
+function site_yoneticisi($u) { return ($u['kanuni_yetki'] ?? '') === 'admin'; }
+function anket_sahibi($u, $a) { return $u && $a && ($a['sahip'] ?? '') === $u['id']; }
+// Sonuçları görebilir mi (sahibi ya da site yöneticisi)
+function anket_yetkili($u, $a) { return anket_sahibi($u, $a) || site_yoneticisi($u); }
+function anket_suresi_doldu($a) { return ($a['bitis'] ?? '') !== '' && $a['bitis'] < date('Y-m-d'); }
+function anket_acik($a) { return ($a['durum'] ?? '') === 'yayinda' && !anket_suresi_doldu($a); }
+function doldurdu_mu($u, $id) { return in_array($id, $u['doldurdu'] ?? [], true); }
+
+// Üye bu anketin hedef kitlesinde mi? Hoca ve yöneticiler doldurmaz (anketler asistanlar için).
+// Döner: null (uygun) ya da neden uygun olmadığı.
+function hedef_disi($u, $a) {
+    if (asistan_degil($u)) return 'Anketleri yalnızca asistanlar doldurur.';
+    $hd = $a['hedef'] ?? [];
+    $yil = asistanlik_yili($u['baslangic'] ?? '');
+    if (!empty($hd['yillar']) && !in_array(min((int)$yil, 4), $hd['yillar'], true)) return 'Bu anket başka asistanlık yılları için.';
+    if (!empty($hd['kurum_turleri']) && !in_array($u['kurum_turu'] ?? '', $hd['kurum_turleri'], true)) return 'Bu anket başka kurum türleri için.';
+    if (!empty($hd['iller']) && !in_array($u['il'] ?? '', $hd['iller'], true)) return 'Bu anket başka iller için.';
+    return null;
+}
+function doldurabilir($u, $a) { return anket_acik($a) && !doldurdu_mu($u, $a['id']) && hedef_disi($u, $a) === null; }
+function hedef_ozet($a) {
+    $hd = $a['hedef'] ?? []; $p = [];
+    $p[] = empty($hd['yillar']) ? 'Tüm yıllar' : implode(', ', array_map(function ($y) { return ASISTANLIK_YILLARI[$y]; }, $hd['yillar']));
+    $p[] = empty($hd['kurum_turleri']) ? 'tüm kurum türleri' : implode(', ', $hd['kurum_turleri']);
+    $p[] = empty($hd['iller']) ? 'tüm iller' : (count($hd['iller']) > 4 ? count($hd['iller']) . ' il' : implode(', ', $hd['iller']));
+    return implode(' · ', $p);
+}
+
+// ---- Yanıtlar ----
+// Form verisinden yanıtı denetler. [hatalar (soru id => mesaj), temiz yanıt (soru id => değer)]
+function yanit_denetle($a, array $g) {
+    $h = []; $y = [];
+    foreach ($a['sorular'] as $s) {
+        $id = $s['id']; $v = $g[$id] ?? null; $bos = false;
+        switch ($s['tur']) {
+            case 'tek':
+                $v = is_string($v) ? $v : '';
+                if ($v === '') $bos = true;
+                elseif (!in_array($v, $s['secenekler'], true)) $h[$id] = 'Seçeneklerden birini işaretleyin.';
+                break;
+            case 'coklu':
+                $v = array_values(array_intersect($s['secenekler'], is_array($v) ? $v : []));
+                if (!$v) $bos = true;
+                break;
+            case 'olcek':
+                $v = is_string($v) && preg_match('/^[1-5]$/', $v) ? (int)$v : '';
+                if ($v === '') $bos = true;
+                break;
+            case 'kisa': case 'uzun':
+                $v = trim(str_replace("\r", '', is_string($v) ? $v : ''));
+                if ($s['tur'] === 'kisa') $v = preg_replace('/\s+/u', ' ', $v);
+                $sinir = $s['tur'] === 'kisa' ? KISA_ENCOK : UZUN_ENCOK;
+                if ($v === '') $bos = true;
+                elseif (mb_strlen($v) > $sinir) $h[$id] = "En çok $sinir karakter.";
+                break;
+            case 'sayi':
+                $v = str_replace(',', '.', trim(is_string($v) ? $v : ''));
+                if ($v === '') $bos = true;
+                elseif (!is_numeric($v) || abs((float)$v) > 1e9) $h[$id] = 'Bir sayı yazın.';
+                else $v = $v + 0;
+                break;
+        }
+        if ($bos) { if (!empty($s['zorunlu'])) $h[$id] = 'Bu soru zorunlu.'; continue; }
+        if (!isset($h[$id])) $y[$id] = $v;
+    }
+    return [$h, $y];
+}
+function yanitlar($id) {
+    return json_dosya(yanit_yolu($id), false, [], function ($d) { return $d; });
+}
+// Yanıtı kaydeder. Önce üyeyi "doldurdu" diye işaretler (aynı anda iki gönderimde ikincisi düşer), sonra yanıtı rastgele bir sıraya ekler.
+// Döner: true | 'dolduruldu' | 'kapali'
+function yanit_kaydet($uye_id, $a, array $y) {
+    $id = $a['id'];
+    $ilk = uye_dosya(true, function (&$d) use ($uye_id, $id) {
+        if (!isset($d['uyeler'][$uye_id])) return false;
+        $l = $d['uyeler'][$uye_id]['doldurdu'] ?? [];
+        if (in_array($id, $l, true)) return false;
+        $l[] = $id; sort($l);   // sıralı tutulur: listedeki yer doldurma zamanını ele vermesin
+        $d['uyeler'][$uye_id]['doldurdu'] = $l;
+        return true;
+    });
+    if (!$ilk) return 'dolduruldu';
+    $acik = anket_dosya(true, function (&$d) use ($id) {
+        if (!isset($d['anketler'][$id]) || !anket_acik($d['anketler'][$id])) return false;
+        $d['anketler'][$id]['yanit'] = (int)($d['anketler'][$id]['yanit'] ?? 0) + 1;
+        return true;
+    });
+    if (!$acik) return 'kapali';
+    json_dosya(yanit_yolu($id), true, [], function (&$d) use ($y) {
+        array_splice($d, random_int(0, count($d)), 0, [$y]);
+    });
+    return true;
+}
+
+// ---- Sonuç özeti ----
+// Her soru için: tek/çoklu → seçenek sayıları; ölçek → 1–5 dağılımı ve ortalama; sayı → n, ort, ortanca, en az, en çok; metin → yanıt listesi.
+function sonuc_ozet($a, array $yanitlar) {
+    $oz = [];
+    foreach ($a['sorular'] as $s) {
+        $id = $s['id'];
+        $degerler = [];
+        foreach ($yanitlar as $y) if (array_key_exists($id, $y)) $degerler[] = $y[$id];
+        $o = ['n' => count($degerler)];
+        if ($s['tur'] === 'tek' || $s['tur'] === 'coklu') {
+            $o['sayim'] = array_fill_keys($s['secenekler'], 0);
+            foreach ($degerler as $v) foreach ((array)$v as $x) if (isset($o['sayim'][$x])) $o['sayim'][$x]++;
+        } elseif ($s['tur'] === 'olcek') {
+            $o['sayim'] = array_fill_keys([1, 2, 3, 4, 5], 0);
+            foreach ($degerler as $v) if (isset($o['sayim'][$v])) $o['sayim'][$v]++;
+            $o['ort'] = $degerler ? array_sum($degerler) / count($degerler) : null;
+        } elseif ($s['tur'] === 'sayi') {
+            sort($degerler); $n = count($degerler);
+            $o['ort'] = $n ? array_sum($degerler) / $n : null;
+            $o['ortanca'] = $n ? ($n % 2 ? $degerler[intdiv($n, 2)] : ($degerler[$n / 2 - 1] + $degerler[$n / 2]) / 2) : null;
+            $o['enaz'] = $n ? $degerler[0] : null;
+            $o['encok'] = $n ? $degerler[$n - 1] : null;
+        } else {
+            $o['metinler'] = $degerler;
+        }
+        $oz[$id] = $o;
+    }
+    return $oz;
+}
+// CSV (Excel'in Türkçe ayarı için ; ayraçlı, UTF-8 BOM'lu). Çoklu seçim " | " ile birleşir.
+function sonuc_csv($a, array $yanitlar) {
+    $f = fopen('php://temp', 'w+');
+    fwrite($f, "\xEF\xBB\xBF");
+    $satir = function ($r) use ($f) {
+        // Hücre =, +, -, @ ile başlıyorsa Excel formül sanmasın
+        $r = array_map(function ($x) { $x = (string)$x; return preg_match('/^[=+\-@\t\r]/', $x) && !is_numeric($x) ? "'" . $x : $x; }, $r);
+        fputcsv($f, $r, ';', '"', '');
+    };
+    $satir(array_map(function ($s) { return $s['metin']; }, $a['sorular']));
+    foreach ($yanitlar as $y) {
+        $satir(array_map(function ($s) use ($y) {
+            $v = $y[$s['id']] ?? '';
+            return is_array($v) ? implode(' | ', $v) : (is_float($v) ? str_replace('.', ',', (string)$v) : $v);
+        }, $a['sorular']));
+    }
+    rewind($f);
+    return stream_get_contents($f);
+}
+
+// ---- Bildirim ----
+function anket_bildir($a, $konu, $metin) {
+    $u = uye_al($a['sahip'] ?? '');
+    if (!$u || ($u['eposta'] ?? '') === '') return false;
+    return anket_posta($u['eposta'], $konu, "Merhaba {$u['ad']},\n\n$metin\n\n" . ANKET_SITE . "/anket/\n\nkanuniah.tr");
+}
+
+// ---- Sayfa parçaları ----
+function tarih_tr($ymd) {
+    $ay = ['', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string)$ymd, $m)) return '';
+    return (int)$m[3] . ' ' . $ay[(int)$m[2]] . ' ' . $m[1];
+}
+// Yönlendirmeden sonra bir kez gösterilecek bilgi
+function flas_ver($m) { $_SESSION['flas'] = $m; }
+function flas_al() { $m = $_SESSION['flas'] ?? ''; unset($_SESSION['flas']); return $m; }
+function durum_etiketi($a) {
+    $d = $a['durum'] ?? 'taslak';
+    if ($d === 'yayinda' && anket_suresi_doldu($a)) return 'Süresi doldu';
+    return ANKET_DURUM[$d] ?? $d;
+}
+// Anket listesi tablosu. $sahip_adi verilirse anketi açanın adı da yazılır.
+function anket_tablosu(array $liste, $u, $sahip_adi = null) {
+    $h = '<div class="tablewrap"><table class="asi dosya"><thead><tr><th>Anket</th><th>Durum</th><th>Yanıt</th><th></th></tr></thead><tbody>';
+    foreach ($liste as $a) {
+        $id = e($a['id']);
+        $islem = '<a href="anket.php?a=' . $id . '">' . (anket_sahibi($u, $a) ? 'Yönet' : 'İncele') . '</a>';
+        if (anket_yetkili($u, $a) && in_array($a['durum'] ?? '', ['yayinda', 'kapali'], true))
+            $islem .= ' · <a href="sonuc.php?a=' . $id . '">Sonuçlar</a>';
+        $h .= '<tr><td><b>' . e($a['baslik']) . '</b>' . ($sahip_adi ? '<br><small>' . e($sahip_adi($a)) . '</small>' : '')
+            . '</td><td>' . e(durum_etiketi($a)) . '</td><td class="mono">' . (int)($a['yanit'] ?? 0) . '</td><td>' . $islem . '</td></tr>';
+    }
+    return $h . '</tbody></table></div>';
+}
+// Soruların doldurma formundaki hâli. $d: önceki yanıtlar, $hata: soru id => mesaj, $kapali: önizleme (disabled)
+function soru_alanlari($a, array $d = [], array $hata = [], $kapali = false) {
+    $dis = $kapali ? ' disabled' : '';
+    $h = '';
+    foreach ($a['sorular'] as $i => $s) {
+        $id = $s['id']; $ad = e($id); $v = $d[$id] ?? null;
+        $baslik = '<span class="soru-no">' . ($i + 1) . '.</span> ' . e($s['metin']) . (!empty($s['zorunlu']) ? ' <span class="zorunlu" title="Zorunlu">*</span>' : '');
+        $hm = isset($hata[$id]) ? '<small class="alan-hata">' . e($hata[$id]) . '</small>' : '';
+        $req = !empty($s['zorunlu']) && !$kapali ? ' required' : '';
+        switch ($s['tur']) {
+            case 'tek': case 'coklu':
+                $tip = $s['tur'] === 'tek' ? 'radio' : 'checkbox';
+                $isim = $s['tur'] === 'tek' ? $ad : $ad . '[]';
+                $h .= '<fieldset class="soru" id="' . $ad . '"><legend>' . $baslik . '</legend>'
+                    . ($s['tur'] === 'coklu' ? '<small class="muted">Birden çok seçebilirsiniz.</small>' : '');
+                foreach ($s['secenekler'] as $x) {
+                    $sec = $s['tur'] === 'tek' ? $v === $x : in_array($x, (array)$v, true);
+                    $h .= '<label class="onay"><input type="' . $tip . '" name="' . $isim . '" value="' . e($x) . '"'
+                        . ($sec ? ' checked' : '') . ($tip === 'radio' ? $req : '') . $dis . '> ' . e($x) . '</label>';
+                }
+                $h .= $hm . '</fieldset>';
+                break;
+            case 'olcek':
+                $h .= '<fieldset class="soru" id="' . $ad . '"><legend>' . $baslik . '</legend><div class="olcek">'
+                    . ($s['sol'] !== '' ? '<span class="muted">' . e($s['sol']) . '</span>' : '');
+                for ($n = 1; $n <= 5; $n++)
+                    $h .= '<label><input type="radio" name="' . $ad . '" value="' . $n . '"' . ((string)$v === (string)$n ? ' checked' : '') . $req . $dis . '>' . $n . '</label>';
+                $h .= ($s['sag'] !== '' ? '<span class="muted">' . e($s['sag']) . '</span>' : '') . '</div>' . $hm . '</fieldset>';
+                break;
+            case 'kisa':
+                $h .= '<label class="soru" id="' . $ad . '"><span>' . $baslik . '</span><input type="text" name="' . $ad . '" maxlength="' . KISA_ENCOK . '" value="' . e(is_string($v) ? $v : '') . '"' . $req . $dis . '>' . $hm . '</label>';
+                break;
+            case 'uzun':
+                $h .= '<label class="soru" id="' . $ad . '"><span>' . $baslik . '</span><textarea name="' . $ad . '" rows="4" maxlength="' . UZUN_ENCOK . '"' . $req . $dis . '>' . e(is_string($v) ? $v : '') . '</textarea>' . $hm . '</label>';
+                break;
+            case 'sayi':
+                $h .= '<label class="soru" id="' . $ad . '"><span>' . $baslik . '</span><input type="text" inputmode="decimal" name="' . $ad . '" value="' . e(is_scalar($v) ? $v : '') . '"' . $req . $dis . ' style="max-width:160px">' . $hm . '</label>';
+                break;
+        }
+    }
+    return $h;
+}
