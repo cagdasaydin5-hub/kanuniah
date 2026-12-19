@@ -2,6 +2,10 @@
 (function () {
   "use strict";
 
+  // Herkese açık iletişim adresi. DirectAdmin'de yönlendirme (forwarder) oluşturulana kadar boş bırakın;
+  // boşken sitede hiçbir yerde görünmez. Dolu olunca altbilgiye ve Hakkımızda'ya eklenir.
+  var ILETISIM_ADRESI = "";
+
   var page = document.body.getAttribute("data-page");
   var cache = {};
 
@@ -423,6 +427,22 @@
   if (pages[page]) pages[page]();
 
   /* çevrimdışı çalışma ve telefona kurulum (PWA) */
+  if (ILETISIM_ADRESI) {
+    var mailto = "mailto:" + ILETISIM_ADRESI;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-iletisim]"), function (kutu) {
+      var a = kutu.querySelector("a");
+      if (a) { a.href = mailto; a.textContent = ILETISIM_ADRESI; }
+      kutu.hidden = false;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("footer.site .altbilgi"), function (alt) {
+      var span = el("span", "iletisim", "İletişim: ");
+      var a = el("a", null, ILETISIM_ADRESI);
+      a.href = mailto;
+      span.appendChild(a);
+      alt.appendChild(span);
+    });
+  }
+
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("/sw.js").catch(function (e) { if (window.console) console.warn("Service worker kaydedilemedi", e); });
