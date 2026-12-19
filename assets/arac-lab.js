@@ -458,6 +458,7 @@
     run();
   }
 
+  var GROUPS = [["lab", "Laboratuvar"]];
   var TOOL = {
     id: "lab", g: "lab", t: "Laboratuvar değerlendirici",
     d: "Hemogram, biyokimya, elektrolit, KCFT, lipid ve glukozdan hesaplanan göstergeler; yaş, cinsiyet, hastalık ve ilaca göre dikkat edilecek noktalar, her biri kaynaklı.",
@@ -468,7 +469,7 @@
   };
 
   if (typeof window !== "undefined" && typeof document !== "undefined") {
-    var go = function () { if (window.KanuniEk) window.KanuniEk.register([["lab", "Laboratuvar"]], [TOOL]); };
+    var go = function () { if (window.KanuniEk) window.KanuniEk.register(GROUPS, [TOOL]); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
   }
   if (typeof module !== "undefined") module.exports = { ilacSiniflari: ilacSiniflari, SINIF: SINIF, metinOku: metinOku, degerlendir: degerlendir, egfr: egfr, fib4: fib4, apri: apri, indeksler: indeksler, kalsiyumDuzeltilmis: kalsiyumDuzeltilmis, sodyumDuzeltilmis: sodyumDuzeltilmis, anyonAcigi: anyonAcigi, anyonAcigiDuzeltilmis: anyonAcigiDuzeltilmis, ldlFriedewald: ldlFriedewald, homaIr: homaIr, ortGlukoz: ortGlukoz, TOOL: TOOL };

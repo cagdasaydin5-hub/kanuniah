@@ -1,4 +1,5 @@
-"""data/rehberler.json'daki tüm bağlantıları denetler: python tools/check_links.py [--out rapor.md]
+"""data/rehberler.json'daki ve Araçlar sayfasındaki (assets/araclar.js, assets/arac-*.js ve araçların veri
+dosyaları) tüm bağlantıları denetler: python tools/check_links.py [--out rapor.md]
 
 Sonuç üç gruba ayrılır:
   kırık          – 404/410 gibi kesin hata ya da alan adı çözülemiyor
@@ -8,7 +9,7 @@ Sonuç üç gruba ayrılır:
   sağlam         – 2xx/3xx
 Kırık varsa çıkış kodu yine 0'dır; iş akışı sayıyı GITHUB_OUTPUT'a yazılan 'broken' değerinden okur.
 Harici bağımlılık yoktur."""
-import argparse, json, os, socket, ssl, sys, time, urllib.error, urllib.request
+import argparse, glob, json, os, re, socket, ssl, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +28,26 @@ def collect():
         items = [(g["url"], "ana bağlantı")] + [(a["url"], a.get("label", "ek bağlantı")) for a in g.get("alt", [])]
         for u, what in items:
             urls.setdefault(u, []).append((g["id"], label, what))
+    collect_tools(urls)
     return urls
+
+
+# Araç kaynakları: JS ve JSON dosyalarındaki tam https adresleri. DDInter'in ilaç adı eklenerek kurulan
+# kök adresleri ("…/drug-detail/") tek başına sayfa değildir, atlanır.
+URL_RE = re.compile(r"https?://[^\s\"'<>\\]+")
+TOOL_FILES = ["assets/araclar.js", "assets/arac-*.js", "data/mamalar.json", "data/sut.json", "data/inr-algoritma.json"]
+
+
+def collect_tools(urls):
+    for pat in TOOL_FILES:
+        for path in sorted(glob.glob(os.path.join(ROOT, pat))):
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            for u in URL_RE.findall(open(path, encoding="utf-8").read()):
+                u = u.rstrip(".,;)")
+                if u.endswith("/ddinter/drug-detail/") or u.endswith("/ddinter/interact/"):
+                    continue
+                if not any(x[0] == rel for x in urls.get(u, [])):
+                    urls.setdefault(u, []).append((rel, "Araçlar", "kaynak bağlantısı"))
 
 
 def fetch(url):
