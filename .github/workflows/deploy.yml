@@ -30,7 +30,7 @@ jobs:
         if: env.FTP_SERVER == ''
         run: echo "FTP secret'ları tanımlanmadığı için yükleme atlandı. README'deki adımlara bakın."
 
-      # Güzel Hosting FTP'si zaman zaman "Timeout (control socket)" veriyor; 3 kez denenir, hepsi düşerse iş kırmızı biter.
+      # Güzel Hosting FTP'si zaman zaman birkaç dakika "Timeout (control socket)" veriyor; 3 kez denenir (90 sn ve 4 dk arayla), hepsi düşerse iş kırmızı biter.
       - name: FTP ile yükle (1. deneme)
         id: ftp1
         if: env.FTP_SERVER != ''
@@ -52,7 +52,7 @@ jobs:
             TASARIM.md
       - name: Yeniden denemeden önce bekle
         if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure'
-        run: sleep 30
+        run: sleep 90
       - name: FTP ile yükle (2. deneme)
         id: ftp2
         if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure'
@@ -74,7 +74,7 @@ jobs:
             TASARIM.md
       - name: Yeniden denemeden önce bekle (2)
         if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
-        run: sleep 60
+        run: sleep 240
       - name: FTP ile yükle (3. deneme)
         id: ftp3
         if: env.FTP_SERVER != '' && steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
