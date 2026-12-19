@@ -19,6 +19,7 @@
     katz: ["Katz MA. N Engl J Med 1973;289:843 (glukoz başına 1,6 mmol/L Na düzeltmesi)", "https://pubmed.ncbi.nlm.nih.gov/4763428/"],
     hillier: ["Hillier TA ve ark. Am J Med 1999;106:399 (glukoz başına 2,4 mmol/L Na düzeltmesi)", "https://pubmed.ncbi.nlm.nih.gov/10225241/"],
     payne: ["Payne RB ve ark. BMJ 1973;4:643 (albümine göre düzeltilmiş kalsiyum)", "https://doi.org/10.1136/bmj.4.5893.643"],
+    msdca: ["MSD Manuals – Hipoalbüminemide kalsiyum düzeltmesi hesaplayıcısı", "https://msdmanuals.com/medical-calculators/CalciumAlbumin-en.htm"],
     figge: ["Figge J ve ark. Crit Care Med 1998;26:1807 (albümin düzeltmeli anyon açığı)", "https://doi.org/10.1097/00003246-199811000-00019"],
     kraut: ["Kraut JA, Madias NE. Clin J Am Soc Nephrol 2007;2:162 (anyon açığı: kullanım ve sınırlar)", "https://doi.org/10.2215/CJN.03020906"],
     inker: ["Inker LA ve ark. N Engl J Med 2021;385:1737 (CKD-EPI 2021, ırk katsayısız)", "https://pubmed.ncbi.nlm.nih.gov/34554658/"],
@@ -87,7 +88,7 @@
   function apri(ast, ustAst, plt) { return (ast / ustAst) / plt * 100; }
   function anyonAcigi(na, cl, hco3) { return na - (cl + hco3); }
   function anyonAcigiDuzeltilmis(ag, alb) { return ag + 2.5 * (4.4 - alb); }
-  function kalsiyumDuzeltilmis(ca, alb) { return ca - alb + 4.0; }
+  function kalsiyumDuzeltilmis(ca, alb) { return ca + 0.8 * (4 - alb); }
   function sodyumDuzeltilmis(na, glk, katsayi) { return na + katsayi * (glk - 100) / 100; }
   function osmolalite(na, glk, ure) { return 2 * na + glk / 18 + ure / 6; }
   function ldlFriedewald(tk, hdl, tg) { return tk - hdl - tg / 5; }
@@ -194,7 +195,7 @@
     }
     if (ok(g.ca) && ok(g.alb)) {
       var cd = kalsiyumDuzeltilmis(g.ca, g.alb);
-      bl("Düzeltilmiş kalsiyum: " + fmt(cd, 1) + " mg/dL", "Kalsiyum − albümin + 4,0. Düzeltme tek laboratuvarda 200 örnekle türetilmiş yaklaşık bir formüldür; düzeltilmiş değer sınırdaysa iyonize kalsiyum ölçümü düşünülür.", [S.payne]);
+      bl("Düzeltilmiş kalsiyum: " + fmt(cd, 1) + " mg/dL", "Kalsiyum + 0,8 × (4 − albümin); Araçlar sayfasındaki kalsiyum kartıyla aynı formül. Yaklaşık bir düzeltmedir (Payne 1973'ün özgün formülü katsayısız: kalsiyum − albümin + 4,0); düzeltilmiş değer sınırdaysa iyonize kalsiyum ölçümü düşünülür.", [S.msdca, S.payne]);
     }
     if (ok(g.na) && ok(g.cl) && ok(g.hco3)) {
       var ag = anyonAcigi(g.na, g.cl, g.hco3), t = "Anyon açığı " + fmt(ag, 0) + " mEq/L";
@@ -464,7 +465,7 @@
     d: "Hemogram, biyokimya, elektrolit, KCFT, lipid ve glukozdan hesaplanan göstergeler; yaş, cinsiyet, hastalık ve ilaca göre dikkat edilecek noktalar, her biri kaynaklı.",
     kw: "yapıştır kopyala laboratuvar tahlil hemogram cbc bft kcft elektrolit ilaç ilaçlar metformin ppi statin nsaii mentzer talasemi demir eksikliği anemi indeks düzeltilmiş sodyum kalsiyum anyon açığı egfr fib-4 apri hba1c homa ldl friedewald ferritin mcv rdw",
     custom: build,
-    src: [S.patra, S.kumar, S.ntaios, S.inker, S.kdigo, S.shah, S.mcpherson, S.spasovski, S.katz, S.hillier, S.payne, S.figge, S.ada, S.temd, S.pasricha, S.aroda, S.lam, S.hess, S.peters, S.antoniou, S.palmer, S.baker, S.newman, S.botros, S.rubio, S.picker],
+    src: [S.patra, S.kumar, S.ntaios, S.inker, S.kdigo, S.shah, S.mcpherson, S.spasovski, S.katz, S.hillier, S.msdca, S.payne, S.figge, S.ada, S.temd, S.pasricha, S.aroda, S.lam, S.hess, S.peters, S.antoniou, S.palmer, S.baker, S.newman, S.botros, S.rubio, S.picker],
     note: "Bu araç tanı koymaz. Eşiklerin ve formüllerin kaynakları her uyarının altında verilir; kaynağı doğrulanamayan eşikler kullanılmamıştır (ör. potasyum ve sodyum için üst sınır uyarıları, ferritin kesim noktası). WHO anemi eşiklerinin bağlantısı eklenmemiştir. Değerler tarayıcıda hesaplanır, kaydedilmez ya da gönderilmez."
   };
 

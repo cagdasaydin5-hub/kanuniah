@@ -504,7 +504,7 @@
     p.appendChild(document.createTextNode(" lisansıyla kullanılmış; Türkçe eşleme tablosu, sınıf notları ve uyarı kutuları klinik tarafından eklenmiştir (değiştirilmiş eser, aynı lisansla). QT listesi: "));
     p.appendChild(link("CredibleMeds", "https://crediblemeds.org/"));
     p.appendChild(document.createTextNode(" · DOAK etkileşimleri: "));
-    p.appendChild(link("EHRA DOAK rehberi", "https://www.escardio.org/Education/Practice-Tools/EHRA-NOAC-Practical-Guide"));
+    p.appendChild(link("EHRA DOAK rehberi (Steffel ve ark. Europace 2021)", "https://pubmed.ncbi.nlm.nih.gov/33895845/"));
     p.appendChild(el("br"));
     p.appendChild(el("strong", null, "İlk bakış aracıdır, kapsamlı etkileşim veritabanının yerini tutmaz. "));
     p.appendChild(document.createTextNode("Sonuç yoksa etkileşim olmadığı anlamına gelmez; doz, böbrek ve karaciğer işlevi, yaş gibi hastaya özgü etkenler hesaba katılmaz."));
