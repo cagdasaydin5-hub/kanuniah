@@ -478,6 +478,9 @@ function tam_yol($rel) { return ARSIV . ($rel === '' ? '' : '/' . $rel); }
 // aynı kullanıcının diğer sayfaları beklemez.
 function dosya_gonder($p) {
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    // Sunucuda çıktı tamponu ya da sıkıştırma açıksa dosya belleğe birikmesin
+    @ini_set('zlib.output_compression', '0');
+    while (ob_get_level() > 0) ob_end_clean();
     $boy = filesize($p);
     $bas = 0; $son = $boy - 1;
     header('Accept-Ranges: bytes');
