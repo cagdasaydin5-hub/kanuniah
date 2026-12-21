@@ -19,6 +19,8 @@ const VIDEO_TR = ['goruntulu' => 'görüntülü', 'kilavuz' => 'kılavuz', 'kila
     'giris' => 'giriş', 'kayit' => 'kayıt', 'surec' => 'süreç', 'sureci' => 'süreci', 'gorev' => 'görev', 'gorevleri' => 'görevleri'];
 function video_parca($ad) {
     $g = trim(preg_replace('/\.[^.]*$/u', '', $ad));
+    // Önde tarih ("2026-12-21_", kesik "026-12-21 ") başlığa girmez
+    $g = preg_replace('/^\d{2,4}[-_.]\d{1,2}[-_.]\d{1,2}[\s_\-–.]*/u', '', $g);
     $no = null;
     if (preg_match('/(?:^|[^\d])(\d{1,3})\s*[-–._ ]+\s*([^\d]+)$/u', $g, $m)) { $no = (int)$m[1]; $g = $m[2]; }
     $g = trim(preg_replace('/[\s_\-–]+/u', ' ', $g), ' .');
@@ -50,54 +52,97 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
         else $msg = @rename($p, $hedef) ? 'Başlık kaydedildi.' : 'Ad değiştirilemedi.';
     }
     $_SESSION['video_mesaj'] = $msg;
-    header('Location: videolar.php');
+    $parca = explode('/', (string)$rel);
+    header('Location: videolar.php' . (count($parca) === 3 ? '?k=' . rawurlencode($parca[1]) : ''));
     exit;
 }
 
 $yonetici = rol() === 'yonetici';
 $t = $yonetici ? csrf() : '';
 [$gruplar] = listele(VIDEO_KOK);
+function videolari($rel) {
+    [, $d] = listele($rel);
+    return array_values(array_filter($d, function ($f) { return in_array(uzanti($f), VIDEO_UZ, true); }));
+}
+// Klasör görünümü: videolar.php → kategori klasörleri; videolar.php?k=<Klasör> → o klasörün videoları.
+$secilen = in_array($_GET['k'] ?? '', $gruplar, true) ? $_GET['k'] : null;
 $govde = '';
-foreach ($gruplar as $i => $g) {
+if ($secilen === null) {
+    $kutu = '';
+    foreach ($gruplar as $g) {
+        $n = count(videolari(VIDEO_KOK . "/$g"));
+        if ($n) $kutu .= '<a class="tile v-klasor" href="?k=' . rawurlencode($g) . '"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><b>' . e($g) . '</b><span>' . $n . ' video</span></a>';
+    }
+    if ($kutu !== '') $govde = '<div class="grid kutular v-klasorler">' . $kutu . '</div>';
+}
+foreach ($secilen === null ? [] : [$secilen] as $i => $g) {
     $rel = VIDEO_KOK . "/$g";
-    [, $dosyalar] = listele($rel);
-    $dosyalar = array_values(array_filter($dosyalar, function ($f) { return in_array(uzanti($f), VIDEO_UZ, true); }));
-    if (!$dosyalar) continue;
+    $dosyalar = videolari($rel);
+    if (!$dosyalar) { $govde = '<p class="empty">Bu klasörde video yok.</p>'; continue; }
     // Sıra numarasına, yoksa başlığa göre
     usort($dosyalar, function ($a, $b) {
         [$na, $ba] = video_parca($a); [$nb, $bb] = video_parca($b);
         return [$na === null ? PHP_INT_MAX : $na, $ba] <=> [$nb === null ? PHP_INT_MAX : $nb, $bb];
     });
-    $kart = '';
-    foreach ($dosyalar as $f) {
+    $liste = ''; $form = ''; $ilk = null;
+    foreach ($dosyalar as $j => $f) {
         [$no, $bas] = video_parca($f);
         $src = 'dosyalar.php?d=' . rawurlencode("$rel/$f");
-        $duzenle = $yonetici ? '<details class="v-duzenle"><summary>Başlığı düzenle</summary><form method="post">'
-            . '<input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="d" value="' . e("$rel/$f") . '">'
-            . '<label>Sıra <input type="number" name="no" min="0" max="999" value="' . e($no ?? '') . '"></label> '
-            . '<label>Başlık <input type="text" name="baslik" value="' . e($bas) . '" maxlength="100" required></label> '
-            . '<button class="chip" type="submit">Kaydet</button></form></details>' : '';
-        $kart .= '<figure class="video"><video controls preload="metadata" playsinline controlslist="nodownload" src="' . e($src) . '"></video>'
-            . '<figcaption><b>' . e(video_basligi($f)) . '</b> <small class="mono">' . boyut(filesize(tam_yol("$rel/$f"))) . '</small></figcaption>' . $duzenle . '</figure>';
+        if ($ilk === null) $ilk = [$src, video_basligi($f)];
+        $liste .= '<li><button type="button" class="v-oge' . ($j === 0 ? ' secili' : '') . '" data-src="' . e($src) . '" data-baslik="' . e(video_basligi($f)) . '"'
+            . ($j === 0 ? ' aria-current="true"' : '') . '><span class="v-no">' . ($no ?? ($j + 1)) . '</span><span class="v-ad">' . e($bas) . '</span></button></li>';
+        if ($yonetici) $form .= '<form method="post" class="v-form"><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="d" value="' . e("$rel/$f") . '">'
+            . '<input type="number" name="no" min="0" max="999" value="' . e($no ?? '') . '" aria-label="Sıra">'
+            . '<input type="text" name="baslik" value="' . e($bas) . '" maxlength="100" required aria-label="Başlık">'
+            . '<button class="chip" type="submit">Kaydet</button></form>';
     }
-    $govde .= '<section class="grup" aria-labelledby="v-' . $i . '"><h2 id="v-' . $i . '">' . e($g) . '</h2>'
-        . '<div class="videolar">' . $kart . '</div></section>';
+    $govde .= '<section class="vgrup" aria-labelledby="v-' . $i . '"><h2 id="v-' . $i . '" class="v-baslik">' . count($dosyalar) . ' video</h2>'
+        . '<div class="v-ic' . (count($dosyalar) === 1 ? ' tek' : '') . '"><div class="v-oynat"><video controls preload="metadata" playsinline controlslist="nodownload" src="' . e($ilk[0]) . '"></video>'
+        . '<p class="v-simdi">' . e($ilk[1]) . '</p></div>'
+        . (count($dosyalar) > 1 ? '<ol class="v-liste">' . $liste . '</ol>' : '') . '</div>'
+        . ($yonetici ? '<details class="v-duzenle"><summary>Başlıkları düzenle</summary>' . $form . '</details>' : '') . '</section>';
 }
 if ($govde === '') $govde = '<p class="empty">Henüz video eklenmedi.</p>';
 if (!empty($_SESSION['video_mesaj'])) { $govde = '<p class="callout" role="status">' . e($_SESSION['video_mesaj']) . '</p>' . $govde; unset($_SESSION['video_mesaj']); }
 
-$yonet = $yonetici ? ' <a class="chip" href="yonetim.php?y=' . rawurlencode(VIDEO_KOK) . '">Videoları yönet</a>' : '';
-sayfa('Eğitim videoları', '
+$yonet = $yonetici ? ' <a class="chip" href="yonetim.php?y=' . rawurlencode(VIDEO_KOK . ($secilen !== null ? "/$secilen" : '')) . '">Videoları yönet</a>' : '';
+$kirinti = $secilen === null ? 'Eğitim videoları' : '<a href="videolar.php">Eğitim videoları</a> › ' . e($secilen);
+$geri = $secilen === null ? '<a class="chip" href="./">‹ Eğitim</a>' : '<a class="chip" href="videolar.php">‹ Tüm klasörler</a>';
+sayfa($secilen ?? 'Eğitim videoları', '
   <style>
-    .videolar { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; margin: 1rem 0 2rem; }
-    .video { margin: 0; }
-    .video video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; }
-    .v-duzenle { margin-top: .3rem; font-size: .9em; } .v-duzenle input[type=number] { width: 4.5em; } .v-duzenle input[type=text] { width: 100%; max-width: 22em; }
-    .video figcaption { margin-top: .4rem; display: flex; gap: .5rem; align-items: baseline; justify-content: space-between; }
+    .vgrup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 22px 0; }
+    .vgrup .v-baslik { margin: 0 0 12px; font: 500 14px var(--sans); color: var(--muted); }
+    .v-klasorler { margin: 22px 0; } .v-klasor svg { color: var(--pine); margin-bottom: 6px; }
+    .v-ic { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+    .v-ic.tek { grid-template-columns: minmax(0, 760px); }
+    .v-oynat video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; }
+    .v-simdi { margin: 10px 0 0; font-weight: 600; font-size: 17px; }
+    .v-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .v-oge { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 10px 12px; font: inherit; color: inherit; cursor: pointer; }
+    .v-oge:hover { background: var(--sunk); }
+    .v-oge.secili { background: var(--pine-soft); border-color: var(--line); }
+    .v-no { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); font: 600 13px var(--mono); }
+    .v-oge.secili .v-no { background: var(--pine); color: var(--pine-ink); }
+    .v-ad { font-weight: 500; line-height: 1.3; }
+    .v-duzenle { margin-top: 14px; font-size: 14px; color: var(--muted); } .v-duzenle summary { cursor: pointer; }
+    .v-form { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; } .v-form input[type=number] { width: 4.5em; } .v-form input[type=text] { flex: 1; min-width: 14em; }
+    @media (max-width: 820px) { .v-ic { grid-template-columns: 1fr; } }
   </style>
   <div class="page-head">
-    <div class="eyebrow"><a href="./">Eğitim</a> › Eğitim videoları</div>
-    <h1>Eğitim videoları</h1>
-    <p class="lede">Kılavuz sunumları ve eğitim videoları; yalnızca kliniğimize açıktır.</p>
+    <div class="eyebrow"><a href="./">Eğitim</a> › ' . $kirinti . '</div>
+    <h1>' . e($secilen ?? 'Eğitim videoları') . '</h1>
+    <p class="lede">' . ($secilen === null ? 'Bir klasör seçin. Videolar yalnızca kliniğimize açıktır.' : 'Listeden bir video seçin.') . '</p>
   </div>' . $govde . '
-  <p><a class="chip" href="./">‹ Eğitim</a>' . $yonet . '</p>');
+  <p>' . $geri . $yonet . '</p>
+  <script>
+    document.querySelectorAll(".vgrup").forEach(function (g) {
+      var v = g.querySelector("video"), yazi = g.querySelector(".v-simdi");
+      g.querySelectorAll(".v-oge").forEach(function (b) {
+        b.addEventListener("click", function () {
+          g.querySelectorAll(".v-oge").forEach(function (x) { x.classList.remove("secili"); x.removeAttribute("aria-current"); });
+          b.classList.add("secili"); b.setAttribute("aria-current", "true");
+          v.src = b.dataset.src; yazi.textContent = b.dataset.baslik; v.play().catch(function () {});
+        });
+      });
+    });
+  </script>');
