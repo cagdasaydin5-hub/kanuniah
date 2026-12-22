@@ -594,11 +594,30 @@
    ]
   },
   {
-   "id": "bce-izlem-2018",
+   "id": "bce-izlem-2026",
+   "title": "Bebek, Çocuk ve Ergen İzlem Protokolleri (2026)",
    "cat": "anne-cocuk",
    "kind": "guide",
    "scope": "TR",
    "status": "guncel",
+   "org": "Halk Sağlığı Genel Müdürlüğü",
+   "year": 2026,
+   "pub": null,
+   "alt": [],
+   "aud": [
+    "hekim"
+   ],
+   "summary": "Doğumdan 21 yaşa kadar izlem takvimi: ilk hafta, 15. ve 41. gün, 2, 3, 4, 6, 9 ve 12. ay; sonra 18, 24, 30, 36, 48 ve 60. ay; 6–21 yaş arası her yıl. İşitme, topuk kanı, nabız oksimetresi, göz ve kalça taramaları, otizm değerlendirmesi (18, 24 ve 36. ay), demir ve D vitamini desteği akış şemalarıyla veriliyor. Ergen izleminde HEEADSSS görüşmesi ve her ergenlik döneminde bir kez tam kan sayımı öngörülüyor.",
+   "note": "Sağlık Bakanlığı Yayın No 1417. 2018 protokollerinin yeni sürümü.",
+   "url": "https://hsgm.saglik.gov.tr/depo/birimler/cocuk-ergen-sagligi-db/Dokumanlar/BCE_Izlem_Protokolleri.pdf",
+   "kw": "bebek çocuk ergen izlem büyüme gelişim sağlam çocuk yenidoğan tarama otizm topuk kanı işitme kalça demir d vitamini"
+  },
+  {
+   "id": "bce-izlem-2018",
+   "cat": "anne-cocuk",
+   "kind": "guide",
+   "scope": "TR",
+   "status": "arsiv",
    "title": "Bebek, Çocuk, Ergen İzlem Protokolleri",
    "org": "Halk Sağlığı Genel Müdürlüğü",
    "year": 2018,

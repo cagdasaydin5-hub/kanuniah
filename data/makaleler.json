@@ -99,7 +99,7 @@
      "limits": "Başlangıçta bebeklerin %95,7'sinde D vitamini zaten yeterliydi; eksikliğin yaygın olduğu gruplara genellenemez. İzlemde katılım azaldı (antropometri 389, pQCT 315 çocuk) ve boy farkı sınırda anlamlıydı.",
      "rel": [
       "d-vitamini-demir",
-      "bce-izlem-2018"
+      "bce-izlem-2026"
      ]
     },
     {
@@ -638,7 +638,7 @@
      "limits": "Birincil sonlanım olumsuz; olumlu bulgular ikincil analizlerde; üretici firma katılımı var.",
      "rel": [
       "emzirme-rehberi",
-      "bce-izlem-2018"
+      "bce-izlem-2026"
      ]
     },
     {
@@ -704,7 +704,7 @@
      "rel": [
       "temd-obezite-2024",
       "who-glp1-obezite-2025",
-      "bce-izlem-2018"
+      "bce-izlem-2026"
      ]
     },
     {
@@ -852,7 +852,7 @@
      "limits": "Çalışmaların çoğu düşük-orta gelirli ülkelerden; anemi ve demir eksikliği sonuçlarında kanıt kesinliği çok düşük; doz ve süre çalışmalar arasında farklı.",
      "rel": [
       "d-vitamini-demir",
-      "bce-izlem-2018"
+      "bce-izlem-2026"
      ]
     },
     {
@@ -1485,7 +1485,7 @@
      "practice": "Kurumsal politika belgesi tek başına çocukların hareketini artırmayabilir. Çocuk izlemlerinde aileye yönelik somut fiziksel aktivite önerileri önemini koruyor.",
      "limits": "İsveç'te, pandemi döneminde yapıldı; izlem 6 ay. Sonuç ivmeölçerle ölçülen aktivite; kilo ya da sağlık sonucu değil.",
      "rel": [
-      "bce-izlem-2018"
+      "bce-izlem-2026"
      ]
     },
     {
@@ -2009,7 +2009,7 @@
      "practice": "Aşırı ağlayan bebek başvurusunda yalnızca bebeğe değil ebeveyne de odaklanmak gerekir: ağlamanın doğası ve baş etme yolları üzerine yapılandırılmış bilgilendirme ebeveyn stresini azaltabilir.",
      "limits": "Birleştirilebilen çalışma az; yanlılık riski belirsiz–yüksek; müdahaleler ve sonuç ölçütleri heterojen.",
      "rel": [
-      "bce-izlem-2018"
+      "bce-izlem-2026"
      ]
     }
    ]
@@ -2074,7 +2074,7 @@
      "practice": "Ateşli İYE'de durumu iyi olan çocukta ağızdan ve kısa süreli tedavi seçilebilir; ateşli çocukta idrar tetkikini geciktirmemek önemli. Rutin profilaksi kararında direnç riski göz önünde tutulmalı.",
      "limits": "Kanıt kesinliği düşük–çok düşük; yalnızca İngilizce yayınlar; anatomik anomalisi bilinen çocuklar kısa süre analizlerine alınmadı.",
      "rel": [
-      "bce-izlem-2018",
+      "bce-izlem-2026",
       "nice-cks"
      ]
     },
@@ -2249,7 +2249,7 @@
      "practice": "Şekerli içecek yerine su önerisi, çocukluk çağı obezitesinde aile hekiminin verebileceği basit ve tutarlı bir danışmanlık mesajı; ancak tek başına etkisi küçük, aile ve okul iş birliğiyle desteklenmeli.",
      "limits": "Etki sınırda ve klinik önemi belirsiz; davranış sonuçlarında fark yok; ABD toplum programı bağlamı.",
      "rel": [
-      "bce-izlem-2018",
+      "bce-izlem-2026",
       "temd-obezite-2024"
      ]
     },
@@ -2552,7 +2552,7 @@
      "limits": "Yalnızca birincil önleme ve yüksek riskli çocuklar; ABD'deki akademik merkezler.",
      "rel": [
       "gina-2026",
-      "bce-izlem-2018"
+      "bce-izlem-2026"
      ]
     },
     {
