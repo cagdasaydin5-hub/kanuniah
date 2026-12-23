@@ -7,15 +7,16 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".mt-dugme{position:fixed;right:14px;bottom:14px;z-index:60;border:0;border-radius:999px;padding:11px 16px;font:600 14px/1 inherit;font-family:inherit;background:#6E1423;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}" +
-    "body.mt-acik [data-mt]{outline:2px dashed #2F7FB5;outline-offset:4px;border-radius:4px;cursor:text;position:relative}" +
+    ".mt-dugme{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:39;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-size:14px;font-weight:600;line-height:1;background:#6E1423;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}" +
+    "body.mt-acik [data-mt]{outline:2px dashed #2F7FB5;outline-offset:4px;border-radius:4px;cursor:pointer;position:relative}" +
     "body.mt-acik [data-mt]:not([contenteditable=true])::before{content:'✎ ' attr(data-mt-ad);position:absolute;top:-14px;left:0;font:600 11px/1.4 system-ui,sans-serif;background:#2F7FB5;color:#fff;padding:1px 6px;border-radius:3px;white-space:nowrap}" +
-    "body.mt-acik [data-mt][contenteditable=true]{outline:2px solid #6E1423;background:#fffdf6}" +
+    "body.mt-acik [data-mt][contenteditable=true]{outline:2px solid #6E1423;background:#fffdf6;color:#2A0F14;cursor:text;-webkit-user-select:text;user-select:text}" +
+    ".menu-acik .mt-dugme{display:none}" +
     ".mt-cubuk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px;padding:8px;border:1px solid #e3d6d8;border-radius:8px;background:#faf6f6;font-size:14px}" +
     ".mt-cubuk button{font:inherit;padding:7px 11px;border-radius:6px;border:1px solid #cdbfc1;background:#fff;cursor:pointer}" +
     ".mt-cubuk button.ana{background:#6E1423;border-color:#6E1423;color:#fff}" +
     ".mt-cubuk .mt-not{flex-basis:100%;color:#6b5b5e;font-size:12.5px}" +
-    ".mt-bilgi{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:61;background:#1f2a33;color:#fff;padding:9px 14px;border-radius:8px;font-size:14px}";
+    ".mt-bilgi{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);transform:translateX(-50%);z-index:61;background:#1f2a33;color:#fff;padding:9px 14px;border-radius:8px;font-size:14px}";
   document.head.appendChild(css);
 
   var dugme = document.createElement("button");
@@ -23,7 +24,21 @@
   dugme.className = "mt-dugme";
   document.body.appendChild(dugme);
 
-  var acik = false, aktif = null, cubuk = null, eski = "";
+  var acik = false, aktif = null, cubuk = null, eski = "", secim = null;
+
+  // Telefonda araç çubuğundaki düğmeye dokununca yazıdaki seçim kaybolabilir; son seçim saklanır, komuttan önce geri konur.
+  document.addEventListener("selectionchange", function () {
+    if (!aktif) return;
+    var s = window.getSelection();
+    if (s && s.rangeCount && aktif.contains(s.getRangeAt(0).commonAncestorContainer)) secim = s.getRangeAt(0).cloneRange();
+  });
+  function secimiGeriKoy() {
+    if (!secim || !aktif) return;
+    var s = window.getSelection();
+    if (s.rangeCount && aktif.contains(s.getRangeAt(0).commonAncestorContainer) && !s.isCollapsed) return;
+    aktif.focus();
+    s.removeAllRanges(); s.addRange(secim);
+  }
 
   function yazDugme() { dugme.textContent = acik ? "✓ Düzenlemeyi bitir" : "✎ Yazıları düzenle"; }
   yazDugme();
@@ -49,7 +64,7 @@
     if (geriAl) aktif.innerHTML = eski;
     aktif.removeAttribute("contenteditable");
     if (cubuk) cubuk.remove();
-    aktif = null; cubuk = null;
+    aktif = null; cubuk = null; secim = null;
   }
 
   function b(etiket, is, ana) {
@@ -58,6 +73,8 @@
     if (ana) x.className = "ana";
     // Düğmeye basınca seçim kaybolmasın (kalın/bağlantı için)
     x.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    // Kalın / Bağlantı: dokunuş odağı yazıdan almasın (seçim kalsın); olay burada tetiklenir, tarayıcının click'i iptal edilir
+    if (is === "kalin" || is === "baglanti") x.addEventListener("touchend", function (e) { e.preventDefault(); x.click(); }, { passive: false });
     return x;
   }
 
@@ -89,9 +106,12 @@
     if (t && aktif) {
       var el = aktif, is = t.dataset.is;
       if (is === "vazgec") return bitir(true);
-      if (is === "kalin") return document.execCommand("bold");
+      if (is === "kalin") { secimiGeriKoy(); return document.execCommand("bold"); }
       if (is === "baglanti") {
+        secimiGeriKoy();
+        var r = secim;
         var u = prompt("Bağlantı adresi (ör. https://… ya da kutuphane.php):", "https://");
+        if (r) { secim = r; secimiGeriKoy(); }
         if (u && u !== "https://") document.execCommand("createLink", false, u.trim());
         return;
       }
@@ -124,6 +144,10 @@
       basla(hedef);
     }
   }, true);
+
+  // iPhone Safari düz yazıya (p, div) dokununca click olayını yalnızca öğenin kendisinde dinleyici varsa üretir;
+  // belgeye bağlı dinleyici tek başına yetmez. Her düzenlenebilir yazıya boş bir dinleyici onu "tıklanabilir" yapar.
+  Array.prototype.forEach.call(hedefler, function (el) { el.addEventListener("click", function () {}); });
 
   document.addEventListener("keydown", function (e) {
     if (!aktif || e.target !== aktif) return;

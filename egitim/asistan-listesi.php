@@ -6,7 +6,7 @@ require __DIR__ . '/ortak.php';
 require_once __DIR__ . '/puantaj-motor.php';
 require_once __DIR__ . '/liste-motor.php';
 giris_sart();
-if (!asistan_listesi_gorur()) { http_response_code(403); exit('Bu sayfa yalnızca bireysel hesaplara açıktır.'); }
+if (!asistan_listesi_gorur()) { dur(403, 'Bu sayfa yalnızca bireysel hesaplara açıktır.'); }
 $tam = asistan_listesi_yetkisi();
 header('Cache-Control: private, no-store');
 

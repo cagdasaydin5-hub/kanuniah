@@ -210,7 +210,11 @@ table.asi{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
 table.asi th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
 table.asi td{padding:7px 8px;border-bottom:1px solid var(--line)}
 table.asi td.mono{font-family:var(--mono);font-size:13px;white-space:nowrap}
-table.asi input{accent-color:var(--pine);width:17px;height:17px}
+table.asi input{accent-color:var(--pine)}
+table.asi input[type=checkbox],table.asi input[type=radio]{width:17px;height:17px}
+table.asi input:not([type=checkbox]):not([type=radio]):not([type=hidden]),table.asi select{min-height:34px}
+table.asi.kv{min-width:0}
+table.asi.kv th[scope=row],table.asi.kv td:first-child{width:38%}
 table.asi tr.late td.st{color:#B3261E;font-weight:700}
 table.asi tr.soon td.st{color:var(--brass);font-weight:700}
 table.asi tr.done td{color:var(--muted)}
@@ -720,3 +724,36 @@ nav.main .rozet{background:#7CC0EA;color:#1b1b1b}
 .ileti{border:1px solid var(--bordo-izgara,#d9c9cc);border-radius:8px;padding:8px 14px;margin:10px 0}
 .ileti.benim{margin-left:12%}
 .ileti.karsi{margin-right:12%;border-left:4px solid var(--bordo,#6E1423)}
+
+/* iPhone/telefon düzeltmeleri */
+@media (max-width:640px){
+  /* iOS Safari 16 px'ten küçük yazılı kutuya dokununca sayfayı büyütür ve geri küçültmez */
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=button]):not([style*="font-size"]),
+  select:not([style*="font-size"]),textarea:not([style*="font-size"]){font-size:16px!important}
+  .wrap{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+  /* Hesaplar: kayıtlı hesaplar tablosu telefonda kart kart */
+  table.hp-tablo{min-width:0}
+  table.hp-tablo thead{display:none}
+  table.hp-tablo,table.hp-tablo tbody,table.hp-tablo tr,table.hp-tablo td{display:block;width:100%}
+  table.hp-tablo tr{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;margin:0 0 10px}
+  table.hp-tablo td{border:0;padding:4px 0}
+  table.hp-tablo td[data-et]::before{content:attr(data-et);display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  table.hp-tablo td input:not([type=checkbox]),table.hp-tablo td select{width:100%!important;min-width:0!important;box-sizing:border-box}
+  table.hp-tablo .pt-satir-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  table.hp-tablo td.pt-aksiyon{white-space:normal}
+  table.hp-tablo td.pt-aksiyon form{margin-top:6px}
+}
+/* ana ekrana eklenmiş uygulama (site.js): geri düğmesi, aşağı çekip yenileme, dosya penceresi */
+.uy-geri{display:inline-flex;align-items:center;justify-content:center;width:36px;height:40px;margin-left:-8px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--acik-metin);cursor:pointer;flex:none}
+.uy-yenile{position:fixed;top:calc(env(safe-area-inset-top) - 36px);left:50%;transform:translateX(-50%);z-index:70;width:36px;height:36px;border-radius:50%;background:var(--surface);color:var(--bordo);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;pointer-events:none}
+.uy-yenile.hazir{background:var(--bordo);color:#fff}
+.uy-yenile.donuyor{transform:translate(-50%,70px);animation:uy-don .8s linear infinite}
+@keyframes uy-don{to{transform:translate(-50%,70px) rotate(360deg)}}
+.uy-not{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;max-width:calc(100vw - 32px);background:#1f2a33;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px}
+.uy-sayfa{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.uy-kutu{width:100%;max-width:520px;background:var(--surface);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.uy-kutu b{font-size:16px;word-break:break-word}
+.uy-boy{color:var(--muted);font-size:14px}
+.uy-dugmeler{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.uy-dugmeler button{font:inherit;font-size:16px;font-weight:600;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.uy-dugmeler button.ana{background:var(--bordo);border-color:var(--bordo);color:#fff}

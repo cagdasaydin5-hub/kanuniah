@@ -9,7 +9,7 @@ if (!is_file(ASISTAN_CFG)) { $hedef = ASISTAN_CFG; $ne = 'asistan'; }
 elseif (!is_file(YONETICI_CFG)) {
     if (!rol()) { header('Location: ./'); exit; }
     $hedef = YONETICI_CFG; $ne = 'yönetici';
-} else { http_response_code(403); exit('Kurulum tamamlandı.'); }
+} else { dur(403, 'Kurulum tamamlandı.'); }
 
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

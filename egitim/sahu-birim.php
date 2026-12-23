@@ -2,7 +2,7 @@
 // SAHU hekimi çalıştığı ASM'yi kendisi yazar; asistan listesinde birim olarak görünür (yazılmazsa "SAHU").
 require __DIR__ . '/ortak.php';
 giris_sart();
-if (!sahu_hesabi()) { http_response_code(403); exit('Bu sayfa yalnızca SAHU hesapları içindir.'); }
+if (!sahu_hesabi()) { dur(403, 'Bu sayfa yalnızca SAHU hesapları içindir.'); }
 
 $ben = kullanici_bul((string)($_SESSION['kullanici'] ?? ''));
 $not = '';

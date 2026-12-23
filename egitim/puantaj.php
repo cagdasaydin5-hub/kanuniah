@@ -17,8 +17,8 @@ $sekme = $_GET['sekme'] ?? $_POST['sekme'] ?? 'ozet';
 if (!in_array($sekme, ['ozet', 'rotasyon', 'asm', 'kisiler'], true)) $sekme = 'ozet';
 
 if (isset($_GET['belge'])) {
-    if (!$tamGor) { http_response_code(403); exit('Belge indirme yetkiniz yok.'); }
-    if ($_GET['belge'] === 'asm_xlsx' && !$duzenle) { http_response_code(403); exit('T.C. kimlik numarası içeren Eğitim ASM formu yalnızca admin, başasistan ve puantaj sorumlusuna açıktır.'); }
+    if (!$tamGor) { dur(403, 'Belge indirme yetkiniz yok.'); }
+    if ($_GET['belge'] === 'asm_xlsx' && !$duzenle) { dur(403, 'T.C. kimlik numarası içeren Eğitim ASM formu yalnızca admin, başasistan ve puantaj sorumlusuna açıktır.'); }
     require __DIR__ . '/puantaj-belge.php';
     exit;
 }
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Bundan sonraki işlemler yalnızca Admin, Başasistan ve Puantaj Sorumlusuna açıktır
-    if (!$duzenle) { http_response_code(403); exit('Bu işlem için puantaj yönetim yetkisi gerekiyor.'); }
+    if (!$duzenle) { dur(403, 'Bu işlem için puantaj yönetim yetkisi gerekiyor.'); }
 
     $mesaj = pt_yaz(function (&$d) use ($is, $ym) {
         if ($is === 'izin_ekle') {

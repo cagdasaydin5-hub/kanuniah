@@ -13,10 +13,10 @@ $d = pt_oku();
 $ben = asistan_sayilir() ? pt_oturum_kisisi($d) : null;
 $id = (string)($_GET['id'] ?? '');
 if ($id === '' && $ben) $id = (string)$ben['id'];
-if (!li_profil_yetkisi(asistan_profil_herkes(), (string)($ben['id'] ?? ''), $id)) { http_response_code(403); exit('Bu profili görme yetkiniz yok.'); }
+if (!li_profil_yetkisi(asistan_profil_herkes(), (string)($ben['id'] ?? ''), $id)) { dur(403, 'Bu profili görme yetkiniz yok.'); }
 $a = null;
 foreach ($d['asistanlar'] as $x) if ((string)$x['id'] === $id) { $a = $x; break; }
-if (!$a) { http_response_code(404); exit('Asistan bulunamadı.'); }
+if (!$a) { dur(404, 'Asistan bulunamadı.'); }
 $kendi = $ben && (string)$ben['id'] === $id;
 if (!$kendi) li_log('profil görüntüledi', 1, $id);
 
@@ -30,7 +30,7 @@ $bitis = tz_egitim_bitis($bas);
 $tel = ($p['telefon'] ?? '') !== '' ? pt_telefon_goster($p['telefon']) : '';
 
 $satir = fn($k, $v) => '<tr><th scope="row">' . e($k) . '</th><td>' . ($v !== '' ? e($v) : $yok) . '</td></tr>';
-$kimlik = '<table class="asi"><tbody>'
+$kimlik = '<table class="asi kv"><tbody>'
     . $satir('Ad soyad', (string)$a['ad'])
     . $satir('Kullanıcı adı', (string)($a['kullanici'] ?? ''))
     . $satir('T.C. kimlik no', (string)($a['tc'] ?? ''))
@@ -85,7 +85,7 @@ $t = tz_tez(tz_oku(), $id);
 if ($kim && tz_erisim($kim, $t, $id)) {
     $dnm = tz_hoca_hesaplari();
     $adlar = array_map(fn($k) => $dnm[$k] ?? $k, $t['danismanlar']);
-    $tezHtml = '<table class="asi"><tbody>' . $satir('Konu', (string)$t['konu']) . $satir('Danışman(lar)', implode(', ', $adlar))
+    $tezHtml = '<table class="asi kv"><tbody>' . $satir('Konu', (string)$t['konu']) . $satir('Danışman(lar)', implode(', ', $adlar))
         . $satir('Teslim', $t['teslim'] !== '' ? pt_tarih_tr($t['teslim']) : '') . $satir('Sonuç', TZ_SONUCLAR[$t['sonuc']] ?? '') . '</tbody></table>'
         . '<p><a class="chip" href="tez.php' . ($kim['rol'] === 'asistan' ? '' : '?a=' . rawurlencode($id)) . '">Tez sayfası ›</a></p>';
 } else {
