@@ -37,6 +37,11 @@ if (rol()) {
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);
+    if ($f === 'icerik.html') {
+        $h = preg_replace_callback('#<p class="lede">(.*?)</p>#s', function ($m) {
+            return metin('ana.ust', $m[1], 'satir', 'Üst açıklama', 'lede');
+        }, $h, 1);
+    }
     $kutu = static function (string $href, string $baslik, string $not): string {
         return '<a class="tile" href="' . $href . '"><b>' . $baslik . '</b><span>' . $not . '</span></a>';
     };
@@ -106,7 +111,7 @@ if (rol()) {
     if ($bilgi !== '') {
         $h = preg_replace('/<(?:section class="grup"|div class="grid")/', strtr($bilgi, ['\\' => '\\\\', '$' => '\\$']) . "\n  $0", $h, 1);
     }
-    echo $h;
+    echo metin_arac_ekle($h);
     exit;
 }
 

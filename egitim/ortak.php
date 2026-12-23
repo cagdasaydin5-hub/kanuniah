@@ -7,6 +7,7 @@
 //   .htyoneticiler.php → başasistan ve hoca (öğretim üyesi) hesapları
 //   .htpuantaj.php     → puantaj, rotasyon, Eğitim ASM verileri ve asistan profil formu bilgileri (telefon dahil) + değişiklik kaydı
 // Bireysel hesaplar ilk girişte (ve şifre sıfırlanınca) sifre.php'den kendi şifresini belirlemek zorundadır.
+//   .htmetinler.php → admin'in sayfa üzerinden düzenlediği yazılar (metin() ve metin.php; aşağıda "Düzenlenebilir yazılar")
 //   .htkalici.php   → kalıcı girişler ("bu cihazda oturumu açık tut"): belirteç özeti → hesap; aşağıda "Kalıcı giriş"
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ortak.php') { http_response_code(403); exit; }
 
@@ -25,6 +26,7 @@ const EK_ASISTAN_CFG = __DIR__ . '/.htasistanlar.php';
 const EK_YONETICI_CFG = __DIR__ . '/.htyoneticiler.php';
 const PUANTAJ_CFG = __DIR__ . '/.htpuantaj.php';
 const KALICI_CFG = __DIR__ . '/.htkalici.php';
+if (!defined('METIN_CFG')) define('METIN_CFG', __DIR__ . '/.htmetinler.php');   // testler geçici dosya verir
 
 const YETKI_ADLARI = [
     'admin'      => 'Admin (Ana Yönetici)',
@@ -556,8 +558,90 @@ function sayfa($baslik, $icerik) {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     $h = file_get_contents(__DIR__ . '/cerceve.html');
-    echo str_replace(['%BASLIK%', '<!--ICERIK-->'], [e($baslik), $icerik], $h);
+    echo metin_arac_ekle(str_replace(['%BASLIK%', '<!--ICERIK-->'], [e($baslik), $icerik], $h));
     exit;
+}
+
+// ---- Düzenlenebilir yazılar ----
+// Sayfalardaki açıklama yazıları metin('anahtar', 'varsayılan HTML') ile basılır. Admin bir yazıyı sayfanın üzerinden
+// değiştirirse yeni hâli sunucuda .htmetinler.php'ye yazılır (depoda yok; FTP yayını silmez) ve varsayılanın yerine geçer.
+// "Varsayılana dön" kaydı siler. Yazılar yalnızca bu (girişli) sayfalarda basıldığı için Eğitim dışına açılmaz.
+// $mod: 'satir' tek paragraf (yalnız satır içi biçim), 'blok' birden çok paragraf ve liste.
+const METIN_MODLAR = ['satir', 'blok'];
+const METIN_SINIR = 20000;   // bir yazının en fazla bayt sayısı
+
+function metinler() {
+    $d = is_file(METIN_CFG) ? (require METIN_CFG) : [];
+    return is_array($d) ? $d : [];
+}
+function metinler_yaz($d) {
+    ksort($d);
+    $ok = file_put_contents(METIN_CFG, "<?php\nreturn " . var_export($d, true) . ";\n", LOCK_EX) !== false;
+    if ($ok) { @chmod(METIN_CFG, 0600); if (function_exists('opcache_invalidate')) @opcache_invalidate(METIN_CFG, true); }
+    return $ok;
+}
+function metin_anahtar_gecerli($k) { return is_string($k) && preg_match('/^[a-z0-9][a-z0-9._-]{0,79}$/', $k) === 1; }
+function metin_duzenleyebilir() { return ana_yonetici(); }
+
+function metin($anahtar, $varsayilan, $mod = 'blok', $etiket = '', $etiketSinif = '') {
+    static $m = null;
+    if ($m === null) $m = metinler();
+    $ozel = isset($m[$anahtar]['html']) && is_string($m[$anahtar]['html']);
+    $html = $ozel ? $m[$anahtar]['html'] : $varsayilan;
+    $tag = $mod === 'satir' ? 'p' : 'div';
+    $sinif = trim(($mod === 'satir' ? '' : 'mt-blok ') . $etiketSinif);
+    $a = $sinif !== '' ? ' class="' . e($sinif) . '"' : '';
+    if (metin_duzenleyebilir()) {
+        $a .= ' data-mt="' . e($anahtar) . '" data-mt-mod="' . e($mod) . '"' . ($etiket !== '' ? ' data-mt-ad="' . e($etiket) . '"' : '') . ($ozel ? ' data-mt-ozel="1"' : '');
+    }
+    return "<$tag$a>$html</$tag>";
+}
+
+// Düzenleyiciden gelen HTML'i güvenli, küçük bir alt kümeye indirir (admin girer ama yine de betik/öznitelik geçmez).
+function metin_temizle($html, $mod = 'blok') {
+    $html = str_replace(["\r", '&nbsp;', "\xC2\xA0"], ['', ' ', ' '], (string)$html);
+    $html = preg_replace('#<(script|style|template|iframe|object)\b[^>]*>.*?</\1\s*>#is', '', $html);
+    $html = preg_replace('#<!--.*?-->#s', '', $html);
+    $html = preg_replace('#<(/?)(div|h[1-6]|section|article|blockquote)\b[^>]*>#i', '<$1p>', $html);
+    if ($mod === 'satir') {
+        $html = preg_replace('#</p\s*>\s*<p\b[^>]*>#i', '<br>', $html);
+        $izin = '<b><strong><i><em><u><a><br><small><span>';
+    } else {
+        $izin = '<p><br><b><strong><i><em><u><a><ul><ol><li><small><span>';
+    }
+    $html = strip_tags($html, $izin);
+    $html = preg_replace_callback('#<(/?)([a-zA-Z]+)\b([^>]*)>#', function ($x) {
+        $t = strtolower($x[2]);
+        if ($t === 'strong') $t = 'b';
+        if ($t === 'em') $t = 'i';
+        if ($x[1] === '/') return $t === 'br' ? '' : "</$t>";
+        if ($t === 'a' && preg_match('#\bhref\s*=\s*(?:"([^"]*)"|\'([^\']*)\')#i', $x[3], $h)) {
+            $u = trim(html_entity_decode(($h[1] ?? '') !== '' ? $h[1] : ($h[2] ?? ''), ENT_QUOTES, 'UTF-8'));
+            if (preg_match('#^(https?://|mailto:|tel:|\./|\.\./|/|\?|\#|[A-Za-z0-9_-]+\.(php|html)\b)#', $u) && strpos($u, '//') !== 0) {
+                return '<a href="' . e($u) . '">';
+            }
+            return '<a>';
+        }
+        if ($t === 'span' && preg_match('#\bclass\s*=\s*"([^"]*)"#i', $x[3], $c)) {
+            $k = array_values(array_intersect(preg_split('/\s+/', $c[1]), ['ak-et', 'muted']));
+            if ($k) return '<span class="' . implode(' ', $k) . '">';
+        }
+        return "<$t>";
+    }, $html);
+    $html = preg_replace('#<span>(.*?)</span>#s', '$1', $html);
+    $html = preg_replace('#<(b|i|u|small|a)>\s*</\1>#', '', $html);
+    $html = preg_replace('#<p>(\s|<br>)*</p>#', '', $html);
+    $html = preg_replace('#(<br>\s*)+$#', '', trim($html));
+    $html = preg_replace('#[ \t]+#', ' ', $html);
+    return trim($html);
+}
+
+// Admin oturumunda, sayfada düzenlenebilir yazı varsa düzenleme düğmesini ve betiğini ekler.
+function metin_arac_ekle($h) {
+    if (!metin_duzenleyebilir() || strpos($h, 'data-mt="') === false) return $h;
+    $s = '<script>window.MT_T=' . json_encode(csrf()) . ';</script><script src="../assets/metin-duzenle.js" defer></script>';
+    $i = strripos($h, '</body>');
+    return $i === false ? $h . $s : substr($h, 0, $i) . $s . "\n" . substr($h, $i);
 }
 
 function hesap_oku($dosya) { return is_file($dosya) ? (require $dosya) : null; }

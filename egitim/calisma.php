@@ -78,7 +78,7 @@ sayfa('Çalışma listesi', '
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Çalışma listesi</div>
     <h1>Çalışma listesi</h1>
-    <p class="lede">Asistanların çalıştığı birimler ve tarihleri. Bu ayın listesi görünür; geçmiş aylar Ay seçiminde arşivdedir. Adınızı seçin ya da bir gün seçip o günü görün. Listede adı geçmeyen asistanlar rotasyondadır.</p>
+    ' . metin('calisma.ust', 'Asistanların çalıştığı birimler ve tarihleri. Bu ayın listesi görünür; geçmiş aylar Ay seçiminde arşivdedir. Adınızı seçin ya da bir gün seçip o günü görün. Listede adı geçmeyen asistanlar rotasyondadır.', 'satir', 'Üst açıklama', 'lede') . '
   </div>' . $kutu . '
   <div class="bar">
     <div class="ak-filtre">

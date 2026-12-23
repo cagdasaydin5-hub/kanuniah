@@ -254,6 +254,13 @@ Türkiye'deki aile hekimliği asistanlarına açık anket bölümü: hesap açma
 - **PHP sürümü:** sunucu PHP 7 olabilir; PHP 8'e özgü işlev/sözdizimi kullanmayın (`str_contains` vb. için `ortak.php`'de yedek var).
 - **Test:** `php tests/test_anket.php` (geçici klasörde sahte üye ve Kanuni hesaplarıyla).
 
+## Düzenlenebilir yazılar (`egitim/ortak.php` › `metin()`, `egitim/metin.php`)
+- Eğitim sayfalarındaki açıklama yazıları `metin('anahtar', 'varsayılan HTML', 'satir'|'blok', 'Etiket')` ile basılır. Şu an: ana sayfa üst açıklaması (`ana.ust`), Oryantasyon üst açıklaması ve "Kısaca işleyiş" (`oryantasyon.*`), Akademik program "Sunum kuralları" (`akademik.kurallar`), Çalışma listesi ve Materyal kütüphanesi üst açıklamaları.
+- Yalnızca **admin** (ana yönetici) oturumunda sağ altta "Yazıları düzenle" düğmesi çıkar (`assets/metin-duzenle.js`); yazıya dokunup yerinde değiştirir, Kaydet'e basar. "Varsayılana dön" kaydı siler.
+- Değişiklikler sunucuda `egitim/.htmetinler.php`'de durur (depoda yok, `.ht*` erişime kapalı, FTP yayını silmez). Kayıt varsa koddaki varsayılanın yerine geçer: koddaki bir yazıyı değiştirmek, admin o yazıyı daha önce düzenlediyse görünmez.
+- Gelen HTML sunucuda küçük bir alt kümeye indirilir (`metin_temizle()`: p, br, b, i, u, a, liste, `span.ak-et`; betik ve öznitelik geçmez).
+- Yeni bir yazıyı düzenlenebilir yapmak: sayfada sabit metni `metin()` ile sarın, yeni bir anahtar verin. Test: `php tests/test_metin.php`.
+
 ## Akademik program (`egitim/akademik.php`)
 
 - Kliniğin haftalık seminer, makale ve olgu sunumu takvimi; yalnızca giriş yapanlara açık. Arama, dönem (gelecek/geçmiş/tümü) ve kişi süzgeci tarayıcıda yapılır (`assets/akademik.js`); seçilen kişi tarayıcıda hatırlanır.
