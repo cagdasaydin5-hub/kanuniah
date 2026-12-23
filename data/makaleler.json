@@ -4,6 +4,98 @@
  },
  "issues": [
   {
+   "id": "2026-12-20",
+   "title": "Hafta 51",
+   "range": "14 – 20 Aralık 2026",
+   "date": "2026-12-20",
+   "items": [
+    {
+     "id": "koah-icslaba-labalama-cochrane",
+     "pmid": "43203273",
+     "doi": "10.1002/14651858.CD015997.pub2",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-12-17",
+     "title_en": "Inhaled corticosteroid/long-acting β₂-agonist (ICS/LABA) versus long-acting β₂-agonist/long-acting muscarinic antagonist (LABA/LAMA) and monotherapies for chronic obstructive pulmonary disease (COPD): a systematic review and network meta-analysis.",
+     "title": "KOAH'ta ICS/LABA ile LABA/LAMA alevlenmeyi benzer azaltıyor; ICS içeren kombinasyonun bedeli pnömoni",
+     "design": "Sistematik derleme + ağ meta-analizi · 89 RKÇ · n=110.395 · orta–çok ağır KOAH",
+     "tags": [
+      "KOAH",
+      "inhaler",
+      "ICS",
+      "pnömoni",
+      "alevlenme"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Mevcut yaklaşımı destekler",
+     "what": "2018 tarihli Cochrane ağ meta-analizi güncellendi. Alevlenme riski yüksek hastalarda LAMA, ICS/LABA ve LABA/LAMA, tek başına LABA'ya göre orta-şiddetli alevlenmeyi benzer oranda azalttı (HR 0,83–0,85); LABA/LAMA ile ICS/LABA arasında fark yoktu (HR 0,97; %95 GA 0,90–1,03). Aynı grupta ICS/LABA, LABA/LAMA'ya göre küçük bir sağkalım üstünlüğü gösterdi (LABA/LAMA için ölüm RR 1,35; %95 GA 1,03–1,76; yılda binde yaklaşık 5 ek ölüm; orta kesinlik) ama pnömoni riskini artırdı (ICS/LABA'nın LABA/LAMA'ya göre RR 1,61; 1,33–1,97). Alevlenme riski düşük hastalarda iki kombinasyon arasında ölüm farkı yoktu.",
+     "practice": "ICS içeren kombinasyonun getirdiği küçük sağkalım avantajı yalnız alevlenme öyküsü olan hastalarda ve pnömoni riskinin artması pahasına görülüyor; alevlenmesi olmayan hastada ICS'nin ek getirisi bu veride yok. İnhaler seçerken alevlenme öyküsünü ve pnömoni öyküsünü birlikte tartmak için dayanak. GOLD ile birlikte okunmalı.",
+     "limits": "Çalışmaların yaklaşık dörtte biri yüksek yanlılık riskliydi. Sağkalım farkının alt sınırı 1'e çok yakın ve mutlak fark küçük. Ortalama sonuçlar bireysel hastaya doğrudan uyarlanamaz.",
+     "rel": [
+      "gold-2027"
+     ]
+    },
+    {
+     "id": "boyun-agrisi-manipulasyon-cochrane",
+     "pmid": "43209274",
+     "doi": "10.1002/14651858.CD014418",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-12-18",
+     "title_en": "Manipulation and mobilisation for people with neck pain compared with sham and no intervention.",
+     "title": "Boyun ağrısında manipülasyon ve mobilizasyon kısa vadede ağrıyı azaltabilir, ama kanıt düşük kesinlikte",
+     "design": "Sistematik derleme + meta-analiz · 39 RKÇ · n=2.158 · çoğu kronik boyun ağrısı",
+     "tags": [
+      "boyun ağrısı",
+      "manuel tedavi",
+      "manipülasyon",
+      "kas-iskelet"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Bilgi + dikkat",
+     "what": "2015 derlemesinin güncellemesinde manipülasyon-mobilizasyon, plasebo/sahte işleme göre kısa vadede (24 haftadan kısa) orta düzeyde ağrı azalması sağlayabildi (VAS 0-100'de 15 puan daha düşük; %95 GA 10-20; düşük kesinlik) ve boyun özür indeksini de benzer ölçüde düzeltti. Tedavi yapılmayanla karşılaştırıldığında ağrı azalması daha büyüktü (23,6 puan; düşük kesinlik). Kronik boyun ağrısında tek seansın iyileşme algısını artırdığı görüldü (NNTB 5). Ciddi advers olaylar hesaplanamadı; yaklaşık beş kişiden birinde 24 saat süren hafif yerel ağrı bildirildi.",
+     "practice": "Boyun ağrısı için manuel tedaviye yönlendirmeyi düşünen hastaya 'kısa süreli rahatlama olabilir, kanıt zayıf' demek mümkün. Travma öyküsü, nörolojik bulgu ya da kırmızı bayrak varsa yönlendirmeden önce ayrıca değerlendirmek gerekir.",
+     "limits": "Çalışmaların çoğu küçük ve yanlılık riski yüksekti; sonuçlar çok değişkendi (I² %81'e kadar). Uzun dönem sonuç ve yaşam kalitesi verisi yok. Derleme, kohort çalışmalarına dayanarak nadir de olsa vertebral arter diseksiyonu ve inme gibi ciddi zararların olabileceğini belirtiyor; bunları RKÇ'ler yakalayamıyor."
+    },
+    {
+     "id": "gdm-evrensel-tarama-cochrane",
+     "pmid": "43209158",
+     "doi": "10.1002/14651858.CD016294",
+     "journal": "Cochrane Database Syst Rev",
+     "date": "2026-12-18",
+     "title_en": "Universal versus risk factor-based screening for the diagnosis of gestational diabetes or diabetes in pregnancy.",
+     "title": "Gebelikte herkese tarama mı, risk faktörüne göre tarama mı: Cochrane derlemesi 'kanıt yok' diyor",
+     "design": "Sistematik derleme · 1 yarı-randomize çalışma (n=3.742) + 1 kayıt temelli gözlemsel çalışma (n=184.183)",
+     "tags": [
+      "gestasyonel diyabet",
+      "tarama",
+      "gebelik"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 1,
+      "bb": 2,
+      "etki": 0
+     },
+     "effect": "Bilgi amaçlı",
+     "what": "DSÖ'nün hiperglisemi rehberi için hazırlanan derleme, iki çalışma buldu. Herkese tarama, risk faktörüne dayalı taramaya göre gestasyonel diyabet tespitini artırabildi (RR 1,85; %95 GA 1,12-3,04) ama kanıt çok düşük kesinlikteydi. Perinatal ölüm, makrozomi gibi anne ve bebek sonuçları için ya hiç veri yoktu ya da çok düşük kesinlikteydi; bu yüzden herhangi bir strateji lehine sonuç çıkarılamadı.",
+     "practice": "Gebelikte tarama stratejisini değiştirecek bir kanıt çıkmadı; bu derleme yalnızca 'herkese tarama sonuçları iyileştirir' savının sağlam bir RKÇ'ye dayanmadığını gösteriyor. Güncel uygulama için Doğum Öncesi Bakım Rehberi esas alınır.",
+     "limits": "İki çalışma da 2013 DSÖ sınıflamasından önceydi, biri 2000 yılında yayımlanmış yarı-randomize bir çalışmaydı. Eksik kanıt, tarama işe yaramıyor demek değildir.",
+     "rel": [
+      "dob-rehberi-2026"
+     ]
+    }
+   ]
+  },
+  {
    "id": "2026-12-13",
    "title": "Hafta 50",
    "range": "7 – 13 Aralık 2026",
