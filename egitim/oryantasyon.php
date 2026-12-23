@@ -233,18 +233,20 @@ sayfa('Oryantasyon', '
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Oryantasyon</div>
     <h1>Oryantasyon</h1>
-    <p class="lede">Kliniğe yeni başlayan asistanların 4 haftalık uyum eğitimi: 2 hafta Evde Sağlık ve GETAT, 1 hafta Obezite Polikliniği, 1 hafta Aşı ve Aile Hekimliği Polikliniği. Sıra kişiye göre değişir; bir poliklinikte aynı hafta en fazla 2 kişi olur.</p>
+    ' . metin('oryantasyon.ust', 'Kliniğe yeni başlayan asistanların 4 haftalık uyum eğitimi: 2 hafta Evde Sağlık ve GETAT, 1 hafta Obezite Polikliniği, 1 hafta Aşı ve Aile Hekimliği Polikliniği. Sıra kişiye göre değişir; bir poliklinikte aynı hafta en fazla 2 kişi olur.', 'satir', 'Üst açıklama', 'lede') . '
   </div>' . $kutu . $benKutu . $uy . '
   <details class="kat kural" open>
     <summary><b>Kısaca işleyiş ve sunumlar</b><span class="c">' . e($ustOzet) . '</span></summary>
     <div class="or-ust">
       <div class="kural-ic">
         <h3>Kısaca işleyiş</h3>
+        ' . metin('oryantasyon.isleyis', '
         <p><span class="ak-et">Ders</span> Salı 08.30, yemekhane yanındaki salon. Katılım zorunludur, yoklama alınır.</p>
         <p><span class="ak-et">Mesai</span> 08.00–08.30 başlar, 16.00\'da biter; bazı birimler 08.00\'de başlar. Öğle arası 12.00–13.00.</p>
         <p><span class="ak-et">Birimler</span> Evde Sağlık, YAŞAM ve GETAT: Kaşüstü, acilin karşısındaki konteynerler. Aşı, Aile Hekimliği ve Sigara Bırakma poliklinikleri: hastane zemin kat. Obezite Merkezi: Numune.</p>
         <p><span class="ak-et">Rotasyon</span> Uyum eğitiminden sonra çalışmaya Evde Sağlık\'ta başlanır; asistanlığın ilk 4 ayı burada geçer ve bu sürede rotasyon yazılmaz. Sonrasında rotasyonlar kıdem sırasına göre planlanır.</p>
         <p><span class="ak-et">İzin</span> Yıllık izin akademik takvim dışında (15 Haziran–15 Eylül), tek seferde ve en fazla 15 gün kullanılır.</p>
+        ', 'blok', 'Kısaca işleyiş') . '
       </div>
       <div class="or-sunum">
         <h3>Oryantasyon sunumları</h3>
