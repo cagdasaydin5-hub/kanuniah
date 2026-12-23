@@ -9,7 +9,7 @@ arsiv_hazirla();
 if (isset($_GET['d'])) {
     $rel = yol_temizle($_GET['d']);
     $p = $rel === null || $rel === '' ? null : tam_yol($rel);
-    if (!$p || !is_file($p) || !izinli_dosya($p)) { http_response_code(404); exit('Dosya bulunamadı.'); }
+    if (!$p || !is_file($p) || !izinli_dosya($p)) { dur(404, 'Dosya bulunamadı.'); }
     $ad = son_ad($p);
     $mod = in_array(uzanti($ad), TARAYICIDA, true) && !isset($_GET['indir']) ? 'inline' : 'attachment';
     header('Content-Type: ' . (uzanti($ad) === 'txt' ? 'text/plain; charset=utf-8' : (mime_content_type($p) ?: 'application/octet-stream')));

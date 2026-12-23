@@ -6,7 +6,7 @@ require __DIR__ . '/ortak.php';
 require_once __DIR__ . '/puantaj-motor.php';
 require_once __DIR__ . '/liste-motor.php';
 giris_sart();
-if (!hesap_yonetim_yetkisi()) { http_response_code(403); exit('Bu sayfa yalnızca admin ve başasistan hesabına açıktır.'); }
+if (!hesap_yonetim_yetkisi()) { dur(403, 'Bu sayfa yalnızca admin ve başasistan hesabına açıktır.'); }
 
 $admin = ana_yonetici();
 $izinliYetkiler = $admin
@@ -364,10 +364,10 @@ foreach ($hesaplar as $ad => $h) {
 
     $satirlar .= '<tr>'
         . '<td class="mono"><b>' . e($ad) . '</b></td>'
-        . '<td>' . $isimHucre . '</td>'
-        . '<td>' . $yetkiHucre . '</td>'
+        . '<td data-et="Ad Soyad">' . $isimHucre . '</td>'
+        . '<td data-et="Yetki">' . $yetkiHucre . '</td>'
         . '<td>' . $durumEtiket . '</td>'
-        . '<td class="pt-aksiyon">' . $islemHucre . '</td>'
+        . '<td class="pt-aksiyon" data-et="Şifre / işlem">' . $islemHucre . '</td>'
         . '</tr>';
 }
 if ($satirlar === '') $satirlar = '<tr><td colspan="5" class="muted">Henüz açılmış bireysel hesap yok.</td></tr>';
@@ -466,7 +466,7 @@ sayfa('Hesaplar ve yetkiler', '
 
   <h2>Kayıtlı bireysel hesaplar (' . count($hesaplar) . ')</h2>
   <div class="tablewrap">
-    <table class="asi dosya">
+    <table class="asi dosya hp-tablo">
       <thead><tr><th>Kullanıcı adı</th><th>Ad Soyad</th><th>Yetki</th><th>Şifre durumu</th><th>İşlem</th></tr></thead>
       <tbody>' . $satirlar . '</tbody>
     </table>

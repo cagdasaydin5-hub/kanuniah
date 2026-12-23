@@ -5,7 +5,7 @@
 require __DIR__ . '/ortak.php';
 require_once __DIR__ . '/puantaj-motor.php';
 require __DIR__ . '/tez-motor.php';
-if (!rol()) { http_response_code(403); exit('Giriş gerekli.'); }
+if (!rol()) { dur(403, 'Giriş gerekli.'); }
 if (sifre_degismeli()) { header('Location: sifre.php'); exit; }
 
 $kim = tz_kim();
@@ -13,10 +13,10 @@ $aid = (string)($_GET['a'] ?? '');
 $fid = (string)($_GET['f'] ?? '');
 $d = tz_oku();
 $t = tz_tez($d, $aid);
-if (!$kim || !tz_erisim($kim, $t, $aid)) { http_response_code(403); exit('Bu dosyaya erişim yetkiniz yok.'); }
+if (!$kim || !tz_erisim($kim, $t, $aid)) { dur(403, 'Bu dosyaya erişim yetkiniz yok.'); }
 $x = tz_dosya_bul($t, $fid);
 $p = $x ? tz_dosya_yolu($fid) : null;
-if (!$x || !$p || !is_file($p)) { http_response_code(404); exit('Dosya bulunamadı.'); }
+if (!$x || !$p || !is_file($p)) { dur(404, 'Dosya bulunamadı.'); }
 
 // Tarayıcıda açılmaz, her zaman indirilir; tür tahmini yapılmaz.
 header('Content-Type: application/octet-stream');

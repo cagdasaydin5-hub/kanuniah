@@ -13,7 +13,7 @@ const AK_JSON = ARSIV . '/.akademik.json';
 const AK_XLSX = ARSIV . '/.akademik.xlsx';
 
 if (isset($_GET['indir'])) {
-    if (!is_file(AK_XLSX)) { http_response_code(404); exit('Excel dosyası yok.'); }
+    if (!is_file(AK_XLSX)) { dur(404, 'Excel dosyası yok.'); }
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode('Akademik Program.xlsx'));
     header('Content-Length: ' . filesize(AK_XLSX));

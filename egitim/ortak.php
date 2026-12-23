@@ -304,7 +304,7 @@ function sahu_hesabi() { return hesap_yetki() === 'sahu'; }
 function sahu_birim_gerekli() {
     return sahu_hesabi() && !sifre_degismeli() && empty($_SESSION['birim_gec']) && (kullanici_bul((string)($_SESSION['kullanici'] ?? ''))['birim'] ?? '') === '';
 }
-function sahu_engel() { if (sahu_hesabi()) { http_response_code(403); exit('Bu sayfa SAHU hesabına açık değildir.'); } }
+function sahu_engel() { if (sahu_hesabi()) { dur(403, 'Bu sayfa SAHU hesabına açık değildir.'); } }
 function asistan_sayilir() { return !empty($_SESSION['ek']) && yetki_asistan_sayilir(hesap_yetki()); }
 
 // Bireysel hesap ilk girişinde (ya da şifresi sıfırlandığında) yeni şifre belirlemek zorunda mı?
@@ -413,7 +413,7 @@ function giris_sart($yonetici = false, $sifre_sayfasi = false, $profil_sayfasi =
     if (!$sifre_sayfasi && sifre_degismeli()) { header('Location: sifre.php'); exit; }
     if (!$sifre_sayfasi && !$profil_sayfasi && profil_gerekli()) { header('Location: profil.php'); exit; }
     if (!$sifre_sayfasi && !$profil_sayfasi && ay_sorusu_gerekli()) { header('Location: ay-soru.php'); exit; }
-    if ($yonetici && $r !== 'yonetici') { http_response_code(403); exit('Bu sayfa yalnızca yönetici hesabına açıktır.'); }
+    if ($yonetici && $r !== 'yonetici') { dur(403, 'Bu sayfa yalnızca yönetici hesabına açıktır.'); }
 }
 
 // Her ayın ilk girişinde "Bu ay neredesiniz?" sorusu (ay-soru.php). Yalnızca asistan sayılan bireysel hesaplara sorulur
@@ -442,10 +442,21 @@ function csrf() {
     return $_SESSION['csrf'];
 }
 function csrf_dogrula() {
-    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['t'] ?? '')) { http_response_code(400); exit('Oturum süresi doldu; sayfayı yenileyin.'); }
+    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['t'] ?? '')) { dur(400, 'Oturum süresi doldu; sayfayı yenileyin.'); }
 }
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+// Yetki/hata durumunda telefonda da okunan küçük bir sayfa basar (ana ekran uygulamasında geri dönüş düğmesiyle) ve çıkar.
+function dur($kod, $mesaj) {
+    http_response_code($kod);
+    if (!headers_sent()) { header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); }
+    echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<meta name="robots" content="noindex"><title>' . e($mesaj) . '</title><link rel="stylesheet" href="/assets/site.css"></head>'
+        . '<body><main class="wrap" style="padding-block:40px"><p class="callout" role="alert">' . e($mesaj) . '</p>'
+        . '<p><a class="chip" href="javascript:history.back()">‹ Geri</a> <a class="chip" href="/egitim/">Eğitim ana sayfası</a></p></main></body></html>';
+    exit;
+}
 
 // Klasör/dosya adı: harf (Türkçe dahil), rakam, boşluk ve . - _ ( ) , ; noktayla başlayamaz.
 function ad_temizle($ad) {

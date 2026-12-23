@@ -16,7 +16,7 @@ const CL_XLSX = ARSIV . '/.calisma.xlsx';
 const CL_AK_JSON = ARSIV . '/.akademik.json';
 
 if (isset($_GET['indir'])) {
-    if (!is_file(CL_XLSX)) { http_response_code(404); exit('Excel dosyası yok.'); }
+    if (!is_file(CL_XLSX)) { dur(404, 'Excel dosyası yok.'); }
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode('Çalışma Listesi.xlsx'));
     header('Content-Length: ' . filesize(CL_XLSX));

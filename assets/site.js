@@ -163,6 +163,7 @@
       var list = document.getElementById("list");
       var chips = document.getElementById("chips");
       var count = document.getElementById("count");
+      if (!list || !chips) return;   /* rehber listesi olmayan alt sayfa (ör. Aşı kontrendikasyonları) */
 
       var cats = R.categories.filter(function (c) {
         return pool.some(function (g) { return g.cat === c.id && g.status !== "arsiv"; });
@@ -490,4 +491,141 @@
     z.addEventListener("click", function (e) { e.stopPropagation(); show(z); });
   });
   document.addEventListener("click", hide);
+})();
+
+/* Ana ekrana eklenmiş uygulama (iPhone "Ana Ekrana Ekle", Android kurulum): tarayıcı çubuğu yoktur.
+   1) Geri düğmesi başlığa eklenir. 2) Sayfanın en üstünde aşağı çekince yenilenir (yarım form / kaydedilmemiş yazı varsa sorar).
+   3) Dosya bağlantıları (sunum, PDF, Word, Excel) uygulamanın yerine dosya önizlemesi açmasın diye arka planda indirilir ve
+      paylaşım penceresiyle verilir (Dosyalar'a kaydet, PowerPoint'te aç…); uygulama bulunduğu sayfada kalır.
+      İndirme aynı oturum çereziyle yapılır: Eğitim dosyaları yine yalnızca giriş yapmış kullanıcıya verilir. */
+(function () {
+  var yuklu = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!yuklu) return;
+  document.documentElement.classList.add("uygulama");
+
+  /* --- not kutusu --- */
+  function not(m, sure) {
+    var b = document.createElement("div");
+    b.className = "uy-not"; b.setAttribute("role", "status"); b.textContent = m;
+    document.body.appendChild(b);
+    if (sure !== 0) setTimeout(function () { b.remove(); }, sure || 2600);
+    return b;
+  }
+
+  /* --- 1) geri düğmesi --- */
+  (function () {
+    var bar = document.querySelector(".top .wrap"), brand = bar && bar.querySelector(".brand");
+    if (!bar || !brand) return;
+    var anaSayfa = location.pathname === "/" || location.pathname === "/index.html";
+    if (anaSayfa && history.length <= 1) return;
+    var g = document.createElement("button");
+    g.type = "button"; g.className = "uy-geri"; g.setAttribute("aria-label", "Geri");
+    g.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    g.addEventListener("click", function () {
+      if (history.length > 1) history.back();
+      else location.href = location.pathname.indexOf("/egitim/") === 0 ? "/egitim/" : "/";
+    });
+    bar.insertBefore(g, brand);
+  })();
+
+  /* --- kaydedilmemiş değişiklik var mı? --- */
+  var degisti = false;
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t && (t.closest && t.closest("form") || t.isContentEditable)) {
+      if (t.type === "search" || (t.closest && t.closest("[role=search], .search, .ara"))) return;   // arama kutusu sayılmaz
+      degisti = true;
+    }
+  }, true);
+  document.addEventListener("submit", function () { degisti = false; }, true);
+  function kayipVar() { return degisti || !!document.querySelector("[contenteditable=true]"); }
+
+  /* --- 2) aşağı çekince yenile --- */
+  (function () {
+    var ESIK = 80, bas = null, dy = 0, gosterge = document.createElement("div");
+    gosterge.className = "uy-yenile"; gosterge.setAttribute("aria-hidden", "true"); gosterge.textContent = "↻";
+    document.body.appendChild(gosterge);
+    function kaydirilabilirAta(el) {
+      for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        var s = getComputedStyle(el);
+        if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+      }
+      return null;
+    }
+    function engel(t) {
+      if (window.scrollY > 0 || document.documentElement.classList.contains("menu-acik")) return true;
+      if (t.closest && t.closest("input, textarea, select, [contenteditable=true], dialog[open], .uy-sayfa, video")) return true;
+      var k = kaydirilabilirAta(t);
+      return k && k.scrollTop > 0;
+    }
+    document.addEventListener("touchstart", function (e) {
+      bas = (e.touches.length === 1 && !engel(e.target)) ? e.touches[0].clientY : null; dy = 0;
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (bas === null) return;
+      dy = e.touches[0].clientY - bas;
+      if (dy <= 0 || window.scrollY > 0) { gosterge.style.transform = ""; gosterge.classList.remove("hazir"); return; }
+      var y = Math.min(dy, ESIK * 1.5);
+      gosterge.style.transform = "translate(-50%," + (y * 0.8) + "px) rotate(" + (y * 3) + "deg)";
+      gosterge.classList.toggle("hazir", dy >= ESIK);
+    }, { passive: true });
+    document.addEventListener("touchend", function () {
+      if (bas === null) return;
+      var yenile = dy >= ESIK && window.scrollY <= 0;
+      bas = null; dy = 0;
+      gosterge.style.transform = ""; gosterge.classList.remove("hazir");
+      if (!yenile) return;
+      if (kayipVar() && !confirm("Bu sayfada kaydedilmemiş değişiklik var; yenilenirse kaybolur. Yine de yenilensin mi?")) return;
+      gosterge.classList.add("donuyor");
+      location.reload();
+    }, { passive: true });
+  })();
+
+  /* --- 3) dosya bağlantıları --- */
+  var DOSYA = /\/egitim\/(dl\.php|tez-indir\.php)|\/egitim\/dosyalar\.php\?(.*&)?d=|[?&](belge|indir)=|\.(pptx?|ppsx?|docx?|xlsx?|odt|odp|ods|rtf|pdf|zip|csv)(\?|#|$)/i;
+  var VIDEO = /\.(mp4|m4v|webm|mov|mp3|m4a)(&|\?|#|$)/i;
+  function dosyaAdi(yanit, url) {
+    var cd = yanit.headers.get("Content-Disposition") || "", m = cd.match(/filename\*=UTF-8''([^;]+)/i) || cd.match(/filename="?([^";]+)"?/i);
+    var ad = "";
+    try { ad = m ? decodeURIComponent(m[1]) : ""; } catch (e) { ad = m ? m[1] : ""; }
+    if (!ad) { var p = url.pathname.split("/").pop(), d = url.searchParams.get("d"); ad = d ? d.split("/").pop() : p; }
+    return ad || "dosya";
+  }
+  function sayfaAc(ad, dosya, blobUrl) {
+    var k = document.createElement("div"); k.className = "uy-sayfa"; k.setAttribute("role", "dialog"); k.setAttribute("aria-label", ad);
+    var paylas = navigator.canShare && navigator.canShare({ files: [dosya] });
+    k.innerHTML = '<div class="uy-kutu"><b></b><span class="uy-boy"></span><div class="uy-dugmeler"></div></div>';
+    k.querySelector("b").textContent = ad;
+    k.querySelector(".uy-boy").textContent = (dosya.size / 1048576).toFixed(1).replace(".", ",") + " MB";
+    var dg = k.querySelector(".uy-dugmeler");
+    function dugme(et, ana, f) { var x = document.createElement("button"); x.type = "button"; x.textContent = et; if (ana) x.className = "ana"; x.addEventListener("click", f); dg.appendChild(x); }
+    function kapat() { k.remove(); setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000); }
+    if (paylas) dugme("Kaydet / uygulamada aç", true, function () {
+      navigator.share({ files: [dosya], title: ad }).then(kapat, function (e) { if (e && e.name !== "AbortError") not("Paylaşım açılamadı: " + e.message); });
+    });
+    else dugme("İndir", true, function () { var a = document.createElement("a"); a.href = blobUrl; a.download = ad; document.body.appendChild(a); a.click(); a.remove(); kapat(); });
+    dugme("Vazgeç", false, kapat);
+    k.addEventListener("click", function (e) { if (e.target === k) kapat(); });
+    document.body.appendChild(k);
+  }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey) return;
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.hasAttribute("data-dosya-yok")) return;
+    var url; try { url = new URL(a.href, location.href); } catch (x) { return; }
+    if (url.origin !== location.origin || !DOSYA.test(url.pathname + url.search) || VIDEO.test(url.pathname + url.search)) return;
+    e.preventDefault();
+    var bekle = not("Dosya hazırlanıyor…", 0);
+    fetch(url.href, { credentials: "same-origin" }).then(function (r) {
+      var tur = (r.headers.get("Content-Type") || "").toLowerCase();
+      // Oturum düşmüşse ya da hata sayfası geldiyse dosya yerine sayfa gelir: normal gezinmeyle aç
+      if (!r.ok || r.redirected || tur.indexOf("text/html") === 0) { bekle.remove(); location.href = url.href; return; }
+      return r.blob().then(function (b) {
+        bekle.remove();
+        var ad = dosyaAdi(r, url);
+        var dosya = new File([b], ad, { type: b.type || tur || "application/octet-stream" });
+        sayfaAc(ad, dosya, URL.createObjectURL(dosya));
+      });
+    }).catch(function () { bekle.remove(); not("Dosya indirilemedi; bağlantıyı kontrol edip tekrar deneyin."); });
+  });
 })();
