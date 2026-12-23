@@ -102,6 +102,19 @@ $tekrar = li_dogrula([['no' => 1, 'ad' => 'Deneme Asistan Bir', 'tarih' => '01.0
 assert_true(!$tekrar[0]['ok'], 'Kayıtlı ad tekrar eklenmez');
 $b = li_dogrula([['no' => 1, 'ad' => 'Birim Deneme', 'tarih' => '2026-01-05', 'tc' => '11111111110', 'tel' => '5321234567', 'birim' => 'YOK 9']], pt_bos_veri());
 assert_true(!$b[0]['ok'], 'Geçersiz birim reddedilir');
+// Tek hesap açarken tarih, T.C. ve telefon boş bırakılabilir; asistan profil formunda doldurur
+$bos = li_dogrula($sat('Boş Bilgili Asistan', '', '', ''), $d2, true);
+assert_true($bos[0]['ok'] && $bos[0]['baslangic'] === '' && $bos[0]['tc'] === '' && $bos[0]['tel'] === '', 'Boş tarih/TC/telefon tek hesapta kabul edilir');
+assert_true(!li_dogrula($sat('Boş Bilgili Asistan', '', '', ''), $d2)[0]['ok'], 'Toplu listede boş alanlar yine reddedilir');
+assert_true(!li_dogrula($sat('Yarım Bilgili', '', '12345678901', ''), $d2, true)[0]['ok'], 'Girilen hatalı TC boş bırakılabilir modda da reddedilir');
+assert_true(!li_dogrula($sat('Yarım Tc Tekrar', '', '10000000146', ''), $d2, true)[0]['ok'], 'Girilen kayıtlı TC boş bırakılabilir modda da reddedilir');
+assert_true(!li_dogrula($sat('Deneme Asistan Bir', '', '', ''), $d2, true)[0]['ok'], 'Kayıtlı ad boş bırakılabilir modda da reddedilir');
+li_kayit_ekle($d2, $bos[0], 'bosasistan');
+$kb = end($d2['asistanlar']);
+assert_true($kb['kullanici'] === 'bosasistan' && $kb['tc'] === '' && $kb['baslangic'] === '' && empty($kb['profil']) && !pt_profil_dolu($kb), 'Boş bilgili kayıt açılır, profil formu istenir');
+$dd = $d2; $hata = pt_profil_uygula($dd, $kb['id'], ['baslangic' => '2026-09-01', 'nerede' => 'klinik', 'telefon' => '5321234568', 'tc' => '11111111110'], 'bosasistan');
+$kb2 = end($dd['asistanlar']);
+assert_true($hata === null && $kb2['baslangic'] === '2026-09-01' && ($kb2['baslangic_kaynak'] ?? '') === 'profil' && $kb2['tc'] === '11111111110' && pt_profil_dolu($kb2), 'Asistan eksikleri profil formunda kendisi doldurur');
 assert_true(li_tarih_coz('5.1.2026') === '2026-01-05' && li_tarih_coz('2026-01-05') === '2026-01-05' && li_tarih_coz('32.01.2026') === '', 'Tarih biçimleri');
 $sf = li_gecici_sifre(); assert_true(strlen($sf) === 8 && preg_match('/^[a-zA-Z2-9]+$/', $sf) && !preg_match('/[0O1lI]/', $sf), 'Geçici şifre okunaklı karakterlerden');
 assert_true(li_gecici_sifre() !== li_gecici_sifre(), 'Geçici şifreler her seferinde farklı');

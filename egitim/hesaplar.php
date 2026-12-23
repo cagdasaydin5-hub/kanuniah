@@ -34,7 +34,8 @@ function hp_puantaj_bagla($kullanici, $isim) {
     $d = $i === false ? [] : (json_decode(substr($s, $i + 1), true) ?: []);
     $hedef = kat_katla($isim);
     $degisti = false;
-    foreach ($d['asistanlar'] ?? [] as &$a) {
+    if (!isset($d['asistanlar'])) $d['asistanlar'] = [];
+    foreach ($d['asistanlar'] as &$a) {   // "?? []" ile referans döngüsü kopyayı değiştirirdi; bağlantı yazılmazdı
         if (kat_katla($a['ad'] ?? '') === $hedef && ($a['kullanici'] ?? '') !== $kullanici) {
             $a['kullanici'] = $kullanici;
             $degisti = true;
@@ -122,14 +123,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $kayitAd = $mevcut ? $mevcut['ad'] : $k;
         $etiket = YETKI_ADLARI[$yetki] ?? $yetki;
-        // Asistan sayılan yetkilerde başlangıç tarihi, T.C. ve telefon da alınır ve puantaja yazılır (hoca için istenmez)
+        // Asistan sayılan yetkilerde puantaj kaydı da açılır. Başlangıç tarihi, T.C. ve telefon isteğe bağlıdır:
+        // boş bırakılanları asistan ilk girişte profil formunda (profil.php) kendisi doldurur; girilen alan doğrulanır.
         $kisi = null;
+        $listede = null;
         if (!$mevcut && yetki_asistan_sayilir($yetki)) {
             if (!is_file(PUANTAJ_CFG)) hp_don('Puantaj kayıt dosyası bulunamadı; önce Puantaj ve rotasyon sayfasını kurun.');
             $pdMevcut = hp_puantaj_oku();
             if ($pdMevcut === null) hp_don('Puantaj kayıt dosyası okunamadı.');
+            // Puantaj listesinde zaten olan (ör. Kişiler sekmesinden eklenmiş) ve hesabı olmayan kişi: yeni kayıt açmadan hesaba bağlanır
+            foreach ($pdMevcut['asistanlar'] ?? [] as $pa) {
+                if (kat_katla($pa['ad'] ?? '') === kat_katla(ad_bas($isim))) { $listede = $pa; break; }
+            }
+            if ($listede && !empty($listede['kullanici']) && kullanici_bul($listede['kullanici'])) {
+                hp_don('Hesap açılmadı: ' . $isim . ' puantaj listesinde zaten ' . $listede['kullanici'] . ' hesabına bağlı.');
+            }
+            foreach (tum_ek_hesaplar() as $hAd => $hk) {
+                if ($hk['isim'] !== '' && kat_katla($hk['isim']) === kat_katla(ad_bas($isim))) {
+                    hp_don('Hesap açılmadı: ' . $isim . ' adına zaten bir hesap var (' . $hAd . '). Aşağıdaki listeden düzenleyebilirsiniz.');
+                }
+            }
+        }
+        if (!$mevcut && yetki_asistan_sayilir($yetki) && !$listede) {
             $dog = li_dogrula([['no' => 1, 'ad' => $isim, 'tarih' => (string)($_POST['bas'] ?? ''), 'tc' => (string)($_POST['tc'] ?? ''),
-                                'tel' => (string)($_POST['tel'] ?? ''), 'birim' => '']], array_replace(pt_bos_veri(), $pdMevcut));
+                                'tel' => (string)($_POST['tel'] ?? ''), 'birim' => '']], array_replace(pt_bos_veri(), $pdMevcut), true);
             if (!$dog[0]['ok']) hp_don('Hesap açılmadı: ' . implode('; ', $dog[0]['hata']) . '.');
             $kisi = $dog[0];
         }
@@ -143,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($ok && $uretildi) $_SESSION['hp_toplu_sonuc'] = [ad_bas($isim !== '' ? $isim : $kayitAd) . ' → ' . $kayitAd . " ($etiket) — geçici şifre: $s (yalnızca şimdi gösterilir)"];
         hp_don($ok
-            ? ($mevcut ? "Hesap güncellendi: $kayitAd ($etiket) — İlk girişte yeni şifresini belirleyecek." : "Hesap açıldı: $kayitAd ($etiket) — Başlangıç şifresi kalıcıdır, ilk girişte kendi şifresini belirleyecek.")
+            ? ($mevcut ? "Hesap güncellendi: $kayitAd ($etiket) — İlk girişte yeni şifresini belirleyecek." : "Hesap açıldı: $kayitAd ($etiket) — İlk girişte kendi şifresini belirleyecek" . ($kisi || $listede ? ', eksik bilgilerini (başlangıç tarihi, T.C., telefon, rotasyonlar) profil formunda kendisi dolduracak.' : '.'))
             : 'Hesap kaydedilemedi.');
     }
 
@@ -438,10 +455,11 @@ sayfa('Hesaplar ve yetkiler', '
       <input name="k" id="hp-kul" placeholder="Kullanıcı adı" autocomplete="off">
       <input type="text" name="s" placeholder="Başlangıç şifresi" minlength="4" autocomplete="off">
       <span class="hp-asistan" id="hp-asistan">
-        <input name="bas" type="text" placeholder="Başlangıç tarihi" inputmode="numeric" autocomplete="off">
-        <input name="tc" placeholder="T.C. kimlik no" inputmode="numeric" maxlength="11" autocomplete="off">
-        <input name="tel" placeholder="Cep telefonu" inputmode="tel" autocomplete="off">
+        <input name="bas" type="text" placeholder="Başlangıç tarihi (isteğe bağlı)" inputmode="numeric" autocomplete="off">
+        <input name="tc" placeholder="T.C. (isteğe bağlı)" inputmode="numeric" maxlength="11" autocomplete="off">
+        <input name="tel" placeholder="Telefon (isteğe bağlı)" inputmode="tel" autocomplete="off">
       </span>
+      <small class="muted" id="hp-asistan-not" style="flex-basis:100%">Yalnızca ad soyad yeterli. Kullanıcı adı ve şifre boşsa otomatik üretilir; asistan başlangıç tarihi, T.C., telefon ve rotasyonlarını ilk girişte kendisi doldurur.</small>
       <button class="chip" type="submit">Hesap ekle</button>
     </form>' . $telAktarKutu . $puantajTopluKutu . '
   </div>
@@ -459,7 +477,7 @@ sayfa('Hesaplar ve yetkiler', '
     var isim=document.getElementById("hp-isim"), kul=document.getElementById("hp-kul"), elle=false;
     var cakisan=' . json_encode($cakisanIlkAdlar) . ';
     var yt=document.getElementById("hp-yetki"), as=document.getElementById("hp-asistan");
-    function goster(){var a=yt&&yt.value!=="hoca";if(as){as.style.display=a?"contents":"none";as.querySelectorAll("input").forEach(function(i){i.disabled=!a;i.required=a;});}}
+    function goster(){var a=yt&&yt.value!=="hoca";if(as){as.style.display=a?"contents":"none";as.querySelectorAll("input").forEach(function(i){i.disabled=!a;});}var n=document.getElementById("hp-asistan-not");if(n)n.style.display=a?"":"none";}
     if(yt){yt.addEventListener("change",goster);goster();}
     if(!isim||!kul)return;
     kul.addEventListener("input",function(){elle=kul.value.trim()!=="";});
