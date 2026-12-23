@@ -1920,6 +1920,24 @@
     "hekim"
    ],
    "sira": 10
+  },
+  {
+   "id": "can-pcc-birincil-korunma-2026",
+   "cat": "bulasici",
+   "kind": "guide",
+   "scope": "INT",
+   "status": "guncel",
+   "aud": [
+    "hekim"
+   ],
+   "title": "Kanada COVID-19 Sonrası Durum Rehberi: Birincil Korunma (CAN-PCC, 2026)",
+   "org": "CAN-PCC İşbirliği (Kanada)",
+   "year": 2026,
+   "pub": "2026-12-20",
+   "summary": "Kanada'da hazırlanan COVID-19 sonrası durum (uzun COVID) rehber serisinin korunma bölümü. SARS-CoV-2 enfeksiyonundan kaçınarak uzun COVID'i önlemeye dönük 15 öneri ve 2 iyi uygulama bildirimi içerir: yüksek bulaş dönemlerinde toplumda ve bakım evlerinde maske, gargara ve nazal yıkama; güncel rehberlere göre aşılama; iç mekânda havalandırma ve filtrasyon; halkı bilgilendirme ve izleme. Önerilerin hepsi koşulludur ve dayandıkları kanıt düşük ile çok düşük kesinliktedir.",
+   "note": "Kanada için yazılmıştır; Türkiye'deki aşı ve korunma önerileri için Sağlık Bakanlığı duyuruları esastır.",
+   "url": "https://doi.org/10.1503/cmaj.251297",
+   "kw": "uzun covid covid-19 sonrası durum post-covid korunma maske aşı havalandırma kanada cmaj"
   }
  ]
 }
