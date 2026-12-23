@@ -109,7 +109,9 @@ function li_tarih_coz($s) {
 
 // Her satırı doğrular: ['ok' => bool, 'hata' => [..], 'ad', 'baslangic', 'tc', 'tel', 'birim'].
 // Geçersiz tarih/TC/telefon, kayıtlı ya da listede tekrar eden TC ve kayıtlı/tekrar eden ad satırı eklenmez.
-function li_dogrula($satirlar, $d) {
+// $bosOlabilir: tek hesap açarken tarih, T.C. ve telefon boş bırakılabilir (asistan ilk girişte profil formunda doldurur);
+// girilen alan yine de doğrulanır.
+function li_dogrula($satirlar, $d, $bosOlabilir = false) {
     $tcVar = []; $adVar = [];
     foreach ($d['asistanlar'] as $a) {
         if (($a['tc'] ?? '') !== '') $tcVar[$a['tc']] = true;
@@ -120,18 +122,22 @@ function li_dogrula($satirlar, $d) {
         $hata = [];
         $ad = ad_bas(preg_replace('/\s+/u', ' ', (string)$s['ad']));
         if (count(preg_split('/\s+/u', $ad, -1, PREG_SPLIT_NO_EMPTY)) < 2) $hata[] = 'Ad ve soyad girin';
-        $bas = li_tarih_coz($s['tarih']);
-        if ($bas === '') $hata[] = 'Başlangıç tarihi geçersiz (GG.AA.YYYY)';
-        $tc = pt_tc_norm($s['tc']);
-        if (!pt_tc_gecerli($tc)) $hata[] = 'T.C. kimlik no geçersiz';
+        $bosTarih = $bosOlabilir && trim((string)$s['tarih']) === '';
+        $bosTc = $bosOlabilir && trim((string)$s['tc']) === '';
+        $bosTel = $bosOlabilir && trim((string)$s['tel']) === '';
+        $bas = $bosTarih ? '' : li_tarih_coz($s['tarih']);
+        if ($bas === '' && !$bosTarih) $hata[] = 'Başlangıç tarihi geçersiz (GG.AA.YYYY)';
+        $tc = $bosTc ? '' : pt_tc_norm($s['tc']);
+        if ($bosTc) { /* asistan profilde girecek */ }
+        elseif (!pt_tc_gecerli($tc)) $hata[] = 'T.C. kimlik no geçersiz';
         elseif (isset($tcVar[$tc])) $hata[] = 'Bu T.C. zaten kayıtlı';
-        $tel = pt_telefon_norm($s['tel']);
-        if ($tel === '') $hata[] = 'Telefon geçersiz (5xx xxx xx xx)';
+        $tel = $bosTel ? '' : pt_telefon_norm($s['tel']);
+        if ($tel === '' && !$bosTel) $hata[] = 'Telefon geçersiz (5xx xxx xx xx)';
         $birim = (string)($s['birim'] ?? '');
         if ($birim !== '' && !in_array($birim, PT_ASM_BIRIMLER, true)) $hata[] = 'Birim geçersiz';
         $ak = kat_katla($ad);
         if (trim($ak) !== '' && isset($adVar[$ak])) $hata[] = 'Bu ad zaten kayıtlı';
-        if (!$hata) { $tcVar[$tc] = true; $adVar[$ak] = true; }
+        if (!$hata) { if ($tc !== '') $tcVar[$tc] = true; $adVar[$ak] = true; }
         $sonuc[] = ['no' => $s['no'], 'ok' => !$hata, 'hata' => $hata, 'ad' => $ad, 'baslangic' => $bas, 'tc' => $tc, 'tel' => $tel, 'birim' => $birim];
     }
     return $sonuc;
@@ -144,10 +150,11 @@ function li_kayit_ekle(&$d, $r, $kullanici) {
     foreach ($d['asistanlar'] as &$a) {
         if ($a['id'] !== $kid) continue;
         $a['kullanici'] = $kullanici;
-        $a['tc'] = $r['tc'];
-        $a['baslangic'] = $r['baslangic'];
+        if ($r['tc'] !== '') $a['tc'] = $r['tc'];
+        if ($r['baslangic'] !== '') $a['baslangic'] = $r['baslangic'];
         $a['durum'] = 'aktif';
-        $a['profil'] = ['telefon' => $r['tel']] + ($r['birim'] !== '' ? ['asm_birim' => $r['birim']] : []);
+        $p = ($r['tel'] !== '' ? ['telefon' => $r['tel']] : []) + ($r['birim'] !== '' ? ['asm_birim' => $r['birim']] : []);
+        if ($p) $a['profil'] = $p;
         break;
     }
     unset($a);
