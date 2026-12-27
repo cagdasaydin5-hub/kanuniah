@@ -3,7 +3,7 @@ require __DIR__ . '/ortak.php';
 header('Cache-Control: no-store');
 header('Content-Type: text/html; charset=utf-8');
 
-if (!is_file(ASISTAN_CFG)) { header('Location: kurulum.php'); exit; }
+if (!is_file(YONETICI_CFG)) { header('Location: kurulum.php'); exit; }
 
 if (isset($_GET['cikis'])) {
     oturum_kapat();

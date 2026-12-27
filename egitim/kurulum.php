@@ -1,26 +1,22 @@
 <?php
-// Tek kullanımlık kurulum. 1. adım: asistan hesabı (.htsifre.php). 2. adım: yönetici hesabı (.htyonetici.php).
-// 2. adım yalnızca giriş yapılmışken açılır; yönetici hesabı oluşunca sayfa kendini kilitler.
+// Tek kullanımlık kurulum: ana yönetici (admin) hesabı (.htyonetici.php). Hesap oluşunca sayfa kendini kilitler.
+// Ortak asistan hesabı kaldırıldı; asistanlar admin/başasistanın Hesaplar sayfasından açtığı kişisel hesaplarla girer.
 require __DIR__ . '/ortak.php';
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 
-if (!is_file(ASISTAN_CFG)) { $hedef = ASISTAN_CFG; $ne = 'asistan'; }
-elseif (!is_file(YONETICI_CFG)) {
-    if (!rol()) { header('Location: ./'); exit; }
-    $hedef = YONETICI_CFG; $ne = 'yönetici';
-} else { dur(403, 'Kurulum tamamlandı.'); }
+if (is_file(YONETICI_CFG)) dur(403, 'Kurulum tamamlandı.');
+$hedef = YONETICI_CFG; $ne = 'yönetici';
 
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $k = trim($_POST['k'] ?? ''); $s = $_POST['s'] ?? ''; $s2 = $_POST['s2'] ?? '';
-    $asistan = hesap_oku(ASISTAN_CFG);
     if ($k === '' || strlen($s) < 8) $msg = 'Kullanıcı adı boş olamaz, şifre en az 8 karakter olmalı.';
     elseif ($s !== $s2) $msg = 'Şifreler aynı değil.';
-    elseif ($hedef === YONETICI_CFG && strcasecmp($asistan['kullanici'], $k) === 0) $msg = 'Yönetici kullanıcı adı asistan hesabından farklı olmalı.';
     elseif (!hesap_yaz($hedef, $k, $s)) $msg = 'Dosya yazılamadı.';
     else {
-        if ($hedef === YONETICI_CFG) { session_regenerate_id(true); $_SESSION['ok'] = 1; $_SESSION['rol'] = 'yonetici'; }
+        session_regenerate_id(true);
+        oturum_yaz(kullanici_bul($k));
         header('Location: ./'); exit;
     }
 }

@@ -57,7 +57,7 @@ function hp_don($mesaj, $ek = '') {
 }
 
 function hp_sabit_cakisma($k) {
-    foreach ([YONETICI_CFG, ASISTAN_CFG] as $f) {
+    foreach ([YONETICI_CFG] as $f) {
         $h = hesap_oku($f);
         if ($h && !empty($h['kullanici']) && strcasecmp($h['kullanici'], $k) === 0) return true;
     }
@@ -68,7 +68,7 @@ function hp_sabit_cakisma($k) {
 function hp_mevcut_baglam($pd = null) {
     $isimler = [];
     $kullanicilar = [];
-    foreach ([YONETICI_CFG, ASISTAN_CFG] as $f) {
+    foreach ([YONETICI_CFG] as $f) {
         $h = hesap_oku($f);
         if ($h && !empty($h['kullanici'])) {
             $kullanicilar[strtolower((string)$h['kullanici'])] = '';
@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($s === '') { $s = li_gecici_sifre(); $uretildi = true; }   // boşsa rastgele üretilir, bir kez gösterilir
         if (!preg_match('/^[\p{L}\p{N}._-]{2,40}$/u', $k)) hp_don('Kullanıcı adı 2–40 karakter olmalı ve boşluk içermemeli.');
         if (strlen($s) < 4 || strlen($s) > 72) hp_don('Başlangıç şifresi en az 4 karakter olmalı.');
-        if (hp_sabit_cakisma($k)) hp_don('Bu kullanıcı adı ana yönetici veya ortak asistan hesabında kullanılıyor.');
+        if (hp_sabit_cakisma($k)) hp_don('Bu kullanıcı adı ana yönetici hesabında kullanılıyor.');
         $mevcut = kullanici_bul($k);
         if ($mevcut && $mevcut['ek'] && !$admin && in_array($mevcut['yetki'], ['basasistan', 'hoca'], true)) {
             hp_don('Başasistan ve hoca hesaplarını yalnızca admin düzenleyebilir.');
