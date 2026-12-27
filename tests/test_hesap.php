@@ -38,4 +38,7 @@ assert_true(ek_hesap_kaydet('deneme.tel', $h, 'sahu', 'Deneme Tel', true, '05551
 assert_true(kullanici_bul('deneme.tel')['tel'] === '05551112233', 'Telefon okunur');
 assert_true(ek_hesap_kaydet('deneme.tel', $h, 'asistan', 'Deneme Tel', false), 'Telefonsuz güncelleme');
 assert_true(kullanici_bul('deneme.tel')['tel'] === '05551112233', 'Güncelleme telefonu korur (yetki dosyası değişse bile)');
+// Hesap silme düğmesi satır formunun içinde (görünür) durur ve ayrı sil formuna bağlıdır
+$hp = file_get_contents(dirname(__DIR__) . '/egitim/hesaplar.php');
+assert_true(strpos($hp, 'form="hs-\' . md5($ad)') !== false && strpos($hp, '<form id="hs-\' . md5($ad)') !== false, 'Hesabı sil düğmesi satırda, sil formuna bağlı');
 echo "Hesap şifre bayrağı testleri geçti.\n";
