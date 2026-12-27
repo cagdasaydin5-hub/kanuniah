@@ -353,9 +353,10 @@ foreach ($hesaplar as $ad => $h) {
             . '<input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="guncelle"><input type="hidden" name="k" value="' . e($ad) . '">'
             . '<input type="text" name="s" placeholder="Yeni başlangıç şifresi" style="width:150px" autocomplete="off">'
             . (!$h['ilk'] ? '<label class="pt-kucuk-sec"><input type="checkbox" name="zorla" value="1"> Sonraki girişte şifresini değiştirsin</label>' : '')
-            . '<button class="chip" type="submit">Kaydet</button></form> '
-            . '<form method="post" style="display:inline"><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="sil"><input type="hidden" name="k" value="' . e($ad) . '">'
-            . '<button class="chip sil" onclick="return confirm(\'' . e(addslashes($ad)) . ' hesabı silinsin mi?\')">Sil</button></form>';
+            . '<button class="chip" type="submit">Kaydet</button>'
+            // Sil düğmesi aynı satırda kalsın diye ayrı (boş) forma form="" ile bağlı; önceden satırın sağına taşıp görünmüyordu
+            . '<button class="chip sil hp-sil" type="submit" form="hs-' . md5($ad) . '" onclick="return confirm(\'' . e(addslashes($ad)) . ' hesabı silinsin mi? Giriş yapamaz, açık oturumu kapanır. Puantaj, rotasyon ve sunum kayıtları silinmez.\')">Hesabı sil</button></form>'
+            . '<form id="hs-' . md5($ad) . '" method="post" hidden><input type="hidden" name="t" value="' . $t . '"><input type="hidden" name="is" value="sil"><input type="hidden" name="k" value="' . e($ad) . '"></form>';
     } else {
         $yetkiHucre = e(YETKI_ADLARI[$y] ?? $y);
         $isimHucre = e($h['isim'] !== '' ? $h['isim'] : '—');
