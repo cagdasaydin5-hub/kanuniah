@@ -11,31 +11,8 @@ const VIDEO_KOK = 'Videolar';
 const VIDEO_UZ = ['mp4', 'm4v', 'webm'];
 if (!is_dir(tam_yol(VIDEO_KOK))) @mkdir(tam_yol(VIDEO_KOK), 0755);
 
-// Dosya adından sıra ve başlık: "1 - Sorumlu Hekim.mp4" → [1, "Sorumlu Hekim"]. Önde tarih ya da grup adı olan
-// adlarda ("2026-12-19_ESH_kilavuz-2-ekipler.mp4") son sıra numarası ve ardındaki sözcükler alınır → [2, "Ekipler"].
-// Tamamı küçük harf ve Türkçe karaktersiz yazılmış adlar sözcük başları büyük, bilinen sözcükler Türkçe harfle yazılır.
-const VIDEO_TR = ['goruntulu' => 'görüntülü', 'kilavuz' => 'kılavuz', 'kilavuzu' => 'kılavuzu', 'egitim' => 'eğitim',
-    'saglik' => 'sağlık', 'gorusme' => 'görüşme', 'ozet' => 'özet',
-    'giris' => 'giriş', 'kayit' => 'kayıt', 'surec' => 'süreç', 'sureci' => 'süreci', 'gorev' => 'görev', 'gorevleri' => 'görevleri'];
-function video_parca($ad) {
-    $g = trim(preg_replace('/\.[^.]*$/u', '', $ad));
-    // Önde tarih ("2026-12-21_", kesik "026-12-21 ") başlığa girmez
-    $g = preg_replace('/^\d{2,4}[-_.]\d{1,2}[-_.]\d{1,2}[\s_\-–.]*/u', '', $g);
-    $no = null;
-    if (preg_match('/(?:^|[^\d])(\d{1,3})\s*[-–._ ]+\s*([^\d]+)$/u', $g, $m)) { $no = (int)$m[1]; $g = $m[2]; }
-    $g = trim(preg_replace('/[\s_\-–]+/u', ' ', $g), ' .');
-    if ($g !== '' && !preg_match('/[A-ZÇĞİÖŞÜ]|[^\x00-\x7F]/u', $g)) {
-        $w = [];
-        foreach (explode(' ', $g) as $x) {
-            $x = VIDEO_TR[$x] ?? $x;
-            $ilk = mb_substr($x, 0, 1);
-            $w[] = ($ilk === 'i' ? 'İ' : mb_strtoupper($ilk)) . mb_substr($x, 1);
-        }
-        $g = implode(' ', $w);
-    }
-    return [$no, $g !== '' ? $g : 'Video'];
-}
-function video_basligi($ad) { [$no, $b] = video_parca($ad); return ($no !== null ? "$no. " : '') . $b; }
+// video_parca() ve video_basligi(): ortak.php (Dosya yönetimi de sitedeki başlığı gösterir).
+
 
 // Yönetici başlığı sayfadan düzeltir: dosya "Sıra - Başlık.uzantı" olarak yeniden adlandırılır.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {

@@ -555,6 +555,69 @@ function klasor_agaci($rel = '', &$out = []) {
     return $out;
 }
 
+// Eğitim videoları: dosya adından sıra ve başlık: "1 - Sorumlu Hekim.mp4" → [1, "Sorumlu Hekim"]. Önde tarih ya da grup adı olan
+// adlarda ("2026-12-19_ESH_kilavuz-2-ekipler.mp4") son sıra numarası ve ardındaki sözcükler alınır → [2, "Ekipler"].
+// Tamamı küçük harf ve Türkçe karaktersiz yazılmış adlar sözcük başları büyük, bilinen sözcükler Türkçe harfle yazılır.
+const VIDEO_TR = ['goruntulu' => 'görüntülü', 'kilavuz' => 'kılavuz', 'kilavuzu' => 'kılavuzu', 'egitim' => 'eğitim',
+    'saglik' => 'sağlık', 'gorusme' => 'görüşme', 'ozet' => 'özet',
+    'giris' => 'giriş', 'kayit' => 'kayıt', 'surec' => 'süreç', 'sureci' => 'süreci', 'gorev' => 'görev', 'gorevleri' => 'görevleri'];
+function video_parca($ad) {
+    $g = trim(preg_replace('/\.[^.]*$/u', '', $ad));
+    // Önde tarih ("2026-12-21_", kesik "026-12-21 ") başlığa girmez
+    $g = preg_replace('/^\d{2,4}[-_.]\d{1,2}[-_.]\d{1,2}[\s_\-–.]*/u', '', $g);
+    $no = null;
+    if (preg_match('/(?:^|[^\d])(\d{1,3})\s*[-–._ ]+\s*([^\d]+)$/u', $g, $m)) { $no = (int)$m[1]; $g = $m[2]; }
+    $g = trim(preg_replace('/[\s_\-–]+/u', ' ', $g), ' .');
+    if ($g !== '' && !preg_match('/[A-ZÇĞİÖŞÜ]|[^\x00-\x7F]/u', $g)) {
+        $w = [];
+        foreach (explode(' ', $g) as $x) {
+            $x = VIDEO_TR[$x] ?? $x;
+            $ilk = mb_substr($x, 0, 1);
+            $w[] = ($ilk === 'i' ? 'İ' : mb_strtoupper($ilk)) . mb_substr($x, 1);
+        }
+        $g = implode(' ', $w);
+    }
+    return [$no, $g !== '' ? $g : 'Video'];
+}
+function video_basligi($ad) { [$no, $b] = video_parca($ad); return ($no !== null ? "$no. " : '') . $b; }
+
+// Materyal kütüphanesi tür klasörleri (arsiv/Kütüphane/<klasör>) ve dizindeki tür adları.
+const KUTUP_TURLERI = ['Seminerler' => 'Seminer', 'Makale Sunumları' => 'Makale Sunumu', 'Olgu Sunumları' => 'Olgu Sunumu',
+    'ASM Sunumları' => 'ASM Sunumu', 'Hoca Sunumları' => 'Hoca Sunumu', 'Rehberler' => 'Rehber'];
+function nfc($s) { return class_exists('Normalizer') ? (Normalizer::normalize((string)$s, Normalizer::FORM_C) ?: (string)$s) : (string)$s; }
+function kutuphane_dizini() {
+    $j = ARSIV . '/Kütüphane/.kutuphane.json';
+    return is_file($j) ? (json_decode((string)file_get_contents($j), true) ?: []) : [];
+}
+// Dosya yönetiminde Kütüphane içindeki bir dosya yeniden adlandırılır ya da taşınırsa dizindeki kaydı da onu izler
+// (yoksa kayıt "dosyası yok" diye düşer, dosya başlıksız "Yeni eklenenler"e kayardı). Yollar arşive göre: "Kütüphane/Seminerler/a.pptx".
+// Başka bir tür klasörüne taşınan sunumun türü de değişir. Kütüphane dışına çıkan dosyanın kaydı dokunulmadan kalır.
+function kutuphane_yol_guncelle($eski, $yeni) {
+    $on = 'Kütüphane/';
+    $eski = nfc($eski); $yeni = nfc($yeni);
+    $j = ARSIV . '/Kütüphane/.kutuphane.json';
+    if (strpos($eski, $on) !== 0 || !is_file($j)) return false;
+    $p = explode('/', $yeni);
+    if (count($p) !== 3 || $p[0] !== 'Kütüphane' || !isset(KUTUP_TURLERI[$p[1]])) return false;
+    $kilit = fopen(ARSIV . '/Kütüphane/.kutuphane.lock', 'c');
+    if ($kilit) flock($kilit, LOCK_EX);
+    $dizin = kutuphane_dizini(); $degisti = false;
+    foreach ($dizin as &$x) {
+        if (nfc($x['path'] ?? '') !== substr($eski, strlen($on))) continue;
+        $x['path'] = substr($yeni, strlen($on)); $x['type'] = KUTUP_TURLERI[$p[1]];
+        $x['updated'] = date('c'); $x['updated_by'] = rol() ?? '';
+        $degisti = true;
+    }
+    unset($x);
+    if ($degisti) {
+        @copy($j, ARSIV . '/Kütüphane/.kutuphane.onceki.json');
+        $gec = "$j.tmp";
+        $degisti = file_put_contents($gec, json_encode($dizin, JSON_UNESCAPED_UNICODE)) !== false && @rename($gec, $j);
+    }
+    if ($kilit) { flock($kilit, LOCK_UN); fclose($kilit); }
+    return $degisti;
+}
+
 function kirinti($rel, $sayfa) {
     $h = '<a href="' . $sayfa . '">Dosyalar</a>';
     $acc = '';

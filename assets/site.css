@@ -283,6 +283,52 @@ table.asi td form.chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 table.asi td form.chips select{font:inherit;font-size:14.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:60vw}
 details.islem summary{cursor:pointer;font-weight:600;color:var(--pine)}
 details.islem form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+/* Dosya yönetimi (egitim/yonetim.php): geniş ekranda liste + sağda yükleme sütunu; telefonda alt alta */
+.yn{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start;margin-block:6px 26px}
+.yn-ana{grid-column:1;grid-row:1;min-width:0}
+.yn-yan{grid-column:2;grid-row:1;display:grid;gap:12px;position:sticky;top:14px}
+.yn-kart{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.yn-kart > b{font-family:var(--serif);font-size:17px}
+.yn-kart p{margin:0;font-size:14px;color:var(--muted)}
+.yn-kart small{color:var(--muted);font-size:13px;line-height:1.4}
+.yn-kart label{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+.yn-kart input:not([type=hidden]),.yn-kart select,.yn-duzen input,.yn-duzen select{font:inherit;font-size:14.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;max-width:100%}
+.yn-kart .chip{justify-self:start}
+.yn-vurgu{border-color:var(--pine);background:var(--pine-soft)}
+.yn-baglanti{gap:2px}
+.yn-baglanti a{padding:6px 2px;font-weight:600}
+.yn-ara{margin:0 0 14px}
+.yn-ara .search{max-width:none;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:9px 12px}
+.yn-ara input{flex:1;border:0;background:transparent;font:inherit;color:var(--ink);outline:none;min-width:0}
+.yn-bolumler{margin-top:0}
+.yn-bolum .yn-sayi{font-family:var(--mono);font-size:13px}
+.yn-bolum .yn-dugme{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.yn-baslik{font-family:var(--serif);font-size:20px;margin:22px 0 6px}
+.yn-not{color:var(--muted);font-size:14px;margin:0 0 6px}
+.yn-liste{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.yn-oge{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 4px;border-bottom:1px solid var(--line)}
+.yn-tur{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--pine);background:var(--pine-soft);border-radius:6px;padding:4px 0;text-align:center;margin-top:2px;overflow:hidden}
+.yn-klasor .yn-tur{background:none;padding:0}
+.yn-ad{display:grid;gap:2px;min-width:0}
+.yn-ad b{overflow-wrap:anywhere}
+.yn-ad small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.yn-is{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}
+.yn-duzen summary{padding:5px 2px}
+.yn-duzen[open]{flex-basis:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 12px}
+.yn-duzen label{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;flex:1 1 220px;min-width:0}
+.yn-duzen label input,.yn-duzen label select{flex:1 1 auto;min-width:0;width:100%}
+.yn-duzen form{min-width:0}
+.yn-duzen p{margin:6px 0;font-size:14px}
+.yn-sil{color:#9b1c1c}
+.yn-bos{padding:14px 4px;color:var(--muted)}
+@media (max-width:860px){
+  .yn{grid-template-columns:minmax(0,1fr)}
+  .yn-yan{grid-column:1;grid-row:2;position:static}
+  .yn-oge{grid-template-columns:44px minmax(0,1fr)}
+  .yn-is{grid-column:2;justify-content:flex-start;min-width:0}
+  .yn-duzen[open]{padding:6px 10px}
+  .yn-duzen label{flex-basis:100%}
+}
 form.sifre{display:grid!important;max-width:360px}
 form.sifre label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
 
