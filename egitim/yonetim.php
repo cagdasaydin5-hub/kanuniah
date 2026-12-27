@@ -4,7 +4,7 @@
 //   yonetim.php?y=Klasör     → klasör içeriği; yükle, klasör aç, yeniden adlandır, taşı, çöpe at
 //   yonetim.php?q=kelime     → bütün arşivde dosya/klasör adı araması
 //   yonetim.php?cop=1        → çöp kutusu (geri al / kalıcı sil)
-//   yonetim.php?sifre=1      → ortak asistan ve admin şifresi (yalnızca admin)
+//   yonetim.php?sifre=1      → admin şifresi (yalnızca admin)
 // Dosyalar egitim/arsiv/ altında, yalnızca sunucuda durur (depoya girmez; FTP yüklemesi bunlara dokunmaz).
 // Diğer sayfalar klasör adlarını okur (kutuphane.php, videolar.php, oryantasyon.php): bu klasörlerin adı buradan değişmez.
 require __DIR__ . '/ortak.php';
@@ -145,16 +145,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         git($ust, @rename($cp, "$up/$ad") ? "Geri alındı: $ad" : 'Geri alınamadı.');
     }
     if ($is === 'sifre') {
-        if (!ana_yonetici()) git($rel, 'Ortak asistan ve ana yönetici şifresini yalnızca admin değiştirebilir.');
+        if (!ana_yonetici()) git($rel, 'Admin şifresini yalnızca admin değiştirebilir.');
         $yon = hesap_oku(YONETICI_CFG);
-        $hangi = ($_POST['hangi'] ?? '') === 'yonetici' ? YONETICI_CFG : ASISTAN_CFG;
+        $hangi = YONETICI_CFG;   // ortak asistan hesabı kaldırıldı; burada yalnızca admin şifresi değişir
         $yeni = $_POST['s'] ?? '';
         if (!password_verify($_POST['m'] ?? '', $yon['hash'])) { sleep(1); git('', 'Mevcut yönetici şifresi hatalı.', '&sifre=1'); }
         if (strlen($yeni) < 8 || $yeni !== ($_POST['s2'] ?? '')) git('', 'Yeni şifre en az 8 karakter olmalı ve iki kez aynı yazılmalı.', '&sifre=1');
         $h = hesap_oku($hangi);
         $ok = hesap_yaz($hangi, $h['kullanici'], $yeni);
         if ($ok) kalici_yenile();     // değişen kendi hesabıysa bu cihazın kalıcı girişi yeni şifreye göre yenilenir
-        git('', $ok ? 'Şifre değişti (' . ($hangi === YONETICI_CFG ? 'yönetici' : 'ortak asistan') . ' hesabı).' : 'Şifre kaydedilemedi.', '&sifre=1');
+        git('', $ok ? 'Admin şifresi değişti.' : 'Şifre kaydedilemedi.', '&sifre=1');
     }
     git($rel, 'Bilinmeyen işlem.');
 }
@@ -168,12 +168,11 @@ $geriYonetim = '<p><a class="chip" href="yonetim.php">‹ Dosya yönetimi</a></p
 
 // Şifre görünümü (yalnızca admin): dosyalarla ilgisi olmadığı için ayrı sayfada
 if (isset($_GET['sifre'])) {
-    if (!ana_yonetici()) dur(403, 'Ortak asistan ve admin şifresini yalnızca admin değiştirebilir.');
-    sayfa('Ortak şifreler', '
-  <div class="page-head"><div class="eyebrow"><a href="./">Eğitim</a> › <a href="yonetim.php">Dosya yönetimi</a> › Şifreler</div><h1>Ortak asistan ve admin şifresi</h1>
-  <p class="lede">Ortak asistan hesabını birçok kişi kullanır; şifresi değişince herkes yeni şifreyle girer. Kendi adına açılmış hesapların şifresi <a href="hesaplar.php">Hesaplar</a> sayfasından sıfırlanır.</p></div>' . $kutu . '
+    if (!ana_yonetici()) dur(403, 'Admin şifresini yalnızca admin değiştirebilir.');
+    sayfa('Admin şifresi', '
+  <div class="page-head"><div class="eyebrow"><a href="./">Eğitim</a> › <a href="yonetim.php">Dosya yönetimi</a> › Admin şifresi</div><h1>Admin şifresi</h1>
+  <p class="lede">Herkes kendi adına açılmış hesapla girer; ortak asistan hesabı yoktur. Kişilerin şifresi <a href="hesaplar.php">Hesaplar</a> sayfasından sıfırlanır.</p></div>' . $kutu . '
   <form method="post" class="sifre">' . $gizli . '<input type="hidden" name="is" value="sifre">
-    <label>Hesap <select name="hangi"><option value="asistan">Ortak asistan hesabı</option><option value="yonetici">Ana yönetici (admin) hesabı</option></select></label>
     <label>Mevcut admin şifresi <input type="password" name="m" autocomplete="current-password" required></label>
     <label>Yeni şifre (en az 8 karakter) <input type="password" name="s" autocomplete="new-password" required></label>
     <label>Yeni şifre (tekrar) <input type="password" name="s2" autocomplete="new-password" required></label>
@@ -273,7 +272,7 @@ $yan = '<aside class="yn-yan">'
     . '<form class="yn-kart" method="post">' . $gizli . '<b>Yeni klasör</b><small>' . e(klasor_etiketi($rel)) . ' içinde</small><input name="ad" placeholder="Klasör adı" required><button class="chip" name="is" value="klasor">Oluştur</button></form>'
     . '<nav class="yn-kart yn-baglanti"><a href="?cop=1">Çöp kutusu' . ($copSayi ? ' (' . $copSayi . ')' : '') . '</a>'
     . (hesap_yonetim_yetkisi() ? '<a href="hesaplar.php">Hesaplar ve yetkiler</a>' : '')
-    . (ana_yonetici() ? '<a href="?sifre=1">Ortak asistan ve admin şifresi</a>' : '')
+    . (ana_yonetici() ? '<a href="?sifre=1">Admin şifresi</a>' : '')
     . '<a href="./">‹ Eğitim</a></nav></aside>';
 
 $q = trim((string)($_GET['q'] ?? ''));

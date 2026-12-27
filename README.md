@@ -209,7 +209,7 @@ yürürlükteki (üstü çizili olmayan) metinden hazırlanmıştır.
 
 Tıpta ve Diş Hekimliğinde Uzmanlık Eğitimi Yönetmeliği Md. 17/2-d, 19, 20, 21 özetine göre tez süreleri. Hukuki yorum değildir; resmî metinle teyit edilmeli (13.9.2025 değişikliği tez maddesi için henüz kontrol edilmedi).
 
-- **Kim görür:** asistan kendi tezini, hoca yalnız danışmanı olduğu asistanları, admin hepsini. Başasistan, puantaj sorumlusu ve ortak hesap göremez. Yetki kontrolü `tz_erisim()` (`tez-motor.php`).
+- **Kim görür:** asistan kendi tezini, hoca yalnız danışmanı olduğu asistanları, admin hepsini. Başasistan ve puantaj sorumlusu göremez. Yetki kontrolü `tz_erisim()` (`tez-motor.php`).
 - **Danışman:** hoca hesaplarından seçilir (en çok 3). Asistan yalnız ilk seçimi yapar; sonraki değişiklik admin'indir (Md. 19/3).
 - **Süreler** (`tz_hesapla()`): puantajdaki asistan başlangıç tarihi + `TZ_EGITIM_AY` (36). Konu ve danışman: ilk yarı (18. ay) bitmeden; danışman izlemi: son izlemden (yoksa atanma tarihinden) 3 ay sonra, danışman tarih + kısa not girer; teslim: eğitim bitiminden 3 ay önce; jüri incelemesi: tesliminden 1 ay; düzeltme: sonuç tarihinden 6 ay (ya da elle girilen son tarih). "Yaklaşıyor" eşikleri `tez-motor.php` başındaki `TZ_UYARI_*` sabitleridir.
 - **Veri:** `egitim/.httez.php` (sunucuda, depoda yok, 0600; asistan `id`'sine bağlı). Puantaj ve hesap dosyalarına yazılmaz; puantaj yalnız okunur. Her alan değişikliği kayıtta günlüğe yazılır. Tez sonucu (kabul/düzeltme/ret) ve sonuç tarihini yalnız danışman ve admin girer; asistan görür, değiştiremez.
@@ -220,7 +220,7 @@ Tıpta ve Diş Hekimliğinde Uzmanlık Eğitimi Yönetmeliği Md. 17/2-d, 19, 20
 ## Şifre değiştirme (`egitim/sifre.php`)
 
 - Giriş yapan kişi kendi hesabının şifresini değiştirir: mevcut şifre + yeni şifre (iki kez; 8–72 karakter, mevcut şifreden ve kullanıcı adından farklı). Eğitim sayfasındaki "Şifre değiştir" kutusundan açılır.
-- Kişiye özgü hesaplar içindir: panelden açılan ek asistan ve ek yönetici hesapları ile ana yönetici. Ortak asistan hesabının (`.htsifre.php`) şifresi buradan değişmez; onu yönetici `yonetim.php`'deki "Şifre değiştir" ile değiştirir.
+- Kişiye özgü hesaplar içindir: panelden açılan ek asistan ve ek yönetici hesapları ile ana yönetici. Ortak asistan hesabı 2026-12'de kaldırıldı: herkes kendi adına açılmış hesapla girer. Sunucuda kalan eski `.htsifre.php` dosyası hiçbir yerde okunmaz; açık ortak oturumlar `oturum_tazele()` ile kapanır. `kurulum.php` yalnızca admin hesabı (`.htyonetici.php`) yokken açılır.
 - Kimin girdiği oturumda tutulur (`index.php`: `kullanici`, `ek`). Bu özellik gelmeden önce açılmış oturumlarda bilgi yoktur; sayfa bir kez çıkış yapıp yeniden girmeyi ister.
 - Beş yanlış mevcut şifre denemesinde oturum kapanır. Şifre değişince o hesabın başka cihazlardaki açık oturumları kendiliğinden kapanmaz (oturum süresi dolunca biter).
 

@@ -1,7 +1,7 @@
 <?php
 // Eğitim bölümü ortak işlevleri: oturum, roller, güvenli yol, sayfa çerçevesi.
 // Hesaplar yalnızca sunucuda durur (depoda yok):
-//   .htsifre.php       → ortak asistan hesabı (görüntüle/indir)
+//   .htsifre.php       → eski ortak asistan hesabı; 2026-12'de kaldırıldı, kod artık okumaz (giriş, oturum ve kurulumda yok sayılır)
 //   .htasistanlar.php  → bireysel asistan ve puantaj sorumlusu hesapları
 //   .htyonetici.php    → ana yönetici hesabı (site sahibi / admin)
 //   .htyoneticiler.php → başasistan ve hoca (öğretim üyesi) hesapları
@@ -104,7 +104,7 @@ function kullanici_bul($aranan) {
     if ($aranan === '') return null;
     foreach ([
         ['dosya' => YONETICI_CFG, 'rol' => 'yonetici', 'yetki' => 'admin', 'ana' => true],
-        ['dosya' => ASISTAN_CFG,  'rol' => 'asistan',  'yetki' => 'ortak', 'ana' => false],
+        // Ortak asistan hesabı (ASISTAN_CFG) bilerek yok: herkes kendi adına açılmış hesapla girer.
     ] as $t) {
         $c = hesap_oku($t['dosya']);
         if ($c && !empty($c['kullanici']) && strcasecmp($c['kullanici'], $aranan) === 0) {
@@ -253,6 +253,8 @@ function kalici_dene() {
 function oturum_tazele() {
     if (empty($_SESSION['ok'])) return;
     $ad = $_SESSION['kullanici'] ?? '';
+    // Eski ortak asistan oturumları (kişiye özgü olmayan, admin olmayan) kapanır; aynı adla açılmış bir kişisel hesaba da dönüşmez.
+    if (empty($_SESSION['ek']) && hesap_yetki() !== 'admin') { oturum_kapat(); return; }
     if (!is_string($ad) || $ad === '') return;
     $h = kullanici_bul($ad);
     if (!$h) { oturum_kapat(); return; }

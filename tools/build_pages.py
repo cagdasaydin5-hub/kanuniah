@@ -366,7 +366,7 @@ for name, html in PAGES.items():
 
 
 # Şifreli eğitim bölümü (egitim/): PHP oturum girişi. index.php giriş yoksa giris.html, varsa icerik.html verir.
-# Kullanıcı adı ve şifre özeti yalnızca sunucuda (egitim/.htsifre.php, kurulum.php ile oluşur); depoda yoktur.
+# Hesaplar ve şifre özetleri yalnızca sunucuda (egitim/.ht*.php; admin hesabı kurulum.php ile oluşur); depoda yoktur.
 import re
 def alt_klasor(html):
     html = re.sub(r'(href|src)="(?!https?:|#|/|\.\./|mailto:)([^"]*)"',
