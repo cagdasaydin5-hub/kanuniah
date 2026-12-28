@@ -4,7 +4,7 @@
 //   calisma.php?indir=1   → son yüklenen özgün Excel
 //   POST is=yukle         → yönetici aylık Excel yükler; yeni dosyanın tarihleri eskilerin yerine geçer, diğer günler korunur
 // Veri depoda değil, sunucuda durur (egitim/arsiv/.calisma.json ve .calisma.xlsx).
-// Adlar, akademik programdaki yazımla eşleştirilir (iki sayfada aynı kişi seçimi geçerli olsun diye).
+// Adlar, asistan listesi ve akademik programdaki yazımla eşleştirilir (iki sayfada aynı kişi seçimi geçerli olsun diye).
 require __DIR__ . '/ortak.php';
 require __DIR__ . '/calisma-oku.php';
 giris_sart();
@@ -52,8 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici' && ($_POST['is
 $d = is_file(CL_JSON) ? json_decode(file_get_contents(CL_JSON), true) : null;
 $gun = $d['guncelleme'] ?? 0;
 if ($d) {
-    // Akademik programdaki adlarla eşleştir
-    $bilinen = [];
+    // Asistan listesindeki ve akademik programdaki adlarla eşleştir (aynı kişide akademik programın yazımı geçerli)
+    require_once __DIR__ . '/puantaj-motor.php';
+    $bilinen = array_map(function ($a) { return cl_asistan_ad($a['ad']); }, pt_oku()['asistanlar'] ?? []);
     $ak = is_file(CL_AK_JSON) ? json_decode(file_get_contents(CL_AK_JSON), true) : null;
     foreach ($ak['haftalar'] ?? [] as $h) {
         foreach ($h['seminer'] as $s) if ($s['ad'] !== '') $bilinen[] = $s['ad'];

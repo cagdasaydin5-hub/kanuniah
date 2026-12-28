@@ -97,6 +97,8 @@ function cl_ad_bicim($s) {
     foreach ($w as $i => $x) $out[] = $i < $n ? (preg_match('/^\p{L}\.?$/u', $x) ? tr_ust(rtrim($x, '.')) . '.' : tr_bas($x)) : tr_ust($x);
     return implode(' ', $out);
 }
+// Asistan listesindeki ad ("Ayşe Nur Deneme") sayfadaki yazıma: adlar olduğu gibi, son kelime (soyad) büyük harf.
+function cl_asistan_ad($ad) { return preg_replace_callback('/\S+$/u', function ($m) { return tr_ust($m[0]); }, ak_bosluk($ad)); }
 function cl_ad_eslestir($bilinen) {
     $harita = [];
     foreach ($bilinen as $a) $harita[ad_kat($a)] = $a;
