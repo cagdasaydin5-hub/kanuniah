@@ -1440,7 +1440,7 @@
    },
    "konu": [],
    "not": null,
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "izahed-2027",
@@ -1465,7 +1465,7 @@
    },
    "konu": [],
    "not": null,
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "tahud-ulusal-2027",
@@ -1490,7 +1490,7 @@
    },
    "konu": [],
    "not": "Önemli tarihler sitede görsel olarak yayımlanmış; metin olarak doğrulanınca eklenecek.",
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "egekon-2027",
@@ -1517,7 +1517,7 @@
     "acil tıp"
    ],
    "not": "Acil tıp özel oturumlarıyla. Kayıt 15.000 TL + KDV.",
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "dogu-karadeniz-5-2027",
@@ -1542,7 +1542,7 @@
    },
    "konu": [],
    "not": "Tema: Ömür boyu sağlık için bir reçete. Kayıt açık; 30 Ekim 2026'ya kadar önceki kongre fiyatları geçerli.",
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "karadeniz-6",
@@ -1707,7 +1707,7 @@
    },
    "konu": [],
    "not": "Resmi sitede yalnızca tarih açıklandı; yer, kayıt ve bildiri bölümleri hazırlanıyor. Bilimsel sekretarya TAHEV.",
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "guney-2027",
@@ -1732,7 +1732,7 @@
    },
    "konu": [],
    "not": "Bildiri kabul bildirimleri 4 Nisan 2027'ye kadar. 17 Ocak 2027'ye kadar iptalde %50 iade. İZAHED 2027 ile aynı tarihlerde.",
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "ankakon-2027",
@@ -1757,7 +1757,7 @@
    },
    "konu": [],
    "not": null,
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "asm30-mikrobiyom-2026",
@@ -1870,6 +1870,37 @@
    "dogrulama": "2026-12-13"
   },
   {
+   "id": "samsun-evde-saglik-3-2027",
+   "ad": "Samsun 3. Evde Sağlık Hizmetleri Sempozyumu",
+   "tur": "sempozyum",
+   "duzey": 4,
+   "kapsam": "bolgesel",
+   "baslangic": "2027-01-12",
+   "bitis": "2027-01-12",
+   "saat": null,
+   "sehir": "Samsun",
+   "yer": "Ramada Otel Samsun",
+   "bicim": "yuz-yuze",
+   "duzenleyen": "Samsun İl Sağlık Müdürlüğü, TAHUD Samsun Şubesi ve Samsun Üniversitesi Tıp Fakültesi Aile Hekimliği Anabilim Dalı",
+   "ucret": "ucretsiz",
+   "url": "https://tahud.org.tr/haber/samsun-3-evde-saglik-hizmetleri-sempozyumu-12-ocak-2027",
+   "kaynak": null,
+   "tarihler": {
+    "bildiri": null,
+    "erken_kayit": null,
+    "burs": null
+   },
+   "konu": [
+    "evde sağlık",
+    "malnütrisyon",
+    "disfaji",
+    "sarkopeni",
+    "PEG bakımı"
+   ],
+   "not": "Yalnız hekimlere açık; kontenjan sınırlı, evde sağlıkta çalışan hekimlere öncelik verilir. Kayıt bilgisi TAHUD duyurusunda.",
+   "dogrulama": "2026-12-28"
+  },
+  {
    "id": "asm30-serviks-hpv-2027",
    "ad": "ASM'de 30 Dakika: Kanseri Aşmak – Serviks Kanseri ve HPV'de Birinci Basamağın Yeri",
    "tur": "webinar",
@@ -1895,7 +1926,7 @@
     "HPV"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir.",
-   "dogrulama": "2026-12-13"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "asm30-engelliler-gunu-2026",
@@ -2005,7 +2036,7 @@
     "araştırma"
    ],
    "not": "Çevrimiçi. Kayıt ücreti ve bilimsel program derneğin sitesindeki etkinlik sayfasında (üye girişiyle); tutar ve son tarihler açık sayfada yer almıyor.",
-   "dogrulama": "2026-12-13"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "asm30-usye-semptomatik-2027",
@@ -2032,7 +2063,7 @@
     "üst solunum yolu enfeksiyonu"
    ],
    "not": "Canlı izleme ve kayda erişim için site üyeliği gerekir (yalnızca hekimler).",
-   "dogrulama": "2026-12-13"
+   "dogrulama": "2026-12-28"
   },
   {
    "id": "ahekon-2027",
@@ -2057,7 +2088,7 @@
    },
    "konu": [],
    "not": "Kayıt ve konaklama ücretleri henüz yayımlanmadı. Erken kayıt tarihi önemli tarihler sayfasında 5 Haziran 2027; kayıt sayfasında ise \"yakında duyurulacak\" yazıyor.",
-   "dogrulama": "2026-12-06"
+   "dogrulama": "2026-12-28"
   }
  ]
 }

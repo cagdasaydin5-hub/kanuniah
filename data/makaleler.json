@@ -4,6 +4,130 @@
  },
  "issues": [
   {
+   "id": "2026-12-27",
+   "title": "Hafta 52",
+   "range": "21 – 27 Aralık 2026",
+   "date": "2026-12-27",
+   "items": [
+    {
+     "id": "hpv-9v-2-doz-3-doz-rkc",
+     "pmid": "43231485",
+     "doi": "10.1001/jamanetworkopen.2026.50249",
+     "journal": "JAMA Netw Open",
+     "date": "2026-12-23",
+     "title_en": "Immunogenicity of 2 vs 3 Human Papillomavirus Vaccine Doses Among Young Females: A Randomized Clinical Trial.",
+     "title": "15–26 yaş kadınlarda 9 değerlikli HPV aşısının 2 dozu, antikor yanıtında 3 dozdan geri kalmıyor",
+     "design": "Tek kör eşdeğerlik (non-inferiority) RKÇ · ABD, tek sağlık sistemi · 15–26 yaş kadın · n=438",
+     "tags": [
+      "HPV",
+      "aşı",
+      "ergen",
+      "serviks kanseri"
+     ],
+     "score": {
+      "kanit": 2,
+      "poem": 0,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Bilgi + dikkat",
+     "what": "Katılımcılar 0 ve 6. ayda 2 doz ya da 0, 2 ve 6. ayda 3 doz 9 değerlikli HPV aşısına randomize edildi. Son dozdan 6 ay sonra serokonversiyon oranı 2 dozda 3 dozdan geri kalmadı (en büyük fark HPV 18 için −0,82 yüzde puanı; %95 GA −4,92 ile 3,29). Antikor düzeyleri 9 tipin 8'inde eşdeğerlik ölçütünü karşıladı; yalnız HPV 45'te 2 doz grubunun ortalama antikor düzeyi belirgin düşük kaldı (oran 0,64; %95 GA 0,48–0,84).",
+     "practice": "15 yaşından sonra aşıya başlayan genç kadınlarda da 2 dozun yeterli bağışıklık yanıtı oluşturabileceğini düşündürüyor; bugün bu yaş grubunda genellikle 3 doz önerilir. Sonuç antikor düzeyine dayandığı için önerileri tek başına değiştirmez; doz sayısı için Sağlık Bakanlığı aşı takvimi ve üretici önerileri esas alınır.",
+     "limits": "Sonuç ölçütü enfeksiyon ya da lezyon değil, antikor yanıtı; korunma için gereken antikor eşiği bilinmiyor. İzlem son dozdan sonra yalnız 6 ay. Tek merkezde, büyük çoğunluğu ilişkisi olmayan kadınlarda yapıldı; erkekler ve bağışıklığı baskılanmış kişiler dahil değil.",
+     "rel": [
+      "asi-takvimi",
+      "kanser-tarama"
+     ]
+    },
+    {
+     "id": "genc-eriskin-statin-hongkong",
+     "pmid": "43222715",
+     "doi": "10.7326/ANNALS-26-00190",
+     "journal": "Ann Intern Med",
+     "date": "2026-12-22",
+     "title_en": "Evaluating the Effectiveness and Safety of Statin Therapy in a Young Population Aged 18 to 39 Years at High Cardiovascular Risk: A Sequential Target Trial Emulation Study.",
+     "title": "18–39 yaşta yüksek kardiyovasküler riskli kişilerde düzenli statin kullanımı 5 yılda daha az kalp-damar olayıyla ilişkili",
+     "design": "Gözlemsel, hedef deneme taklidi (target trial emulation) · Hong Kong elektronik kayıtları · 18–39 yaş · 7.383 statin başlayan, 344.611 başlamayan",
+     "tags": [
+      "statin",
+      "primer korunma",
+      "genç erişkin",
+      "kardiyovasküler risk"
+     ],
+     "score": {
+      "kanit": 1,
+      "poem": 1,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Mevcut yaklaşımı destekler",
+     "what": "Birinci basamak kayıtlarıyla yapılan çalışmada, yüksek riskli genç erişkinlerde statini sürekli kullananlarda 5 yıllık aterosklerotik kalp-damar olayı (inme, miyokard enfarktüsü, kalp yetersizliği) riski kullanmayanlara göre 0,52 yüzde puanı düşüktü (RR 0,74; %95 GA 0,51–0,97). Tüm nedenlere bağlı ölümdeki azalma anlamlı değildi (RR 0,75; 0,49–1,11). Miyopatide küçük ve anlamlı olmayan bir artış görüldü (RR 1,34; 0,90–2,14).",
+     "practice": "40 yaş altında randomize kanıt neredeyse yok; bu çalışma, ailesel hiperkolesterolemi, diyabet ya da çok yüksek LDL gibi nedenlerle yüksek riskli genç hastada statin başlamayı ve bırakmamayı destekliyor. Yararın ancak ilacı düzenli kullananlarda görüldüğü vurgulanmalı; mutlak fayda küçük olduğundan karar hastayla birlikte verilir.",
+     "limits": "Gözlemsel veri; ölçülemeyen karıştırıcılar sonucu etkileyebilir. Sonuç ilacı sürdürenlere göre (per protocol) hesaplandı. Tek bir Asya popülasyonu; 'yüksek risk' tanımı ülkemizdeki risk hesaplarıyla birebir aynı olmayabilir.",
+     "rel": [
+      "acc-aha-primer-korunma-2026",
+      "esc-lipid-2025"
+     ]
+    },
+    {
+     "id": "rsv-asi-etkinlik-iki-sezon",
+     "pmid": "43222711",
+     "doi": "10.7326/ANNALS-26-02683",
+     "journal": "Ann Intern Med",
+     "date": "2026-12-22",
+     "title_en": "Respiratory Syncytial Virus Vaccine Effectiveness Against Respiratory Syncytial Virus-Associated Emergency Department Encounters and Hospitalizations During Two Respiratory Syncytial Virus Seasons Among Adults Aged 60 Years and Older in the United States, October 2023 to March 2025: A Test-Negative Design Analysis.",
+     "title": "60 yaş üstünde tek doz RSV aşısı iki sezon boyunca hastaneye yatışı azaltıyor, ama koruma ikinci yılda düşüyor",
+     "design": "Test-negatif vaka-kontrol · ABD, 8 eyalette 6 merkez (CDC VISION ağı) · ≥60 yaş · 101.671 acil başvurusu ve 83.760 yatış",
+     "tags": [
+      "RSV",
+      "aşı",
+      "yaşlı",
+      "erişkin aşılama"
+     ],
+     "score": {
+      "kanit": 1,
+      "poem": 1,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Danışmanlığı destekler",
+     "what": "İki RSV sezonunda (2023–2025) aşının RSV'ye bağlı acil başvurusuna karşı etkinliği %60, hastaneye yatışa karşı %61, yoğun bakım gerektiren ağır hastalığa karşı %70 bulundu. Etkinlik aşıdan sonra zaman geçtikçe azaldı: aşıdan 1 yıldan uzun süre sonra yatışa karşı koruma %42'ye indi (%95 GA %31–52). Aşıdan sonraki ilk birkaç ayda (2024–25 sezonu) yatışa karşı etkinlik %81'di.",
+     "practice": "Yaşlı ve kronik hastalığı olan kişilere RSV aşısını önerirken ilk sezon için güçlü, ikinci sezon için orta düzeyde koruma beklenebileceğini söylemek için dayanak. Tekrar dozun zamanı henüz belli değil. Türkiye'de erişkin RSV aşısı için EKMUD önerileri ve aşının ruhsat koşulları geçerlidir.",
+     "limits": "Gözlemsel çalışma; aşı olanlar sağlığına daha çok dikkat eden kişiler olabilir. Kayıt eksikleri yanlış sınıflandırmaya yol açabilir. Yalnız sağlık hizmetine başvuranlar incelendi; hafif hastalığa karşı koruma ölçülmedi.",
+     "rel": [
+      "ekmud-eriskin-asi-2025"
+     ]
+    },
+    {
+     "id": "opioid-recete-ehr-uyari-kume-rkc",
+     "pmid": "43222218",
+     "doi": "10.1001/jamainternmed.2026.6587",
+     "journal": "JAMA Intern Med",
+     "date": "2026-12-21",
+     "title_en": "Personalized Risk Communication, Precommitments, and Accountability in Opioid Prescribing: A Cluster Randomized Clinical Trial.",
+     "title": "Reçete ekranında opioid geçmişini gösteren ve gerekçe isteyen uyarılar, birinci basamakta opioid reçetesini azaltıyor",
+     "design": "Küme randomize RKÇ · ABD (Kaliforniya, Illinois) · 86 birinci basamak kliniği, 493 hekim, 27.704 hasta · 18 ay + 6 ay izlem",
+     "tags": [
+      "opioid",
+      "akılcı ilaç",
+      "reçete",
+      "kronik ağrı"
+     ],
+     "score": {
+      "kanit": 3,
+      "poem": 0,
+      "bb": 2,
+      "etki": 1
+     },
+     "effect": "Ekip çalışmasına fikir verir",
+     "what": "Müdahale kliniklerinde elektronik kayıt, opioid yazılırken hastanın opioid geçmişini gösterdi, gerekçe yazmayı ve doz azaltma taahhüdünü istedi; kontrol klinikleri yalnız rehber eğitimi aldı. Opioid kullanmamış ya da yakın zamanda kullanmış hastalarda hekim başına haftalık dozun morfin eşdeğeri yaklaşık 11 mg azaldı (haftada 2 hidrokodon tabletine denk); uzun süreli yüksek doz kullananlarda azalma haftada yaklaşık 58 mg oldu. Etki, uyarılar kalktıktan sonraki 6 ayda da sürdü.",
+     "practice": "Reçete anında hastanın geçmişini göstermek ve kısa bir gerekçe istemek gibi basit davranışsal düzenlemeler, eğitimden daha fazla etki gösterebiliyor. Kendi reçete alışkanlığımızı ve ağrı hastalarında opioid dışı seçenekleri gözden geçirmek için fikir verir.",
+     "limits": "Sonuç ölçütü reçete edilen doz; ağrı kontrolü, aşırı doz ya da hasta memnuniyeti gibi hasta sonuçları ölçülmedi. ABD'deki opioid reçeteleme düzeyi Türkiye'den çok farklı; mutlak etki küçük.",
+     "rel": []
+    }
+   ]
+  },
+  {
    "id": "2026-12-20",
    "title": "Hafta 51",
    "range": "14 – 20 Aralık 2026",
