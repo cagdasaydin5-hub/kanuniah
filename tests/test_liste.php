@@ -118,4 +118,11 @@ assert_true($hata === null && $kb2['baslangic'] === '2026-09-01' && ($kb2['basla
 assert_true(li_tarih_coz('5.1.2026') === '2026-01-05' && li_tarih_coz('2026-01-05') === '2026-01-05' && li_tarih_coz('32.01.2026') === '', 'Tarih biçimleri');
 $sf = li_gecici_sifre(); assert_true(strlen($sf) === 8 && preg_match('/^[a-zA-Z2-9]+$/', $sf) && !preg_match('/[0O1lI]/', $sf), 'Geçici şifre okunaklı karakterlerden');
 assert_true(li_gecici_sifre() !== li_gecici_sifre(), 'Geçici şifreler her seferinde farklı');
+// Çalışma listesi adları: asistan listesindeki iki adlı kişinin ikinci adı büyük harfe dönmez
+require_once $egitim . '/calisma-oku.php';
+assert_true(cl_asistan_ad('Ayşe Nur Deneme') === 'Ayşe Nur DENEME', 'Asistan adı: son kelime soyad');
+$esle = cl_ad_eslestir([cl_asistan_ad('Ayşe Nur Deneme'), cl_asistan_ad('Can Örnek'), 'Can ÖRNEK']);
+assert_true($esle('AYŞE NUR DENEME') === 'Ayşe Nur DENEME', 'İkinci ad büyük harfe dönmez');
+assert_true($esle('CAN ÖRNEK') === 'Can ÖRNEK' && $esle('YOK KİŞİ') === 'Yok KİŞİ', 'Eşleşme ve eşleşmeyen ad');
+
 echo "Asistan listesi testleri geçti.\n";
