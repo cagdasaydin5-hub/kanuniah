@@ -24,6 +24,14 @@ if (isset($_GET['indir'])) {
 }
 
 $mesaj = ''; $uyari = []; $ul = '';
+// WhatsApp hatırlatmalarında kişinin hitap adını kaydeder (ör. "Huriye Sena Şengül" → "Sena"). JSON döner.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['is'] ?? '') === 'hitap') {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!asistan_listesi_yetkisi() || !hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['t'] ?? ''))) { http_response_code(403); echo '{"ok":false}'; exit; }
+    require_once __DIR__ . '/whatsapp-motor.php';
+    echo json_encode(['ok' => wa_hitap_kaydet((string)($_POST['ad'] ?? ''), (string)($_POST['hitap'] ?? ''))]);
+    exit;
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici' && ($_POST['is'] ?? '') === 'yukle') {
     csrf_dogrula();
     $f = $_FILES['f'] ?? null;
@@ -74,7 +82,7 @@ if (asistan_listesi_yetkisi() && $veri !== 'null') {
     require_once __DIR__ . '/liste-motor.php';
     require_once __DIR__ . '/whatsapp-motor.php';
     $waKisi = array_map(function ($s) { return [$s[0], $s[2]]; }, li_satirlar(pt_oku(), null, false, tum_ek_hesaplar()));
-    $wa = wa_bolum(wa_liste(json_decode($veri, true), $waKisi, date('Y-m-d')));
+    $wa = wa_bolum(wa_liste(json_decode($veri, true), $waKisi, date('Y-m-d'), 4, wa_hitaplar()), csrf());
 }
 $kutu = $mesaj ? '<div class="callout" role="status"><p>' . e($mesaj) . '</p>' . $ul . '</div>' : '';
 
