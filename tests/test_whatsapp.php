@@ -1,0 +1,51 @@
+<?php
+// Akademik program › WhatsApp hatırlatmaları: eşleşme, numara biçimi, mesaj ve yetki. Yalnızca sentetik veri.
+define('PT_TEST_MOD', true);
+$_SERVER['SCRIPT_FILENAME'] = __FILE__;
+$egitim = dirname(__DIR__) . '/egitim';
+require $egitim . '/ortak.php';
+require $egitim . '/puantaj-motor.php';
+require $egitim . '/liste-motor.php';
+require $egitim . '/whatsapp-motor.php';
+function assert_true($c, $m) { if (!$c) { fwrite(STDERR, "FAIL: $m\n"); exit(1); } }
+
+assert_true(wa_numara('0532 123 45 67') === '905321234567', 'Numara 90 ile başlar');
+assert_true(wa_numara('+90 532 123 45 67') === '905321234567', '+90 biçimi');
+assert_true(wa_numara('123') === '', 'Geçersiz numara boş');
+
+$kisi = [['Ayşe Deneme', '0532 123 45 67'], ['Burak Deneme', ''], ['Ceren Ak Yılmaz', '0533 000 11 22'], ['Ali Veli', '0544 111 22 33'], ['Ali Veli Can', '0555 111 22 33']];
+assert_true(wa_telefon_bul('Ayşe Deneme', $kisi) === ['05321234567', ''], 'Tam ad eşleşir');
+assert_true(wa_telefon_bul('AYŞE DENEME', $kisi)[0] === '05321234567', 'Büyük harf eşleşir');
+assert_true(wa_telefon_bul('Ceren Yılmaz', $kisi)[0] === '05330001122', 'İkinci ad olmadan eşleşir');
+assert_true(wa_telefon_bul('Burak Deneme', $kisi) === ['', 'telsiz'], 'Telefonsuz kişi');
+assert_true(wa_telefon_bul('Zeynep Yok', $kisi) === ['', 'yok'], 'Bulunamayan kişi');
+assert_true(wa_telefon_bul('Ali Veli', $kisi) === ['', 'coklu'], 'Birden çok numara: gönderilmez');
+
+$program = ['saat' => '08:30-10:00', 'unvan' => ['Hoca Bir' => 'Doç. Dr.'], 'haftalar' => [
+    ['tarih' => '2027-01-05', 'seminer' => [['ad' => 'Ayşe Deneme', 'konu' => 'Diyabet & tiroid']], 'makale' => ['Burak Deneme'], 'olgu' => ['Zeynep Yok'], 'danisman' => 'Hoca Bir'],
+    ['tarih' => '2026-12-01', 'seminer' => [], 'makale' => ['Ayşe Deneme'], 'olgu' => [], 'danisman' => ''],
+    ['tarih' => '2027-01-12', 'seminer' => [], 'makale' => [], 'olgu' => [], 'danisman' => ''],
+]];
+usort($program['haftalar'], fn($a, $b) => strcmp($a['tarih'], $b['tarih']));
+$l = wa_liste($program, $kisi, '2026-12-20', 4);
+assert_true(count($l) === 2 && $l[0]['tarih'] === '2027-01-05', 'Geçmiş toplantılar listede yok');
+$k = $l[0]['kisiler'];
+assert_true(count($k) === 3 && $k[0]['tur'] === 'seminer' && $k[0]['link'] !== '' && $k[1]['link'] === '' && $k[2]['neden'] === 'yok', 'Kişiler ve eksik telefon nedenleri');
+assert_true(strpos($k[0]['link'], 'https://wa.me/905321234567?text=') === 0, 'wa.me bağlantısı');
+$m = rawurldecode(substr($k[0]['link'], strpos($k[0]['link'], '=') + 1));
+foreach (['Merhaba Ayşe Deneme', '5 Ocak 2027 Salı', '"Diyabet & tiroid"', 'Süre: 25 dk', 'Toplantı saati: 08:30', 'Danışman: Doç. Dr. Hoca Bir', '22 Aralık 2026 tarihine kadar', '29 Aralık 2026'] as $p)
+    assert_true(strpos($m, $p) !== false, "Mesajda: $p");
+assert_true(strpos(rawurldecode($l[0]['grup']), 'Seminer: Ayşe Deneme – Diyabet & tiroid') !== false && strpos($l[0]['grup'], '0532') === false, 'Grup mesajı numarasız');
+// Süre geçtiyse iletişim satırı yok
+$m2 = wa_mesaj('X Y', 'olgu', '', '2027-01-05', '', '', '2026-12-30');
+assert_true(strpos($m2, 'iletişime') === false && strpos($m2, '29 Aralık') === false, 'Geçen son tarihler yazılmaz');
+
+$h = wa_bolum($l);
+assert_true(strpos($h, 'WhatsApp\'ta aç') !== false && strpos($h, 'profil formunu doldurmamış') !== false && strpos($h, '&amp;') !== false, 'HTML bölümü');
+assert_true(strpos($h, '<script>') !== false && strpos($h, 'Diyabet & tiroid') === false, 'Konu HTML içinde kaçışlı');
+
+// Yetki: akademik.php bölümü yalnızca telefon görebilenlere basar
+$sayfa = file_get_contents($egitim . '/akademik.php');
+assert_true(strpos($sayfa, "if (asistan_listesi_yetkisi() && \$veri !== 'null')") !== false, 'Bölüm yetki şartına bağlı');
+assert_true(strpos(file_get_contents($egitim . '/.htaccess'), 'whatsapp-motor') !== false, 'Motor doğrudan açılamaz');
+echo "OK test_whatsapp\n";
