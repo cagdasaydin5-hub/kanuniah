@@ -33,7 +33,7 @@ $k = $l[0]['kisiler'];
 assert_true(count($k) === 3 && $k[0]['tur'] === 'seminer' && $k[0]['link'] !== '' && $k[1]['link'] === '' && $k[2]['neden'] === 'yok', 'Kişiler ve eksik telefon nedenleri');
 assert_true(strpos($k[0]['link'], 'https://wa.me/905321234567?text=') === 0, 'wa.me bağlantısı');
 $m = rawurldecode(substr($k[0]['link'], strpos($k[0]['link'], '=') + 1));
-foreach (['Merhaba Ayşe Deneme', '5 Ocak 2027 Salı', '"Diyabet & tiroid"', 'Süre: 25 dk', 'Toplantı saati: 08:30', 'Danışman: Doç. Dr. Hoca Bir', '22 Aralık 2026 tarihine kadar', '29 Aralık 2026'] as $p)
+foreach (['Merhaba Ayşe Deneme', '5 Ocak 2027 Salı', '"Diyabet & tiroid"', 'Süre: 25 dk', 'Toplantı saati: 08:30', 'Danışman: Doç. Dr. Hoca Bir', '22 Aralık 2026 tarihine kadar', '29 Aralık 2026', 'siteye yükler misiniz', 'bana buradan da gönderebilirsiniz', 'Eğitim › Sunum ekle', 'https://kanuniah.tr/egitim/sunum-ekle.php?tur=Seminer&sunan=Ay%C5%9Fe%20Deneme&tarih=2027-01-05&baslik=Diyabet%20%26%20tiroid&danisman=Do%C3%A7.%20Dr.%20Hoca%20Bir', 'Kaydet'] as $p)
     assert_true(strpos($m, $p) !== false, "Mesajda: $p");
 assert_true(strpos(rawurldecode($l[0]['grup']), 'Seminer: Ayşe Deneme – Diyabet & tiroid') !== false && strpos($l[0]['grup'], '0532') === false, 'Grup mesajı numarasız');
 // Süre geçtiyse iletişim satırı yok
@@ -48,4 +48,11 @@ assert_true(strpos($h, '<script>') !== false && strpos($h, 'Diyabet & tiroid') =
 $sayfa = file_get_contents($egitim . '/akademik.php');
 assert_true(strpos($sayfa, "if (asistan_listesi_yetkisi() && \$veri !== 'null')") !== false, 'Bölüm yetki şartına bağlı');
 assert_true(strpos(file_get_contents($egitim . '/.htaccess'), 'whatsapp-motor') !== false, 'Motor doğrudan açılamaz');
+// Girişten sonra istenen sayfaya dönüş: yalnızca bu klasördeki .php sayfası, 30 dakika
+$_SERVER['REQUEST_METHOD'] = 'GET'; $_SERVER['SCRIPT_NAME'] = '/egitim/sunum-ekle.php'; $_SERVER['QUERY_STRING'] = 'tur=Seminer&sunan=A%20B';
+$_SESSION = []; giris_donus_kaydet(); assert_true(giris_donus_al() === 'sunum-ekle.php?tur=Seminer&sunan=A%20B', 'Dönüş adresi saklanır');
+assert_true(giris_donus_al() === '', 'Dönüş adresi bir kez kullanılır');
+$_SESSION['donus'] = ['u' => 'sunum-ekle.php', 't' => time() - 4000]; assert_true(giris_donus_al() === '', 'Eski dönüş adresi kullanılmaz');
+foreach (['https://kotu.example/x.php', '//kotu.example/a.php', '../anket/x.php', "a.php\r\nX: y"] as $u) { $_SESSION['donus'] = ['u' => $u, 't' => time()]; assert_true(giris_donus_al() === '', "Geçersiz dönüş reddedilir: $u"); }
+$_SERVER['REQUEST_METHOD'] = 'POST'; $_SESSION = []; giris_donus_kaydet(); assert_true(empty($_SESSION['donus']), 'POST saklanmaz');
 echo "OK test_whatsapp\n";

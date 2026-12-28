@@ -409,9 +409,27 @@ function profil_gerekli() {
     return true;
 }
 
+// Girişsiz açılan bir Eğitim sayfası (ör. WhatsApp'tan gelen hazır doldurulmuş "Sunum ekle" bağlantısı) girişten sonra açılır.
+// Yalnızca bu klasördeki bir .php sayfası, yalnızca GET, 30 dakika içinde; göreli adres olduğundan başka siteye yönlendirmez.
+function giris_donus_kaydet() {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
+    $s = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    if (!preg_match('/^[a-z0-9-]+\.php$/', $s) || $s === 'index.php') return;
+    $q = (string)($_SERVER['QUERY_STRING'] ?? '');
+    if (strlen($q) > 1500 || preg_match('/[\r\n]/', $q)) $q = '';
+    $_SESSION['donus'] = ['u' => $s . ($q !== '' ? '?' . $q : ''), 't' => time()];
+}
+function giris_donus_al() {
+    $d = $_SESSION['donus'] ?? null;
+    unset($_SESSION['donus']);
+    if (!is_array($d) || (time() - (int)($d['t'] ?? 0)) > 1800) return '';
+    $u = (string)($d['u'] ?? '');
+    return preg_match('/^[a-z0-9-]+\.php(\?[^\r\n]*)?$/', $u) && strpos($u, 'index.php') !== 0 ? $u : '';
+}
+
 function giris_sart($yonetici = false, $sifre_sayfasi = false, $profil_sayfasi = false) {
     $r = rol();
-    if (!$r) { header('Location: ./'); exit; }
+    if (!$r) { giris_donus_kaydet(); header('Location: ./'); exit; }
     if (!$sifre_sayfasi && sifre_degismeli()) { header('Location: sifre.php'); exit; }
     if (!$sifre_sayfasi && !$profil_sayfasi && profil_gerekli()) { header('Location: profil.php'); exit; }
     if (!$sifre_sayfasi && !$profil_sayfasi && ay_sorusu_gerekli()) { header('Location: ay-soru.php'); exit; }
