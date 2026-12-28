@@ -364,8 +364,9 @@ foreach ($hesaplar as $ad => $h) {
     }
 
     $satirlar .= '<tr>'
-        . '<td class="mono"><b>' . e($ad) . '</b></td>'
-        . '<td data-et="Ad Soyad">' . $isimHucre . '</td>'
+        . '<td class="mono hp-kul"><b>' . e($ad) . '</b></td>'
+        // Telefonda (kart görünümü) kullanıcı adı ilk hücre yerine burada, etiketiyle gösterilir
+        . '<td><span class="hp-kul-m"><small>Kullanıcı adı</small><b>' . e($ad) . '</b></span><small class="hp-kul-m hp-et">Ad Soyad</small>' . $isimHucre . '</td>'
         . '<td data-et="Yetki">' . $yetkiHucre . '</td>'
         . '<td>' . $durumEtiket . '</td>'
         . '<td class="pt-aksiyon" data-et="Şifre / işlem">' . $islemHucre . '</td>'
