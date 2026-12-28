@@ -36,7 +36,18 @@ function wa_telefon_bul($ad, $kisiler) {
     return $n === '' ? ['', 'telsiz'] : [$n, ''];
 }
 
-// Kişiye gidecek hazır mesaj.
+const WA_SITE = 'https://kanuniah.tr/egitim/';
+const WA_KUTUP_TUR = ['seminer' => 'Seminer', 'makale' => 'Makale Sunumu', 'olgu' => 'Olgu Sunumu'];
+
+// Sunum ekle formunu bu sunumun bilgileriyle dolu açan bağlantı (girişsizse önce giriş, sonra form açılır).
+function wa_ekle_link($ad, $tur, $konu, $tarih, $danisman) {
+    $p = ['tur' => WA_KUTUP_TUR[$tur], 'sunan' => $ad, 'tarih' => $tarih];
+    if ($konu !== '') $p['baslik'] = $konu;
+    if ($danisman !== '') $p['danisman'] = $danisman;
+    return WA_SITE . 'sunum-ekle.php?' . http_build_query($p, '', '&', PHP_QUERY_RFC3986);
+}
+
+// Kişiye gidecek hazır mesaj: sunumun türü ve adı, süre/saat/danışman, son tarihler, siteye yükleme adımları.
 function wa_mesaj($ad, $tur, $konu, $tarih, $danisman, $saat, $bugun) {
     $sat = ['Merhaba ' . $ad . ',', ''];
     $ne = ['seminer' => 'seminer sunumunuz', 'makale' => 'makale sunumunuz', 'olgu' => 'olgu sunumunuz'][$tur];
@@ -49,7 +60,14 @@ function wa_mesaj($ad, $tur, $konu, $tarih, $danisman, $saat, $bugun) {
     $bir = date('Y-m-d', strtotime($tarih . ' -7 days'));
     if ($iki >= $bugun) $sat[] = 'Danışman hocanızla en geç ' . wa_tarih($iki, false) . ' tarihine kadar iletişime geçmeniz, sunumun ' . wa_tarih($bir, false) . ' tarihinde hazır olması gerekiyor.';
     elseif ($bir >= $bugun) $sat[] = 'Sunumun ' . wa_tarih($bir, false) . ' tarihinde hazır olması gerekiyor.';
-    $sat[] = 'Sunumdan sonra dosyanızı kanuniah.tr Eğitim › Sunum ekle sayfasından kütüphaneye ekleyebilirsiniz.';
+    $sat[] = '';
+    $sat[] = 'Sunumunuzu siteye yükler misiniz? Yükleyemezseniz dosyayı bana buradan da gönderebilirsiniz.';
+    $sat[] = 'Siteye yüklemek için:';
+    $sat[] = '1. Şu bağlantıyı açın, kendi hesabınızla giriş yapın (bilgiler hazır doldurulmuş gelir): ' . wa_ekle_link($ad, $tur, $konu, $tarih, $danisman);
+    $sat[] = '   Ya da kanuniah.tr › Eğitim › Sunum ekle.';
+    $sat[] = '2. Tür, başlık ve sunan bilgisini kontrol edin.';
+    $sat[] = '3. "Sunum dosyası"ndan dosyanızı seçin (.pptx, .ppsx ya da PDF) ve Kaydet\'e basın.';
+    $sat[] = 'Sunum hemen Materyal kütüphanesinde görünür.';
     $sat[] = '';
     $sat[] = 'İyi çalışmalar.';
     return implode("\n", $sat);

@@ -34,6 +34,7 @@ if (rol()) {
     if (profil_gerekli()) { header('Location: profil.php'); exit; }
     if (sahu_birim_gerekli()) { header('Location: sahu-birim.php'); exit; }
     if (ay_sorusu_gerekli()) { header('Location: ay-soru.php'); exit; }
+    if (($donus = giris_donus_al()) !== '') { header('Location: ' . $donus); exit; }
     $k = $_GET['k'] ?? '';
     $f = (preg_match('/^[a-z0-9-]+$/', $k) && is_file(__DIR__ . "/sayfa-$k.html")) ? "sayfa-$k.html" : 'icerik.html';
     $h = file_get_contents(__DIR__ . '/' . $f);
