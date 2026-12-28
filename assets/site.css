@@ -412,6 +412,9 @@ table.ak tr.siradaki td{background:var(--pine-soft)}
 .wa-kim .c{font-size:13.5px;color:var(--muted)}
 .wa-kim small{font-size:13px}
 .wa-eksik{color:#a3471d}
+.wa-hitap{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin-top:4px}
+.wa-hitap input{width:9em;font:inherit;font-size:16px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.wa-hitap input.hata{border-color:#a3471d}
 .wa-dugme{flex:none;white-space:nowrap;font-weight:600;padding:6px 12px}
 .wa-liste li.gitti .wa-kim{opacity:.55}
 .ak-tarih{font-weight:600;min-width:170px}

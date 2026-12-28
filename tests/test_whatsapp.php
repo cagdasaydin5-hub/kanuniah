@@ -33,16 +33,24 @@ $k = $l[0]['kisiler'];
 assert_true(count($k) === 3 && $k[0]['tur'] === 'seminer' && $k[0]['link'] !== '' && $k[1]['link'] === '' && $k[2]['neden'] === 'yok', 'Kişiler ve eksik telefon nedenleri');
 assert_true(strpos($k[0]['link'], 'https://wa.me/905321234567?text=') === 0, 'wa.me bağlantısı');
 $m = rawurldecode(substr($k[0]['link'], strpos($k[0]['link'], '=') + 1));
-foreach (['Merhaba Ayşe Deneme', '5 Ocak 2027 Salı', '"Diyabet & tiroid"', 'Süre: 25 dk', 'Toplantı saati: 08:30', 'Danışman: Doç. Dr. Hoca Bir', '22 Aralık 2026 tarihine kadar', '29 Aralık 2026', 'siteye yükler misiniz', 'bana buradan da gönderebilirsiniz', 'Eğitim › Sunum ekle', 'https://kanuniah.tr/egitim/sunum-ekle.php?tur=Seminer&sunan=Ay%C5%9Fe%20Deneme&tarih=2027-01-05&baslik=Diyabet%20%26%20tiroid&danisman=Do%C3%A7.%20Dr.%20Hoca%20Bir', 'Kaydet'] as $p)
-    assert_true(strpos($m, $p) !== false, "Mesajda: $p");
+assert_true($m === "Merhaba Ayşe hocam,\n\"Diyabet & tiroid\" seminer sunumunu siteye yükler misin? Olmazsa bana buradan da atabilirsin.\n\nYüklemek için bu bağlantıdan kendi hesabınla gir, dosyanı seç ve Kaydet'e bas:\nhttps://kanuniah.tr/egitim/sunum-ekle.php?s=20270105s1", "Mesaj metni: $m");
+assert_true(strpos($k[1]['govde'], '5 Ocak günkü makale sunumunu') === 0 && strpos($k[1]['govde'], '?s=20270105m1') !== false, 'Başlıksız sunum tarihle anılır');
+assert_true(strpos($m, '08:30') === false && strpos($m, 'Süre') === false, 'Saat ve süre yazılmaz');
 assert_true(strpos(rawurldecode($l[0]['grup']), 'Seminer: Ayşe Deneme – Diyabet & tiroid') !== false && strpos($l[0]['grup'], '0532') === false, 'Grup mesajı numarasız');
-// Süre geçtiyse iletişim satırı yok
-$m2 = wa_mesaj('X Y', 'olgu', '', '2027-01-05', '', '', '2026-12-30');
-assert_true(strpos($m2, 'iletişime') === false && strpos($m2, '29 Aralık') === false, 'Geçen son tarihler yazılmaz');
+// Hitap: varsayılan ilk ad (Türkçe büyük/küçük), kayıtlı olan önce gelir
+assert_true(wa_hitap('HURİYE SENA ŞENGÜL', []) === 'Huriye' && wa_hitap('ışıl kaya', []) === 'Işıl', 'Varsayılan hitap ilk ad');
+assert_true(wa_hitap('Huriye Sena ŞENGÜL', [wa_hitap_anahtar('huriye sena şengül') => 'Sena']) === 'Sena', 'Kayıtlı hitap');
+assert_true(wa_hitap_gecerli(' Sena ') === 'Sena' && wa_hitap_gecerli('<b>') === null && wa_hitap_gecerli('') === null, 'Hitap doğrulama');
+$l2 = wa_liste($program, $kisi, '2026-12-20', 4, [wa_hitap_anahtar('Ayşe Deneme') => 'Ayşecim']);
+assert_true(strpos(rawurldecode($l2[0]['kisiler'][0]['link']), 'Merhaba Ayşecim hocam,') !== false, 'Kayıtlı hitap mesaja girer');
+assert_true(wa_mesaj('', 'x') === "Merhaba hocam,\nx", 'Boş hitap');
+// Kısa kod programdan çözülür
+assert_true(wa_kod_coz('20270105s1', $program) === ['tur' => 'Seminer', 'sunan' => 'Ayşe Deneme', 'tarih' => '2027-01-05', 'baslik' => 'Diyabet & tiroid', 'danisman' => 'Doç. Dr. Hoca Bir'], 'Kod çözülür');
+assert_true(wa_kod_coz('20270105o1', $program)['sunan'] === 'Zeynep Yok' && wa_kod_coz('20270105m2', $program) === null && wa_kod_coz('x', $program) === null && wa_kod_coz('20270106s1', $program) === null, 'Geçersiz kod');
 
 $h = wa_bolum($l);
-assert_true(strpos($h, 'WhatsApp\'ta aç') !== false && strpos($h, 'profil formunu doldurmamış') !== false && strpos($h, '&amp;') !== false, 'HTML bölümü');
-assert_true(strpos($h, '<script>') !== false && strpos($h, 'Diyabet & tiroid') === false, 'Konu HTML içinde kaçışlı');
+assert_true(strpos($h, 'WhatsApp\'ta aç') !== false && strpos($h, 'profil formunu doldurmamış') !== false && strpos($h, '&amp;') !== false && strpos($h, 'value="Ayşe"') !== false, 'HTML bölümü');
+assert_true(strpos($h, '<script>') !== false && strpos($h, '"Diyabet & tiroid"') === false, 'Konu HTML içinde kaçışlı');
 
 // Yetki: akademik.php bölümü yalnızca telefon görebilenlere basar
 $sayfa = file_get_contents($egitim . '/akademik.php');
