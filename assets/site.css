@@ -681,6 +681,7 @@ td.pt-aksiyon{white-space:nowrap}
 table.hp-tablo td.pt-aksiyon{white-space:normal;min-width:260px}
 table.hp-tablo .pt-satir-form{display:flex}
 .chip.hp-sil{color:#B3261E;border-color:rgba(179,38,30,.45)}
+.hp-kul-m{display:none}
 table.pt-izgara{font-size:12.5px}
 table.pt-izgara th,table.pt-izgara td{padding:4px 4px;text-align:center}
 table.pt-izgara td.pt-ad{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--surface);z-index:1}
@@ -791,6 +792,12 @@ nav.main .rozet{background:#7CC0EA;color:#1b1b1b}
   table.hp-tablo .pt-satir-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   table.hp-tablo td.pt-aksiyon{white-space:normal}
   table.hp-tablo td.pt-aksiyon form{margin-top:6px}
+  /* Kullanıcı adı kartın başında, etiketli; ayrı ilk hücre telefonda gizli (iPhone'da görünmüyordu) */
+  table.hp-tablo td.hp-kul{display:none}
+  table.hp-tablo .hp-kul-m{display:block;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+  table.hp-tablo .hp-kul-m small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  table.hp-tablo .hp-kul-m b{display:block;font-family:var(--mono);font-size:16px;color:var(--ink);overflow-wrap:anywhere;white-space:normal}
+  table.hp-tablo small.hp-et{border:0;padding:0;margin:0 0 2px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 }
 /* ana ekrana eklenmiş uygulama (site.js): geri düğmesi, aşağı çekip yenileme, dosya penceresi */
 .uy-geri{display:inline-flex;align-items:center;justify-content:center;width:36px;height:40px;margin-left:-8px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--acik-metin);cursor:pointer;flex:none}
