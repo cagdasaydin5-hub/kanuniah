@@ -397,6 +397,23 @@ table.ak tr.siradaki td{background:var(--pine-soft)}
 .ak-eksik summary{cursor:pointer;font-family:var(--serif);font-size:18px;font-weight:600}
 .ak-eksik[open] summary{margin-bottom:8px}
 .ak-eksik .chip{margin-left:auto;padding:2px 10px;font-size:13px}
+.wa-kutu summary{cursor:pointer;font-family:var(--serif);font-size:18px;font-weight:600}
+.wa-kutu summary .c{font-family:inherit;font-size:13px;font-weight:400;color:var(--muted)}
+.wa-kutu[open] summary{margin-bottom:6px}
+.wa-not{font-size:13.5px;margin:0 0 8px}
+.wa-gun{margin:10px 0 4px}
+.wa-gun-bas{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:4px}
+.wa-gun-bas .chip{padding:2px 10px;font-size:13px}
+.wa-liste{list-style:none;margin:0;padding:0}
+.ak-gorevler .wa-liste li{flex-wrap:nowrap;align-items:center;gap:10px;padding:8px 0}
+.wa-isaret{flex:none;display:flex}
+.wa-isaret input{width:20px;height:20px;margin:0;accent-color:var(--pine)}
+.wa-kim{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.wa-kim .c{font-size:13.5px;color:var(--muted)}
+.wa-kim small{font-size:13px}
+.wa-eksik{color:#a3471d}
+.wa-dugme{flex:none;white-space:nowrap;font-weight:600;padding:6px 12px}
+.wa-liste li.gitti .wa-kim{opacity:.55}
 .ak-tarih{font-weight:600;min-width:170px}
 .ak-tablo{margin-top:14px}
 .ak-alt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

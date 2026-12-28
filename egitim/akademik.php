@@ -2,6 +2,7 @@
 // Akademik program: haftalık seminer, makale ve olgu sunumu takvimi (giriş gerekli).
 //   akademik.php           → tablo (veri sayfaya gömülü)
 //   akademik.php?indir=1   → yüklenen özgün Excel
+//   #wa                    → telefon görme yetkisi olanlara sıradaki sunumlar için WhatsApp hatırlatma bağlantıları (whatsapp-motor.php)
 //   POST is=yukle          → yönetici yeni Excel yükler; okunur, temizlenir, arsiv/.akademik.json'a yazılır
 // Veri depoda değil, yalnızca sunucuda durur (egitim/arsiv/.akademik.json ve .akademik.xlsx).
 require __DIR__ . '/ortak.php';
@@ -66,6 +67,15 @@ if (rol() === 'yonetici') {
         . '<b>Programı güncelle</b><input type="file" name="f" accept=".xlsx" required><button class="chip" name="is" value="yukle">Yükle</button>'
         . '<small>Kliniğin akademik program Excel\'i (.xlsx). Yüklenen dosya mevcut programın yerine geçer; ad yazımları ve bilinen yazım hataları kendiliğinden düzeltilir.</small></form></div>';
 }
+// WhatsApp hatırlatmaları: telefonları zaten görebilenlere (admin, başasistan, puantaj sorumlusu, hoca); diğerlerine numara gönderilmez.
+$wa = '';
+if (asistan_listesi_yetkisi() && $veri !== 'null') {
+    require_once __DIR__ . '/puantaj-motor.php';
+    require_once __DIR__ . '/liste-motor.php';
+    require_once __DIR__ . '/whatsapp-motor.php';
+    $waKisi = array_map(function ($s) { return [$s[0], $s[2]]; }, li_satirlar(pt_oku(), null, false, tum_ek_hesaplar()));
+    $wa = wa_bolum(wa_liste(json_decode($veri, true), $waKisi, date('Y-m-d')));
+}
 $kutu = $mesaj ? '<div class="callout" role="status"><p>' . e($mesaj) . '</p>' . $ul . '</div>' : '';
 
 sayfa('Akademik program', '
@@ -86,7 +96,7 @@ sayfa('Akademik program', '
       <p class="kural-form"><a class="chip" href="dl.php?d=Seminer-Degerlendirme-Formu.docx" download><b>Seminer değerlendirme formu</b> (.docx) · indir</a><span class="c">Trabzon Üniversitesi Tıp Fakültesi, Tıpta Uzmanlık Öğrencileri için; seminer sonrası doldurulur.</span></p>
     </div>
   </section>
-  <div id="ak-sira"></div>
+  <div id="ak-sira"></div>' . $wa . '
   <div id="ak-eksik"></div>
   <div class="bar">
     <label class="search" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Konu ya da kişi: ör. diyabet, tiroid, Vatansever" autocomplete="off"></label>
