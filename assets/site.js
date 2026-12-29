@@ -419,6 +419,17 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.documentElement.classList.contains("menu-acik")) { ac(false); btn.focus(); } });
     (mq.addEventListener ? mq.addEventListener("change", uygula) : mq.addListener(uygula));
     uygula();
+    /* Sayfa başındaki küçük betik dar ekranda "mobil-menu" sınıfını ilk boyamadan önce koyar; böylece menü baştan kapalı
+       çizilir, yüklenirken sola kayarak kapanmaz. Kayma geçişi ancak sayfa çizildikten sonra (menu-anim) açılır. */
+    var kok = document.documentElement;
+    kok.classList.add("menu-hazir");
+    function animAc() { requestAnimationFrame(function () { requestAnimationFrame(function () { kok.classList.add("menu-anim"); }); }); }
+    animAc();
+    /* geri gelince (bfcache) menü açık kalmışsa geçişsiz kapat */
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted || !kok.classList.contains("menu-acik")) return;
+      kok.classList.remove("menu-anim"); ac(false); animAc();
+    });
   })();
 
   if (pages[page]) pages[page]();
