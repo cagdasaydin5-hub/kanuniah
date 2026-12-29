@@ -654,7 +654,15 @@
       if (!yenile) return;
       if (kayipVar() && !confirm("Bu sayfada kaydedilmemiş değişiklik var; yenilenirse kaybolur. Yine de yenilensin mi?")) return;
       gosterge.classList.add("donuyor");
-      location.reload();
+      /* iOS'un kendi esneme (sayfanın aşağı uzayıp geri gelmesi) bitmeden yenilenirse yeni sayfada sabit öğeler
+         (ör. "Yazıları düzenle") birkaç kare esneme kadar yukarıda çizilir. Sayfa yerine oturunca (en çok 700 ms) yenile. */
+      var bas2 = Date.now(), sakin = 0;
+      (function bekle() {
+        var yerinde = window.scrollY === 0 && !(window.visualViewport && Math.abs(window.visualViewport.offsetTop) > 0.5);
+        sakin = yerinde ? sakin + 1 : 0;
+        if (sakin >= 3 || Date.now() - bas2 > 700) location.reload();
+        else requestAnimationFrame(bekle);
+      })();
     }, { passive: true });
   })();
 
