@@ -76,6 +76,7 @@ if (rol() === 'yonetici') {
 $kutu = $mesaj ? '<p class="callout" role="status">' . e($mesaj) . '</p>' : '';
 
 sayfa('Çalışma listesi', '
+  <script type="application/json" id="cl-veri">' . str_replace('</', '<\/', $veri) . '</script>
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Çalışma listesi</div>
     <h1>Çalışma listesi</h1>
@@ -93,5 +94,4 @@ sayfa('Çalışma listesi', '
   <div id="cl-not"></div>
   <p class="ak-alt"><a class="chip" href="./">‹ Eğitim</a> <a class="chip" href="akademik.php">Akademik program</a>' . (is_file(CL_XLSX) ? ' <a class="chip" href="calisma.php?indir=1">Excel\'i indir</a>' : '') . ($gun ? ' <span class="muted">Son güncelleme: ' . e(tarih($gun)) . '</span>' : '') . '</p>
   ' . $yon . '
-  <script type="application/json" id="cl-veri">' . str_replace('</', '<\/', $veri) . '</script>
-  <script src="../assets/calisma.js" defer></script>');
+  ' . betik_gom('calisma.js'));
