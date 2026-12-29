@@ -833,3 +833,30 @@ nav.main .rozet{background:#7CC0EA;color:#1b1b1b}
 .uy-dugmeler{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .uy-dugmeler button{font:inherit;font-size:16px;font-weight:600;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .uy-dugmeler button.ana{background:var(--bordo);border-color:var(--bordo);color:#fff}
+
+/* "Uygulamayı ekle" düğmesi ve açılan "Ana ekrana ekle" rehberi (site.js) */
+.uygulama-ekle{display:inline-flex;align-items:center;gap:5px}
+.uygulama-ekle svg{flex:none}
+.ios-ipucu{display:none!important}
+dialog.ana-ekran{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:22px 22px 18px;background:var(--kart);color:var(--metin);box-shadow:0 18px 50px rgba(42,15,20,.35);font-size:16px;line-height:1.5}
+dialog.ana-ekran::backdrop{background:rgba(42,15,20,.45)}
+dialog.ana-ekran h2{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 10px;color:var(--bordo)}
+dialog.ana-ekran h3{font-family:var(--sans);font-size:16px;font-weight:600;margin:14px 0 4px}
+dialog.ana-ekran ol{margin:0;padding-left:24px}
+dialog.ana-ekran li{margin:4px 0}
+dialog.ana-ekran b{font-weight:600}
+.ae-ik{width:19px;height:19px;vertical-align:-3px;margin-left:2px;color:var(--deniz)}
+.ae-nokta{font-weight:700;letter-spacing:-1px}
+.ae-cubuk{display:flex;align-items:center;gap:7px;background:#1C1C1E;border-radius:12px;padding:7px;margin:8px 0 4px;max-width:340px;color:#E5E5EA}
+.ae-cubuk svg{width:20px;height:20px;display:block}
+.ae-yuv{flex:none;width:38px;height:38px;border-radius:50%;background:#3A3A3C;display:grid;place-items:center}
+.ae-yuv:first-child{color:#8E8E93}
+.ae-adres{flex:1;min-width:0;height:38px;border-radius:19px;background:#3A3A3C;display:flex;align-items:center;gap:8px;padding:0 10px 0 4px}
+.ae-adres b{flex:1;text-align:center;font-weight:500!important;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-menu{flex:none;width:32px;height:32px;border-radius:50%;border:2.5px solid #E5484D;display:grid;place-items:center}
+.ae-menu svg{width:17px;height:17px}
+.ae-yenile{flex:none}
+.ae-not{color:var(--metin-2);font-size:14px;margin:14px 0 0}
+.ae-tamam{display:block;width:100%;margin-top:16px;font:inherit;font-weight:600;font-size:16px;color:#fff;background:var(--bordo);border:0;border-radius:10px;padding:12px;cursor:pointer}
+.ae-tamam:hover{background:var(--bordo-2)}
+@media (max-width:360px){.uygulama-ekle svg{display:none}}

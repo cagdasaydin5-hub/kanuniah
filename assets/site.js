@@ -438,16 +438,74 @@
   }
 })();
 
-/* "Uygulamayı ekle" düğmesi: Android/Chrome'da kurulum penceresi, iPhone'da Safari ipucu.
-   Service worker yukarıda kaydedilir. */
+/* "Uygulamayı ekle" düğmesi. Chrome/Edge (Android ve bilgisayar) kurulum penceresini açar; açamayan tarayıcılarda
+   (iPhone/iPad Safari, Android Firefox, Mac Safari) adım adım "Ana ekrana ekle" rehberi açılır.
+   Ana ekrandan açılmış uygulamada düğme hiç görünmez. Service worker yukarıda kaydedilir. */
 (function () {
-  var btn = document.getElementById("uygulama-ekle"), ipucu = document.getElementById("ios-ipucu"), olay = null;
+  var btn = document.getElementById("uygulama-ekle"), olay = null;
   var yuklu = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (yuklu || !btn) return;
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (ios) { btn.hidden = false; btn.addEventListener("click", function () { ipucu.hidden = !ipucu.hidden; }); }
+  var ua = navigator.userAgent;
+  var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var iosBaska = ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  var android = /android/i.test(ua), androidFirefox = android && /Firefox\//.test(ua);
+  var sv = ua.match(/Version\/(\d+)[^ ]* .*Safari/);
+  var macSafari = !ios && /Macintosh/.test(ua) && sv && +sv[1] >= 17 && !/Chrome|Chromium|Edg\//.test(ua);
+  var tur = ios ? (iosBaska ? "ios-diger" : "ios") : androidFirefox ? "android" : macSafari ? "mac" : null;
+
+  btn.insertAdjacentHTML("afterbegin", '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>');
+  btn.setAttribute("aria-haspopup", "dialog");
+  if (tur) btn.hidden = false;
+
+  var PAYLAS = '<svg class="ae-ik" viewBox="0 0 24 24" aria-label="Paylaş simgesi" role="img"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var NOKTA = '<span class="ae-nokta" aria-label="üç nokta">•••</span>';
+  /* yeni Safari'nin alttaki adres çubuğu: soldaki menü tuşu kırmızı halkayla gösterilir */
+  var CUBUK = '<div class="ae-cubuk" aria-hidden="true">'
+    + '<span class="ae-yuv"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+    + '<span class="ae-adres"><span class="ae-menu"><svg viewBox="0 0 24 24"><path d="M6 5h6v5H6zM5 14h14M5 18h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+    + '<b>kanuniah.tr</b><svg class="ae-yenile" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+    + '<span class="ae-yuv"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V7a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>'
+    + '</div>';
+  var EKLE = '<li><b>Ana Ekrana Ekle</b>\'yi seçin, sonra <b>Ekle</b>\'ye basın.</li>';
+  var ICERIK = {
+    ios: '<h3>Yeni Safari (adres çubuğu altta, tek satır):</h3><ol>'
+      + '<li>Adres çubuğunun solundaki menü tuşuna basın (bazı telefonlarda sağda ' + NOKTA + ').' + CUBUK + '</li>'
+      + '<li><b>Paylaş</b>\'a basın ' + PAYLAS + '.</li>' + EKLE + '</ol>'
+      + '<h3>Eski Safari (altta araç çubuğu var):</h3><ol>'
+      + '<li>Alttaki <b>Paylaş</b> tuşuna basın ' + PAYLAS + '.</li>' + EKLE + '</ol>',
+    "ios-diger": '<h3>Chrome / diğer tarayıcılar:</h3><ol>'
+      + '<li>Adres çubuğundaki <b>Paylaş</b> tuşuna basın ' + PAYLAS + ' (görünmüyorsa ' + NOKTA + ' menüsünde).</li>'
+      + '<li><b>Ana Ekrana Ekle</b>\'yi seçin (listede yoksa <b>Daha fazla</b>\'ya bakın), sonra <b>Ekle</b>\'ye basın.</li></ol>'
+      + '<p class="ae-not">Seçenek yoksa sayfayı Safari\'de açıp oradan ekleyin.</p>',
+    android: '<ol><li>Tarayıcının menüsüne basın (<b>⋮</b> ya da <b>≡</b>).</li>'
+      + '<li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>\'yi seçin, sonra <b>Ekle</b>\'ye basın.</li></ol>',
+    mac: '<ol><li>Üstteki menüden <b>Dosya</b>\'ya tıklayın (ya da araç çubuğundaki <b>Paylaş</b> ' + PAYLAS + ').</li>'
+      + '<li><b>Dock\'a Ekle</b>\'yi seçin, sonra <b>Ekle</b>\'ye tıklayın.</li></ol>'
+  };
+  var NOT = '<p class="ae-not">Kanuni EAH ana ekranda uygulama gibi, tarayıcı çubuğu olmadan açılır. Rehber, mevzuat ve araçlar internetsiz de çalışır. '
+    + 'Eğitim bölümü için uygulamada bir kez daha giriş yapmanız gerekebilir.</p>';
+
+  var kutu = null;
+  function rehber() {
+    if (!kutu) {
+      kutu = document.createElement("dialog");
+      kutu.className = "ana-ekran"; kutu.setAttribute("aria-labelledby", "ae-baslik");
+      kutu.innerHTML = '<h2 id="ae-baslik">' + (tur === "mac" ? "Dock'a ekle" : "Ana ekrana ekle") + '</h2>'
+        + ICERIK[tur || "android"] + NOT + '<button type="button" class="ae-tamam">Tamam</button>';
+      kutu.querySelector(".ae-tamam").addEventListener("click", function () { kutu.close(); });
+      kutu.addEventListener("click", function (e) { if (e.target === kutu) kutu.close(); });   // kartın dışına dokununca kapanır
+      kutu.addEventListener("close", function () { btn.setAttribute("aria-expanded", "false"); btn.focus(); });
+      document.body.appendChild(kutu);
+    }
+    if (typeof kutu.showModal === "function") kutu.showModal(); else kutu.setAttribute("open", "");
+    btn.setAttribute("aria-expanded", "true");
+  }
+
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); olay = e; btn.hidden = false; });
-  btn.addEventListener("click", function () { if (!olay) return; olay.prompt(); olay.userChoice.finally(function () { olay = null; btn.hidden = true; }); });
+  btn.addEventListener("click", function () {
+    if (olay) { olay.prompt(); olay.userChoice.finally(function () { olay = null; if (!tur) btn.hidden = true; }); return; }
+    rehber();
+  });
   window.addEventListener("appinstalled", function () { btn.hidden = true; });
 })();
 
