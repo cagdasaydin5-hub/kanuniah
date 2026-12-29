@@ -504,10 +504,19 @@ small.cl-degisim{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .mobil-menu .menu-btn:hover{background:var(--sunk)}
   .mobil-menu .brand{min-width:0}
   .mobil-menu .brand b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mobil-menu .top .wrap > a.login{margin-left:auto;flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px;padding:6px 11px;border:1px solid var(--line);border-radius:8px}
-  .mobil-menu .top .wrap > a.login[aria-current="page"]{background:var(--pine-soft);color:var(--pine)}
-  .mobil-menu nav.main{position:fixed;top:0;left:0;bottom:0;width:min(80vw,290px);margin:0;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:18px 12px;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;z-index:41;transform:translateX(-105%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
-  .mobil-menu.menu-acik nav.main{transform:none;visibility:visible;transition:transform .2s ease}
+  .mobil-menu .top .wrap > a.login,.mobil-menu:not(.menu-hazir) nav.main > a.login{margin-left:auto;flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px;padding:6px 11px;border:1px solid var(--line);border-radius:8px}
+  .mobil-menu .top .wrap > a.login[aria-current="page"],.mobil-menu:not(.menu-hazir) nav.main > a.login[aria-current="page"]{background:var(--pine-soft);color:var(--pine)}
+  .mobil-menu nav.main{position:fixed;top:0;left:0;bottom:0;width:min(80vw,290px);margin:0;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:18px 12px;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;z-index:41;transform:translateX(-105%);visibility:hidden}
+  .mobil-menu.menu-acik nav.main{transform:none;visibility:visible}
+  .mobil-menu.menu-anim nav.main{transition:transform .2s ease,visibility 0s .2s}
+  .mobil-menu.menu-anim.menu-acik nav.main{transition:transform .2s ease}
+  /* site.js yüklenene kadar (sayfa başındaki betik mobil-menu'yü koydu, menu-hazir henüz yok): menü düğmesi ve geri düğmesi
+     için yer ayrılır, Giriş bağlantısı son yerinde görünür; başlık site.js gelince kıpırdamaz */
+  .mobil-menu:not(.menu-hazir) .top .wrap::before{content:"";order:-2;flex:none;width:40px;height:40px;margin-left:-6px}
+  .mobil-menu.uy-geri-var:not(.menu-hazir) .top .wrap::after{content:"";order:-1;flex:none;width:36px;height:40px;margin-left:-8px}
+  .mobil-menu:not(.menu-hazir) .brand{margin-right:auto}
+  .mobil-menu:not(.menu-hazir) nav.main{position:static;order:5;flex:none;flex-direction:row;width:auto;margin:0;padding:0;background:none;border:0;overflow:visible;transform:none;visibility:visible}
+  .mobil-menu:not(.menu-hazir) nav.main > :not(.login){display:none}
   .mobil-menu nav.main a{font-size:16px;padding:11px 12px;white-space:normal}
   .menu-perde{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40}
   .menu-acik body{overflow:hidden}
@@ -640,8 +649,8 @@ footer.site .altbilgi strong{color:var(--acik-metin);font-weight:500}
   .mobil-menu .menu-btn:hover{background:var(--bordo-2)}
   .mobil-menu .brand b{font-size:17px}
   .mobil-menu nav.main{background:var(--bordo);border-right:1px solid var(--bordo-3)}
-  .mobil-menu .top .wrap > a.login{color:var(--acik-metin);border-color:var(--bordo-cizgi)}
-  .mobil-menu .top .wrap > a.login[aria-current="page"]{background:var(--bordo-3);color:#fff}
+  .mobil-menu .top .wrap > a.login,.mobil-menu:not(.menu-hazir) nav.main > a.login{color:var(--acik-metin);border-color:var(--bordo-cizgi)}
+  .mobil-menu .top .wrap > a.login[aria-current="page"],.mobil-menu:not(.menu-hazir) nav.main > a.login[aria-current="page"]{background:var(--bordo-3);color:#fff}
   .mobil-menu .kur{margin-left:auto}
   .mobil-menu .kur + a.login{margin-left:0!important}
   .uygulama-ekle{font-size:13px;padding:4px 10px}
