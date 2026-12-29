@@ -393,13 +393,17 @@
     var nav = document.querySelector("nav.main"), bar = document.querySelector(".top .wrap");
     if (!nav || !bar) return;
     var mq = window.matchMedia("(max-width:640px)");
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "menu-btn"; btn.setAttribute("aria-label", "Menüyü aç");
-    btn.setAttribute("aria-expanded", "false"); nav.id = nav.id || "ana-menu"; btn.setAttribute("aria-controls", nav.id);
-    btn.innerHTML = '<span></span><span></span><span></span>';
+    var btn = bar.querySelector(".menu-btn"), yeniBtn = !btn;   // sayfa iskeletinde hazır gelir (ilk çizimde görünsün)
+    if (yeniBtn) {
+      btn = document.createElement("button");
+      btn.type = "button"; btn.className = "menu-btn"; btn.setAttribute("aria-label", "Menüyü aç");
+      btn.setAttribute("aria-expanded", "false"); btn.innerHTML = '<span></span><span></span><span></span>';
+    }
+    nav.id = nav.id || "ana-menu"; btn.setAttribute("aria-controls", nav.id);
     var perde = document.createElement("div"); perde.className = "menu-perde"; perde.hidden = true;
     var giris = nav.querySelector("a.login"), yer = document.createComment("giris");
-    bar.insertBefore(btn, bar.firstChild); (document.querySelector("header.top") || document.body).appendChild(perde);
+    if (yeniBtn) bar.insertBefore(btn, bar.firstChild);
+    (document.querySelector("header.top") || document.body).appendChild(perde);
     function ac(v) {
       document.documentElement.classList.toggle("menu-acik", v);
       btn.setAttribute("aria-expanded", v ? "true" : "false");
@@ -586,14 +590,18 @@
     var bar = document.querySelector(".top .wrap"), brand = bar && bar.querySelector(".brand");
     if (!bar || !brand) return;
     var anaSayfa = location.pathname === "/" || location.pathname === "/index.html";
-    if (anaSayfa && history.length <= 1) return;
-    var g = document.createElement("button");
+    var g = bar.querySelector(".uy-geri");   // sayfa iskeletinde hazır gelir; sayfa başındaki betik uy-geri-var ile gösterir
+    if (anaSayfa && history.length <= 1) { document.documentElement.classList.remove("uy-geri-var"); return; }
+    document.documentElement.classList.add("uy-geri-var");
+    if (g) { g.addEventListener("click", geri); return; }
+    g = document.createElement("button");
     g.type = "button"; g.className = "uy-geri"; g.setAttribute("aria-label", "Geri");
     g.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-    g.addEventListener("click", function () {
+    function geri() {
       if (history.length > 1) history.back();
       else location.href = location.pathname.indexOf("/egitim/") === 0 ? "/egitim/" : "/";
-    });
+    }
+    g.addEventListener("click", geri);
     bar.insertBefore(g, brand);
   })();
 

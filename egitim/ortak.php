@@ -648,6 +648,14 @@ function kirinti($rel, $sayfa) {
     return $h;
 }
 
+// Sayfaya özel betiği satır içine gömer: veriyle dolan bölümler (başlık, kartlar, tablo) sayfa ilk çizilmeden doldurulur,
+// "Yükleniyor…" ve boş başlık bir an görünüp sonra kaymaz. Betik aynı oturumda, sayfanın sonunda (öğeleri hazırken) çalışır.
+function betik_gom($ad) {
+    $js = (string)@file_get_contents(dirname(__DIR__) . '/assets/' . $ad);
+    if ($js === '' || stripos($js, '</script') !== false) return '<script src="../assets/' . $ad . '" defer></script>';
+    return '<script>' . $js . '</script>';
+}
+
 function sayfa($baslik, $icerik) {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');

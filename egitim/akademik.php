@@ -87,6 +87,8 @@ if (asistan_listesi_yetkisi() && $veri !== 'null') {
 $kutu = $mesaj ? '<div class="callout" role="status"><p>' . e($mesaj) . '</p>' . $ul . '</div>' : '';
 
 sayfa('Akademik program', '
+  <script type="application/json" id="ak-veri">' . str_replace('</', '<\/', $veri) . '</script>
+  <script type="application/json" id="ak-kutuphane">' . str_replace('</', '<\/', json_encode($kut, JSON_UNESCAPED_UNICODE)) . '</script>
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Akademik program</div>
     <h1 id="ak-baslik">Akademik program</h1>
@@ -118,6 +120,4 @@ sayfa('Akademik program', '
   <div id="ak-tablo" class="ak-tablo"><p class="empty">' . ($veri === 'null' ? 'Program henüz yüklenmedi.' : 'Yükleniyor…') . '</p></div>
   <p class="ak-alt"><a class="chip" href="./">‹ Eğitim</a> <a class="chip" href="calisma.php">Çalışma listesi</a>' . (is_file(AK_XLSX) ? ' <a class="chip" href="akademik.php?indir=1">Excel\'i indir</a>' : '') . ($gun ? ' <span class="muted">Son güncelleme: ' . e(tarih($gun)) . '</span>' : '') . '</p>
   ' . $yon . '
-  <script type="application/json" id="ak-veri">' . str_replace('</', '<\/', $veri) . '</script>
-  <script type="application/json" id="ak-kutuphane">' . str_replace('</', '<\/', json_encode($kut, JSON_UNESCAPED_UNICODE)) . '</script>
-  <script src="../assets/akademik.js" defer></script>');
+  ' . betik_gom('akademik.js'));

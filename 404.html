@@ -22,21 +22,24 @@
 <meta name="apple-mobile-web-app-title" content="Kanuni AH">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* ilk boyamadan önce: dar ekranda menü kapalı çizilsin, ana ekran uygulamasında geri düğmesine yer ayrılsın (site.js) */
+<script>/* ilk boyamadan önce: dar ekranda menü kapalı çizilsin, ana ekran uygulamasında geri düğmesi görünsün (site.js) */
 (function (h, w) { if (w.matchMedia("(max-width:640px)").matches) h.className += " mobil-menu";
   if (w.matchMedia("(display-mode: standalone)").matches || w.navigator.standalone === true) { h.className += " uygulama";
-    if (!(/^\/(index\.html)?$/.test(w.location.pathname) && w.history.length <= 1)) h.className += " uy-geri-var"; } })(document.documentElement, window);</script>
+    if (!(/^\/(index\.html)?$/.test(w.location.pathname) && w.history.length <= 1)) h.className += " uy-geri-var"; }
+  try { if (w.localStorage.getItem("kah_giris") === "1") h.className += " girisli"; } catch (e) {} })(document.documentElement, window);</script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body data-page="none">
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header class="top">
   <div class="wrap">
+    <button type="button" class="menu-btn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="ana-menu"><span></span><span></span><span></span></button>
+    <button type="button" class="uy-geri" aria-label="Geri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <a class="brand" href="./" aria-label="Ana sayfa">
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 L18.2 11.8 L28 15 L18.2 18.2 L15 28 L11.8 18.2 L2 15 L11.8 11.8Z" fill="none" stroke="#7CC0EA" stroke-width="1.2"/><path d="M7 15 H11.5 L13 12 L15 19 L17 10 L18.5 15 H23" fill="none" stroke="#F6EDEE" stroke-width="1.2" stroke-linejoin="round"/></svg>
       <span><b>Kanuni EAH</b><small>1495</small></span>
     </a>
-    <nav class="main" aria-label="Ana menü">
+    <nav class="main" id="ana-menu" aria-label="Ana menü">
       <a href="./">Ana sayfa</a>
       <a href="rehberler.html">Rehberler</a>
       <a href="mevzuat.html">Mevzuat</a>
@@ -46,7 +49,7 @@
       <a href="takvim.html">Takvim</a>
       <a href="anket/">Anketler</a>
       <a href="hakkinda.html">Hakkımızda</a>
-      <a class="login" href="egitim/" data-login>Giriş</a>
+      <a class="login" href="egitim/" data-login><span class="gl-yok">Giriş</span><span class="gl-var">Eğitim</span></a>
     </nav>
     <div class="kur">
       <button type="button" id="uygulama-ekle" class="uygulama-ekle" hidden>Uygulamayı ekle</button>
