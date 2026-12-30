@@ -138,7 +138,7 @@
       var yanit = function (k) { return eks.indexOf(k) >= 0 ? "veri bulunamadı" : (p.tr[k] ? "evet" : "hayır"); };
       var box = el("div", "trnot");
       box.appendChild(el("b", null, "Türkiye'ye uygunluk. "));
-      box.appendChild(document.createTextNode("Sorun bizde de önemli mi: " + yanit("sorun") + ". Burada uygulanabilir mi: " + yanit("uygulama") + ". " + p.tr.gerekce));
+      box.appendChild(document.createTextNode("Sorun bizde de önemli mi: " + yanit("sorun") + ". Burada uygulanabilir mi: " + yanit("uygulama") + ". " + (eks.length ? "Veri bulunamadığı için puan ortadaki 1 olarak verildi. " : "") + p.tr.gerekce));
       if (p.tr.kaynak && p.tr.kaynak.length) {
         var ks = el("div", "trk");
         ks.appendChild(document.createTextNode("Kaynak: "));
