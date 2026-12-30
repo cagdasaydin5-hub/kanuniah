@@ -149,6 +149,8 @@ details.why{margin-top:10px;font-size:14px}
 details.why summary{cursor:pointer;color:var(--pine);font-weight:600}
 details.why table{border-collapse:collapse;margin-top:6px}
 details.why td{padding:3px 12px 3px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+details.why .trnot{margin-top:10px;max-width:68ch;line-height:1.5}
+details.why .trk{margin-top:4px;font-size:13px;color:var(--muted)}
 .method{background:var(--sunk);border-radius:var(--radius);padding:14px 16px;font-size:14.5px;max-width:80ch}
 .method b{font-family:var(--serif)}
 

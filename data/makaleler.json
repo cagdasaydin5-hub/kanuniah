@@ -1,6 +1,6 @@
 {
  "scoring": {
-  "note": "Önem puanı dört bileşenin toplamıdır (en fazla 8). Kanıt gücü: 3 = çok merkezli büyük RKÇ ya da sistematik derleme/meta-analiz, 2 = tek merkezli ya da küçük RKÇ, 1 = gözlemsel ya da nitel çalışma. Hasta odaklı sonuç: 1 = mortalite, morbidite, ağrı, yaşam kalitesi gibi hastanın hissettiği bir sonuç; 0 = laboratuvar ya da ara (surrogate) sonuç. Birinci basamağa uygunluk: 0–2. Pratiğe etkisi: 2 = birinci basamakta bir kararı ya da danışmanlığı doğrudan değiştirebilir, 1 = mevcut yaklaşımı destekler ya da dikkat gerektirir, 0 = bilgi amaçlı."
+  "note": "Önem puanı beş bileşenin toplamıdır (en fazla 10). Kanıt gücü: 3 = çok merkezli büyük RKÇ ya da sistematik derleme/meta-analiz, 2 = tek merkezli ya da küçük RKÇ, 1 = gözlemsel ya da nitel çalışma. Hasta odaklı sonuç: 1 = mortalite, morbidite, ağrı, yaşam kalitesi gibi hastanın hissettiği bir sonuç; 0 = laboratuvar ya da ara (surrogate) sonuç. Birinci basamağa uygunluk: 0–2. Pratiğe etkisi: 2 = birinci basamakta bir kararı ya da danışmanlığı doğrudan değiştirebilir, 1 = mevcut yaklaşımı destekler ya da dikkat gerektirir, 0 = bilgi amaçlı. Türkiye'ye uygunluk: iki sorunun her biri 1 puan. Sorun bizde de önemli mi (Türkiye istatistiği ya da tarihli güncel gündem)? Burada uygulanabilir mi (ilaç ya da aşı ruhsatlı mı, yöntem ülkemizde yapılabiliyor mu; SGK ödemese de önerilebildiği için ücretli olan da sayılır, gerekçede belirtilir)? Kaynak bulunamayan soru 0 sayılır ve kartta “veri bulunamadı” diye gösterilir. Gerekçe, kaynaklar ve bakılan tarih her makalenin puan dökümünde yer alır."
  },
  "issues": [
   {
@@ -28,7 +28,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Bilgi + dikkat",
      "what": "Katılımcılar 0 ve 6. ayda 2 doz ya da 0, 2 ve 6. ayda 3 doz 9 değerlikli HPV aşısına randomize edildi. Son dozdan 6 ay sonra serokonversiyon oranı 2 dozda 3 dozdan geri kalmadı (en büyük fark HPV 18 için −0,82 yüzde puanı; %95 GA −4,92 ile 3,29). Antikor düzeyleri 9 tipin 8'inde eşdeğerlik ölçütünü karşıladı; yalnız HPV 45'te 2 doz grubunun ortalama antikor düzeyi belirgin düşük kaldı (oran 0,64; %95 GA 0,48–0,84).",
@@ -37,7 +38,31 @@
      "rel": [
       "asi-takvimi",
       "kanser-tarama"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gündem: Bakanlığın Haziran 2025'teki ücretsiz HPV aşısı sözü yerine gelmedi, Kasım 2026 bütçe görüşmesinde yeniden istendi. İstatistik: yılda 2.577 yeni serviks kanseri, 1.003 ölüm. Aşı ruhsatlı ama ulusal takvimde değil ve SGK ödemiyor; Türkiye'deki ürün bilgisi 15 yaş ve üzerinde 3 doz tanımlıyor.",
+      "kaynak": [
+       {
+        "ad": "Ücretsiz HPV aşısı sözü (21 Ocak 2026 haberi)",
+        "url": "https://reflexhaber.com/bakanligin-ucretsiz-hpv-asisi-sozu-havada-kaldi"
+       },
+       {
+        "ad": "Bütçe görüşmesinde HPV aşısı çağrısı (16 Kasım 2026)",
+        "url": "https://www.trtv.net/2026/11/16/akpli-vekilden-ucretsiz-hpv-asisi-cagrisi/"
+       },
+       {
+        "ad": "GLOBOCAN Türkiye bilgi notu",
+        "url": "https://gco.iarc.who.int/media/globocan/factsheets/populations/792-turkiye-fact-sheet.pdf"
+       },
+       {
+        "ad": "Gardasil 9 kısa ürün bilgisi (TİTCK)",
+        "url": "https://titck.gov.tr/storage/Archive/2022/kubKtAttachments/temizkub_2ee9e0e1-4606-44c5-b1b7-5127b9a51008.pdf"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "genc-eriskin-statin-hongkong",
@@ -58,7 +83,8 @@
       "kanit": 1,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Birinci basamak kayıtlarıyla yapılan çalışmada, yüksek riskli genç erişkinlerde statini sürekli kullananlarda 5 yıllık aterosklerotik kalp-damar olayı (inme, miyokard enfarktüsü, kalp yetersizliği) riski kullanmayanlara göre 0,52 yüzde puanı düşüktü (RR 0,74; %95 GA 0,51–0,97). Tüm nedenlere bağlı ölümdeki azalma anlamlı değildi (RR 0,75; 0,49–1,11). Miyopatide küçük ve anlamlı olmayan bir artış görüldü (RR 1,34; 0,90–2,14).",
@@ -67,7 +93,27 @@
      "rel": [
       "acc-aha-primer-korunma-2026",
       "esc-lipid-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Erişkinlerin %29,1'inde LDL 130 mg/dL ve üzeri; 2025'te ölümlerin %34,7'si dolaşım sistemi hastalıklarından. 18–39 yaşa özel Türkiye verisi bulunamadı. Statinler SGK'ca ödeniyor; başlangıçta uzman hekim raporu gerekir, sonra tüm hekimler yazabilir.",
+      "kaynak": [
+       {
+        "ad": "TKD dislipidemi meta-analizi 2018",
+        "url": "https://doi.org/10.5543/tkda.2018.23450"
+       },
+       {
+        "ad": "TÜİK ölüm nedenleri 2025 (haber özeti)",
+        "url": "https://tr.euronews.com/2026/06/25/turkiyede-en-yaygin-olum-sebepleri-aciklandi"
+       },
+       {
+        "ad": "SUT 4.2.28 özeti",
+        "url": "https://www.ilacabak.com/sutilkegoster.php?Id=28"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "rsv-asi-etkinlik-iki-sezon",
@@ -88,7 +134,8 @@
       "kanit": 1,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Danışmanlığı destekler",
      "what": "İki RSV sezonunda (2023–2025) aşının RSV'ye bağlı acil başvurusuna karşı etkinliği %60, hastaneye yatışa karşı %61, yoğun bakım gerektiren ağır hastalığa karşı %70 bulundu. Etkinlik aşıdan sonra zaman geçtikçe azaldı: aşıdan 1 yıldan uzun süre sonra yatışa karşı koruma %42'ye indi (%95 GA %31–52). Aşıdan sonraki ilk birkaç ayda (2024–25 sezonu) yatışa karşı etkinlik %81'di.",
@@ -96,7 +143,31 @@
      "limits": "Gözlemsel çalışma; aşı olanlar sağlığına daha çok dikkat eden kişiler olabilir. Kayıt eksikleri yanlış sınıflandırmaya yol açabilir. Yalnız sağlık hizmetine başvuranlar incelendi; hafif hastalığa karşı koruma ölçülmedi.",
      "rel": [
       "ekmud-eriskin-asi-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Ulusal erişkin RSV verisi yok; Manisa'da solunum yolu enfeksiyonuyla başvuran 60 yaş üstü hastaların %6,5'i RSV pozitifti, bunların %69'u yatırıldı. Ölümlerin %15,1'i solunum sistemi hastalıklarından. İki RSV aşısı ruhsatlı, SGK ödemiyor (yaklaşık 6.100–9.100 TL).",
+      "kaynak": [
+       {
+        "ad": "Manisa RSV çalışması (Turk J Geriatr 2026)",
+        "url": "https://geriatri.dergisi.org/abstract.php?id=1541"
+       },
+       {
+        "ad": "TÜİK ölüm nedenleri 2025 (haber özeti)",
+        "url": "https://tr.euronews.com/2026/06/25/turkiyede-en-yaygin-olum-sebepleri-aciklandi"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       },
+       {
+        "ad": "RSV aşısı fiyat derlemesi (Ekim 2026)",
+        "url": "https://nekadaroderim.app/grip-asisi-fiyati"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "opioid-recete-ehr-uyari-kume-rkc",
@@ -117,13 +188,33 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Ekip çalışmasına fikir verir",
      "what": "Müdahale kliniklerinde elektronik kayıt, opioid yazılırken hastanın opioid geçmişini gösterdi, gerekçe yazmayı ve doz azaltma taahhüdünü istedi; kontrol klinikleri yalnız rehber eğitimi aldı. Opioid kullanmamış ya da yakın zamanda kullanmış hastalarda hekim başına haftalık dozun morfin eşdeğeri yaklaşık 11 mg azaldı (haftada 2 hidrokodon tabletine denk); uzun süreli yüksek doz kullananlarda azalma haftada yaklaşık 58 mg oldu. Etki, uyarılar kalktıktan sonraki 6 ayda da sürdü.",
      "practice": "Reçete anında hastanın geçmişini göstermek ve kısa bir gerekçe istemek gibi basit davranışsal düzenlemeler, eğitimden daha fazla etki gösterebiliyor. Kendi reçete alışkanlığımızı ve ağrı hastalarında opioid dışı seçenekleri gözden geçirmek için fikir verir.",
      "limits": "Sonuç ölçütü reçete edilen doz; ağrı kontrolü, aşırı doz ya da hasta memnuniyeti gibi hasta sonuçları ölçülmedi. ABD'deki opioid reçeteleme düzeyi Türkiye'den çok farklı; mutlak etki küçük.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Türkiye'de opioid tüketimi günde milyon kişi başına 778 S-DDD, Avrupa bölgesi ortalaması 4.959 (2020–2022). Reçete yazılımına gömülü uyarının aile hekimliği bilgi sistemlerinde yapılabildiğini gösteren kaynak bulunamadı. Tramadol yeşil, güçlü opioidler kırmızı reçeteyle yazılıyor.",
+      "kaynak": [
+       {
+        "ad": "EAPC Atlası 2025, Türkiye",
+        "url": "https://www.unav.edu/documents/30448903/167090281/Turkiye.pdf"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     }
    ]
   },
@@ -153,7 +244,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "2018 tarihli Cochrane ağ meta-analizi güncellendi. Alevlenme riski yüksek hastalarda LAMA, ICS/LABA ve LABA/LAMA, tek başına LABA'ya göre orta-şiddetli alevlenmeyi benzer oranda azalttı (HR 0,83–0,85); LABA/LAMA ile ICS/LABA arasında fark yoktu (HR 0,97; %95 GA 0,90–1,03). Aynı grupta ICS/LABA, LABA/LAMA'ya göre küçük bir sağkalım üstünlüğü gösterdi (LABA/LAMA için ölüm RR 1,35; %95 GA 1,03–1,76; yılda binde yaklaşık 5 ek ölüm; orta kesinlik) ama pnömoni riskini artırdı (ICS/LABA'nın LABA/LAMA'ya göre RR 1,61; 1,33–1,97). Alevlenme riski düşük hastalarda iki kombinasyon arasında ölüm farkı yoktu.",
@@ -161,7 +253,27 @@
      "limits": "Çalışmaların yaklaşık dörtte biri yüksek yanlılık riskliydi. Sağkalım farkının alt sınırı 1'e çok yakın ve mutlak fark küçük. Ortalama sonuçlar bireysel hastaya doğrudan uyarlanamaz.",
      "rel": [
       "gold-2027"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Tahminen 4 milyon KOAH hastası, on kişiden biri tanılı (Bakanlığın Kasım 2026 bilgilendirmesi); her gün tütün kullananlar %28,3. İncelenen inhaler grupları SGK'ca ödeniyor; uzman raporu varsa aile hekimi yazabilir.",
+      "kaynak": [
+       {
+        "ad": "Dünya KOAH Günü 2026 (haber)",
+        "url": "https://gazetememur.com/yasam/turkiyede-koah-hastalarinin-yuzde-90i-tani-almadan-yasiyor,nhmuCv-_yEOsUX2kjnNfyA"
+       },
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "SUT 4.2.24 özeti",
+        "url": "https://www.ilacabak.com/sutilkegoster.php?Id=24"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "boyun-agrisi-manipulasyon-cochrane",
@@ -182,12 +294,32 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Bilgi + dikkat",
      "what": "2015 derlemesinin güncellemesinde manipülasyon-mobilizasyon, plasebo/sahte işleme göre kısa vadede (24 haftadan kısa) orta düzeyde ağrı azalması sağlayabildi (VAS 0-100'de 15 puan daha düşük; %95 GA 10-20; düşük kesinlik) ve boyun özür indeksini de benzer ölçüde düzeltti. Tedavi yapılmayanla karşılaştırıldığında ağrı azalması daha büyüktü (23,6 puan; düşük kesinlik). Kronik boyun ağrısında tek seansın iyileşme algısını artırdığı görüldü (NNTB 5). Ciddi advers olaylar hesaplanamadı; yaklaşık beş kişiden birinde 24 saat süren hafif yerel ağrı bildirildi.",
      "practice": "Boyun ağrısı için manuel tedaviye yönlendirmeyi düşünen hastaya 'kısa süreli rahatlama olabilir, kanıt zayıf' demek mümkün. Travma öyküsü, nörolojik bulgu ya da kırmızı bayrak varsa yönlendirmeden önce ayrıca değerlendirmek gerekir.",
-     "limits": "Çalışmaların çoğu küçük ve yanlılık riski yüksekti; sonuçlar çok değişkendi (I² %81'e kadar). Uzun dönem sonuç ve yaşam kalitesi verisi yok. Derleme, kohort çalışmalarına dayanarak nadir de olsa vertebral arter diseksiyonu ve inme gibi ciddi zararların olabileceğini belirtiyor; bunları RKÇ'ler yakalayamıyor."
+     "limits": "Çalışmaların çoğu küçük ve yanlılık riski yüksekti; sonuçlar çok değişkendi (I² %81'e kadar). Uzun dönem sonuç ve yaşam kalitesi verisi yok. Derleme, kohort çalışmalarına dayanarak nadir de olsa vertebral arter diseksiyonu ve inme gibi ciddi zararların olabileceğini belirtiyor; bunları RKÇ'ler yakalayamıyor.",
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstü nüfusun %17,2'si boyun bölgesi sorunu bildiriyor. Manipülasyon ve mobilizasyonun SGK kapsamında sevkle yapılıp yapılamadığına dair kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "Türkiye'de boyun ağrısı (Acta Orthop Traumatol Turc 2025)",
+        "url": "https://doi.org/10.5152/j.aott.2025.24211"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "gdm-evrensel-tarama-cochrane",
@@ -207,7 +339,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 0
+      "etki": 0,
+      "tr": 2
      },
      "effect": "Bilgi amaçlı",
      "what": "DSÖ'nün hiperglisemi rehberi için hazırlanan derleme, iki çalışma buldu. Herkese tarama, risk faktörüne dayalı taramaya göre gestasyonel diyabet tespitini artırabildi (RR 1,85; %95 GA 1,12-3,04) ama kanıt çok düşük kesinlikteydi. Perinatal ölüm, makrozomi gibi anne ve bebek sonuçları için ya hiç veri yoktu ya da çok düşük kesinlikteydi; bu yüzden herhangi bir strateji lehine sonuç çıkarılamadı.",
@@ -215,7 +348,23 @@
      "limits": "İki çalışma da 2013 DSÖ sınıflamasından önceydi, biri 2000 yılında yayımlanmış yarı-randomize bir çalışmaydı. Eksik kanıt, tarama işe yaramıyor demek değildir.",
      "rel": [
       "dob-rehberi-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Ulusal çalışmada gestasyonel diyabet sıklığı %16,2. Gündem: şeker yükleme testi tartışması yıllardır sürüyor, Bakanlık testi her gebeye önerdiğini açıklamıştı (haberler tarihsiz). Test ülkemizde yapılıyor.",
+      "kaynak": [
+       {
+        "ad": "TURGEP (Diabet Med 2019)",
+        "url": "https://doi.org/10.1111/dme.13857"
+       },
+       {
+        "ad": "Şeker yükleme tartışması (konu sayfası)",
+        "url": "https://www.hurriyet.com.tr/haberleri/gebelikte-seker-yuklemesi"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     }
    ]
   },
@@ -244,7 +393,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Danışmanlığı güçlendirir",
      "what": "LDL'si 155 mg/dL ve üzerindeki kalp hastalığı olmayan erkeklere yaklaşık 4,9 yıl pravastatin 40 mg ya da plasebo verildi; deneme bitince iki gruptakilerin çoğu (%77) 20 yıl içinde statine başladı. Ortanca 25,9 yıllık izlemde erken statin grubunda miyokard enfarktüsü oranı daha düşüktü (oran oranı 0,80; %95 GA 0,70–0,93) ve kardiyovasküler ölüm %17,6'ya karşı %20,5 oldu (RR 0,84; 0,75–0,94). Tüm nedenlere bağlı ölümde fark sınırdaydı (HR 0,95; 0,89–1,01); kalp dışı zarar fazlalığı görülmedi.",
@@ -255,7 +405,31 @@
       "kvr-kilavuz-2025",
       "esc-lipid-2025",
       "acc-aha-lipid-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Erişkinlerin %29,1'inde LDL 130 mg/dL ve üzeri; ölümlerin %34,7'si dolaşım sistemi hastalıklarından. Pravastatin dahil statinler SGK'ca ödeniyor (başlangıçta uzman raporu).",
+      "kaynak": [
+       {
+        "ad": "TKD dislipidemi meta-analizi 2018",
+        "url": "https://doi.org/10.5543/tkda.2018.23450"
+       },
+       {
+        "ad": "TÜİK ölüm nedenleri 2025 (haber özeti)",
+        "url": "https://tr.euronews.com/2026/06/25/turkiyede-en-yaygin-olum-sebepleri-aciklandi"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       },
+       {
+        "ad": "SUT 4.2.28 özeti",
+        "url": "https://www.ilacabak.com/sutilkegoster.php?Id=28"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "eczaci-astim-koah-ilac-gozden-gecirme",
@@ -277,7 +451,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Ekip çalışmasına fikir verir",
      "what": "Eczaneler 2:1 oranında, astım ya da KOAH hastalarına yapılandırılmış ilaç kullanım görüşmesi (inhaler tekniği, uyum, sorunlar) yapan ya da olağan hizmet veren kollara ayrıldı. 12. ayda hastalık kontrolü müdahale kolunda daha iyiydi (düzeltilmiş OR 1,41; %95 GA 1,01–1,98). Müdahale hasta başına yaklaşık 117 avro tasarruf ve küçük bir yaşam kalitesi kazancı (0,014 QALY) sağladı.",
@@ -286,7 +461,26 @@
      "rel": [
       "gina-2026",
       "gold-2027"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Erişkinlerde astım %8,1, tahminen 4 milyon KOAH hastası. Eczanede yapılandırılmış ilaç kullanım görüşmesinin ülkemizde tanımlı bir hizmet olduğunu gösteren kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "Türk Toraks Derneği Astım Rehberi, 1. bölüm",
+        "url": "https://www.toraks.org.tr/uzman/kutuphane/indir/1184"
+       },
+       {
+        "ad": "Dünya KOAH Günü 2026 (haber)",
+        "url": "https://gazetememur.com/yasam/turkiyede-koah-hastalarinin-yuzde-90i-tani-almadan-yasiyor,nhmuCv-_yEOsUX2kjnNfyA"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "bebek-d-vitamini-1200-iu-boy",
@@ -307,7 +501,8 @@
       "kanit": 2,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Uygulamayı doğrular",
      "what": "Sağlıklı bebeklere 2 haftalıktan 2 yaşına kadar günde 400 IU ya da 1200 IU D3 verildi. 6–8 yaşta kemik yoğunluğu ve yapısında gruplar arasında fark yoktu. 1200 IU grubunda boy uzaması daha yavaştı; 2 yaşta 25(OH)D düzeyi 125 nmol/L'nin üzerinde olan çocuklar ortalama 1,29 cm daha kısaydı (%95 GA 0,06–2,53).",
@@ -316,7 +511,23 @@
      "rel": [
       "d-vitamini-demir",
       "bce-izlem-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "D vitamini desteği Bakanlığın ulusal programı; bebeklere günde 400 IU ücretsiz veriliyor. Bulgu mevcut dozu destekliyor.",
+      "kaynak": [
+       {
+        "ad": "Gebelere D Vitamini Destek Programı genelgesi (2011/34)",
+        "url": "https://www.lexpera.com.tr/mevzuat/genelgeler/gebelere-d-vitamini-destek-programi-2011-34"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "riv-lidokain-paraservikal-blok-agri",
@@ -337,13 +548,29 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Uygulamayı değiştirebilir",
      "what": "Rahim içi araç takılırken lidokain paraservikal blok, kontrol uygulamalarıyla karşılaştırıldı. 0–10 ölçekte ağrı; tenakulum takılırken 1,87 puan, histerometri sırasında 2,60 puan, RİA yerleştirilirken 1,90 puan ve işlem sonrasında 1,38 puan daha düşüktü. Kanıt kesinliği orta (histerometri için düşük) düzeyde.",
      "practice": "RİA takan hekimler, işlemden çekinen ya da önceki deneyimi ağrılı olan kadınlara paraservikal blok seçeneğini sunabilir. En azından ağrı kontrolü seçeneklerinin işlem öncesi konuşulması için dayanak.",
      "limits": "Çalışmalar küçük ve birbirinden farklıydı; enjeksiyonun kendisinin ağrısı her çalışmada ölçülmedi. Uygulama becerisi ve hazırlık süresi gerektirir.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Türkiye'de RİA kullanım oranı için açılabilen bir kaynak bulunamadı. Lidokain ruhsatlı ve SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "gdm-iscgm-glukoz-izlem-rkc",
@@ -363,7 +590,8 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 2
      },
      "effect": "Mevcut uygulamayı doğrular",
      "what": "Gebelik diyabeti olan kadınlar aralıklı taranan sürekli glukoz izlemi (isCGM) ya da parmak ucu ölçümü kollarına ayrıldı. 36. haftada hedef aralıkta geçen süre iki grupta benzerdi (%94,8'e karşı %94,4). Sensör grubunda günde en az 4 kez ölçüm yapma oranı (%97,9'a karşı %79,0) ve memnuniyet daha yüksekti; bebek sonuçlarında anlamlı fark yoktu.",
@@ -372,7 +600,23 @@
      "rel": [
       "dob-rehberi-2026",
       "temd-dm-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gestasyonel diyabet sıklığı %16,2. Sensörler satılıyor; SGK yalnız 2–18 yaş tip 1 diyabette ödüyor, gebelikte ödemiyor.",
+      "kaynak": [
+       {
+        "ad": "TURGEP (Diabet Med 2019)",
+        "url": "https://doi.org/10.1111/dme.13857"
+       },
+       {
+        "ad": "SGK sensör ödemesi (12 Aralık 2026 tebliği, haber)",
+        "url": "https://www.foreks.com/haber/detay/6b1c86785623134edb2db23a/PICNEWS/tr/sgk-dan-saglik-hizmetleri-ve-ilac-odemelerine-iliskin-kapsamli-duzenleme-12-12-26/"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "ergen-act-anksiyete-depresyon-ma",
@@ -393,7 +637,8 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 1
      },
      "effect": "Yönlendirmeye fikir verir",
      "what": "Çocuk ve ergenlerde kabul ve kararlılık terapisinin (ACT) etkisi incelendi. Kaygı ya da depresyonu olan gençlerde depresyon belirtileri biraz azaldı (SMD −0,36; yalnız 2 çalışma, düşük kanıt) ve yaşam kalitesi arttı (SMD 0,90). Belirtisi olmayan genel ergen gruplarında depresyon ve kaygıda anlamlı etki görülmedi; bilişsel davranışçı terapiyle karşılaştırma için kanıt yetersizdi.",
@@ -401,7 +646,22 @@
      "limits": "Çalışmalar küçük ve sayıca azdı; önemli sonuçlarda kanıt düşük kesinlikte. Türkiye'de ACT veren uzmana erişim sınırlı.",
      "rel": [
       "ergen-cep"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "6–13 yaşta işlev kaybı yapan ruhsal bozukluk %17,1, anksiyete bozukluğu %5,3. Kabul ve kararlılık terapisine ülkemizde erişimi gösteren kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "EPICPAT-T (Nord J Psychiatry 2019)",
+        "url": "https://doi.org/10.1080/08039488.2019.1574892"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "tip1-dm-bazal-insulin-cochrane-nma",
@@ -422,7 +682,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Bilgiyi günceller",
      "what": "Detemir, glarjin, degludek ve ikodek NPH insülinle karşılaştırıldı. Erişkinlerde HbA1c'de anlamlı fark yoktu (detemir için yüksek kesinlikli kanıt). Degludek açlık kan şekerini daha çok düşürdü; detemir ağır hipoglisemiyi azaltabilir (erişkinde RR 0,77, çocukta 0,59; düşük kesinlik), ikodek ise gece hipoglisemisini artırabilir (RR 1,23). Yazarlar analogların üstünlükten çok 'en az NPH kadar iyi' olduğunu belirtiyor.",
@@ -431,7 +692,23 @@
      "rel": [
       "temd-dm-2026",
       "ada-soc-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Tip 1 diyabet sıklığı için ulusal veri bulunamadı. Gündem: SGK Aralık 2024'te tip 1 diyabetli çocuklarda sensörü ödemeye başladı, Aralık 2026'da bedel güncellendi. Glarjin ve detemir SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "SGK sensör ödemesi (12 Aralık 2026 tebliği, haber)",
+        "url": "https://www.foreks.com/haber/detay/6b1c86785623134edb2db23a/PICNEWS/tr/sgk-dan-saglik-hizmetleri-ve-ilac-odemelerine-iliskin-kapsamli-duzenleme-12-12-26/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     }
    ]
   },
@@ -460,7 +737,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Danışmanlığı değiştirir",
      "what": "Klinikler, HPV aşısını 9–10 yaşta ya da 11–12 yaşta önerme politikasına randomize edildi. Erken öneri kolunda iki dozluk serinin tamamlanma yaşı ortanca 12,2, geç öneri kolunda 13,3 yıl oldu (fark −1,1 yıl; %95 GA −1,9 ile −0,3). 13 yaşına kadar seriyi tamamlayanların oranı %61,7'ye karşı %45,1 idi (risk oranı 1,37; %95 GA 1,04–1,74).",
@@ -469,7 +747,27 @@
      "rel": [
       "asi-takvimi",
       "kanser-tarama"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gündem: ücretsiz HPV aşısı sözü ve Kasım 2026 bütçe görüşmesindeki çağrı. Aşı ruhsatlı, ulusal takvimde değil ve SGK ödemiyor; aşılama aile kararıyla ve ücretli.",
+      "kaynak": [
+       {
+        "ad": "Ücretsiz HPV aşısı sözü (21 Ocak 2026 haberi)",
+        "url": "https://reflexhaber.com/bakanligin-ucretsiz-hpv-asisi-sozu-havada-kaldi"
+       },
+       {
+        "ad": "Bütçe görüşmesinde HPV aşısı çağrısı (16 Kasım 2026)",
+        "url": "https://www.trtv.net/2026/11/16/akpli-vekilden-ucretsiz-hpv-asisi-cagrisi/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "cgm-birinci-basamak-insulin-t2d",
@@ -489,7 +787,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Başlangıç HbA1c ortalaması %8,8 olan, insülin kullanan erişkinlerde HbA1c 12 ayda sürekli glukoz izlemi (CGM) kolunda 0,80, parmak ucu ölçüm kolunda 0,47 puan düştü; düzeltilmiş fark CGM lehine 0,33 puandı (%95 GA 0,07–0,59). Diyabete bağlı sıkıntı ölçeğinde (DDS-17) gruplar arasında anlamlı fark çıkmadı.",
@@ -498,7 +797,27 @@
      "rel": [
       "temd-dm-2026",
       "ada-soc-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Erişkinlerde diyabet %16,5 (TURDEP-II); bildirilen tanı %11,4. Sensörler satılıyor; SGK tip 2 diyabette ödemiyor.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "SGK sensör ödemesi (12 Aralık 2026 tebliği, haber)",
+        "url": "https://www.foreks.com/haber/detay/6b1c86785623134edb2db23a/PICNEWS/tr/sgk-dan-saglik-hizmetleri-ve-ilac-odemelerine-iliskin-kapsamli-duzenleme-12-12-26/"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "toplum-saglik-calisani-hipertansiyon-cochrane",
@@ -518,7 +837,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Standart bakımla karşılaştırıldığında toplum sağlığı çalışanlarının yürüttüğü girişimler kan basıncı kontrolünü artırabilir (RR 1,44; %95 GA 1,15–1,80) ve sistolik basıncı ortalama 5,77 mmHg, diyastolik basıncı 2,37 mmHg daha fazla düşürebilir (düşük kesinlikte kanıt). Tüm nedenlere bağlı ölüm ve yan olaylar üzerindeki etki çok belirsiz; kardiyovasküler ölüm ve morbidite için kullanılabilir veri yok.",
@@ -528,7 +848,22 @@
       "hsgm-ht-2025",
       "thur-2025",
       "esc-ht-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Erişkinlerde hipertansiyon %31 (TURDEP-II). Ülkemizde toplum sağlığı çalışanı kadrosuyla yürütülen bir hipertansiyon programına dair kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "vajinal-lazer-menopoz-gus-cochrane",
@@ -548,13 +883,24 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Kullanımı sorgulatır",
      "what": "CO2 lazer, sahte işleme göre vulvovajinal kurulukta büyük olasılıkla fark yaratmıyor (ortalama fark −0,45; %95 GA −1,37 ile 0,46; orta kesinlikte kanıt). Cinsel ilişkide ağrı, vulvovajinal rahatsızlık ve idrar yaparken ağrıda da fark yok; yalnızca tedaviden memnuniyet büyük olasılıkla artıyor. Topikal östrojen ve kayganlaştırıcılarla karşılaştırmalarda kanıt çok belirsiz. Bildirilen yan etkiler genellikle hafif, ancak izlem kısa ve raporlama tutarsız.",
      "practice": "Vajinal kuruluk ve disparoni için lazer ya da radyofrekans uygulamasını soran kadına, sahte işleme üstünlüğünün gösterilemediği ve uzun dönem güvenlilik verisinin yetersiz olduğu söylenebilir. İlk seçenekler nemlendirici, kayganlaştırıcı ve uygun hastada lokal östrojen olmaya devam ediyor.",
      "limits": "Çalışmalar küçük, izlem süreleri kısa; cinsel işlev ve uzun dönem etkiler için kanıt düşük ya da çok düşük kesinlikte. Yan etki tanımları çalışmalar arasında tutarsız.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Menopozun genitoüriner sendromu için Türkiye sıklık verisi bulunamadı. Bulgu olumsuz; hastaya danışmanlıkta doğrudan kullanılabilir.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "nexaf-egzersiz-af-yuku",
@@ -575,7 +921,8 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Danışmanlığı destekler",
      "what": "Fiziksel olarak yeterince aktif olmayan paroksismal ya da persistan AF hastalarında 12 ay boyunca AF'de geçen sürenin oranı egzersiz kolunda ortalama %3,9, olağan bakım kolunda %7,1 oldu (düzeltilmiş fark 3,4 puan; %95 GA 0,6–6,2). Zirve oksijen tüketimi egzersiz kolunda 2,1 mL/kg/dk daha fazla arttı. AF'ye özgü yaşam kalitesi (AFEQT) iki grupta da iyileşti; aralarında fark yoktu.",
@@ -584,7 +931,23 @@
      "rel": [
       "esc-af-2024",
       "esc-rehab-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Atriyal fibrilasyon için toplum sıklığı bulunamadı; AFTER çalışmasında 17 merkezden 2.242 hasta izlendi, ölümlerin %34,7'si dolaşım sistemi hastalıklarından. Egzersiz önerisi ilaç ya da cihaz gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "AFTER çalışması (Türk Kardiyol Dern Arş 2013)",
+        "url": "https://search.trdizin.gov.tr/yayin/detay/161913"
+       },
+       {
+        "ad": "TÜİK ölüm nedenleri 2025 (haber özeti)",
+        "url": "https://tr.euronews.com/2026/06/25/turkiyede-en-yaygin-olum-sebepleri-aciklandi"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "better-yasli-akut-kas-iskelet-agri-video",
@@ -606,13 +969,26 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Bilgi amaçlı",
      "what": "Olağan bakım, etkileşimli eğitim videosu ve video + 48–72 saatte hemşire telefonu + birinci basamak hekimine mesajdan oluşan tam girişim karşılaştırıldı. Altıncı ayda Kısa Ağrı Envanteri toplam puanı sırasıyla 2,84, 2,35 ve 2,22 idi; üç kollu birincil karşılaştırma anlamlı çıkmadı. Olağan bakıma göre fark video için −0,55 (%95 GA −1,14 ile 0,04), tam girişim için −0,58 (−1,17 ile 0,00) puandı.",
      "practice": "Akut ağrının kronikleşmesini önlemek için erken eğitim ve izlem mantıklı ve düşük maliyetli, ancak bu çalışmada kanıtlanmış bir yarar yok. Hareketin sürdürülmesi, güvenli analjezik kullanımı ve kısa aralıklı kontrol önerileri değişmiyor.",
      "limits": "İki girişim kolunu birleştiren ve küçük bir fark gösteren analiz sonradan yapıldı (post hoc). Günlük opioid kullananlar dışlandı; tek eyaletteki acil servislerde yürütüldü.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "15 yaş üstünde bel bölgesi sorunu %24,6, boyun %17,2. Bulgu olumsuz; ek bir yapı gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "screentrustmri-yz-yuksek-risk-ek-mr",
@@ -633,7 +1009,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Takipte: rehberler değişebilir",
      "what": "Tarama mamografisi negatif olan 40–74 yaş kadınların %7,6'sı görüntü tabanlı bir yapay zekâ aracıyla yüksek riskli sayıldı. Bu gruptan randomize edilenlerde erken tanı başarısızlığı (aralık kanseri, 15 mm'den büyük invaziv tümör ya da lenf nodu tutulumu) ek MR kolunda 1000 kadında 4,8, MR yapılmayan kolda 26,1 oldu; mutlak fark 1000 kadında −21,3 (%95 GA −34,9 ile −7,7).",
@@ -641,7 +1018,26 @@
      "limits": "Tek merkezli; davet edilen yüksek riskli kadınların yaklaşık üçte biri katıldı. Sonuç ölüm değil, ara bir ölçüt; yalancı pozitiflik, fazla tanı ve maliyet bu özetten değerlendirilemiyor.",
      "rel": [
       "kanser-tarama"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Yılda 25.080 yeni meme kanseri; 40–69 yaşa iki yılda bir ücretsiz mamografi. Tarama programında yapay zekâ ile risk sınıflaması ve ek MR uygulandığına dair kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "GLOBOCAN Türkiye bilgi notu",
+        "url": "https://gco.iarc.who.int/media/globocan/factsheets/populations/792-turkiye-fact-sheet.pdf"
+       },
+       {
+        "ad": "Ulusal kanser tarama programı (16 Ağustos 2025 haberi)",
+        "url": "https://www.ntv.com.tr/turkiye/saglik-bakanligindan-yeni-uygulama-15-milyon-vatandasa-kanser-taramasi-smsi,vSCLG0Hfq0S1z6NMt7_QMA"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "erken-gec-zaman-kisitli-beslenme-ergen-obezite",
@@ -662,7 +1058,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 2
      },
      "effect": "Bilgi amaçlı",
      "what": "Kalori kısıtlaması olmadan, 8 saatlik yeme penceresi uygulayan iki grupta da BKİ'nin 95. persentile oranı azaldı: erken pencerede −%4,7, geç pencerede −%2,8; aradaki fark 1,8 puandı ve anlamlı değildi (%95 GA −0,2 ile 3,9). Uyku, metabolik göstergeler ve kalori alımında fark yoktu; ciddi yan olay görülmedi. Uyum yüksekti (haftada ortanca 5–6 gün).",
@@ -670,7 +1067,19 @@
      "limits": "Standart bakım kontrol grubu yok; yazarlar bulguları keşif niteliğinde sayıyor. Küçük, tek merkezli; katılımcıların %21'i 24. hafta değerlendirmesini tamamlamadı ve çoğunluğu Hispanik kökenliydi.",
      "rel": [
       "temd-obezite-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "15 yaş üstünde obezite %20,2; çocuk ve ergen verisi (COSI-TUR 2022) açılamadı. Beslenme önerisi ilaç gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     }
    ]
   },
@@ -698,7 +1107,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Pratiği değiştirebilir",
      "what": "Sistolik kan basıncındaki her 5 mmHg düşüş, majör kardiyovasküler olayları yaklaşık %10 azalttı (HR 0,90; %95 GA 0,88–0,92) ve bu göreli etki en düşük risk diliminden (5 yıllık risk <%4) en yükseğe (>%27) kadar değişmedi. Mutlak risk azalması yüksek riskte 5 yılda 2,6 puan, düşük riskte 0,4 puan oldu; bir olayı önlemek için tedavi edilmesi gereken kişi sayısı 38'e karşı 255 idi. Hipotansiyon gibi hemodinamik yan olaylar, böbrek olayları ve düşmeler tedaviyle bir miktar arttı.",
@@ -709,7 +1119,27 @@
       "thur-2025",
       "hsgm-ht-2025",
       "kvr-kilavuz-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Erişkinlerde hipertansiyon %31; kontrolsüz hipertansiyon 2023'te %44,2. Antihipertansifler SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "DSÖ: Türkiye 2023 hane halkı araştırması",
+        "url": "https://www.who.int/europe/news/item/28-05-2025-turkiye-completes-national-household-survey-on-noncommunicable-disease-risk-factors"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "psa-tarama-sd-ma-2026",
@@ -729,7 +1159,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Dikkat gerektirir",
      "what": "55–69 yaşta başlayıp 2–4 yılda bir tekrarlanan PSA taramasına davet edilen her 1000 erkekte 20 yılda en az 2 prostat kanseri ölümü ve en az 6 metastatik kanser daha az görüldü (orta kesinlik). Buna karşılık en az 20 aşırı tanı ve en az 150 yanlış pozitif sonuç oldu. Tek seferlik davetin ya da 70–74 yaşta başlamanın önemli bir yarar veya zarar getirmeyebileceği, 50–54 yaş içinse kanıtın belirsiz olduğu bildirildi.",
@@ -739,7 +1170,23 @@
       "uspstf",
       "kanser-tarama",
       "periyodik-muayene"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Yılda 18.749 yeni prostat kanseri, 4.851 ölüm. Ulusal tarama programında PSA yok; test istenebiliyor, karar hastayla birlikte verilir.",
+      "kaynak": [
+       {
+        "ad": "GLOBOCAN Türkiye bilgi notu",
+        "url": "https://gco.iarc.who.int/media/globocan/factsheets/populations/792-turkiye-fact-sheet.pdf"
+       },
+       {
+        "ad": "Ulusal kanser tarama programı (16 Ağustos 2025 haberi)",
+        "url": "https://www.ntv.com.tr/turkiye/saglik-bakanligindan-yeni-uygulama-15-milyon-vatandasa-kanser-taramasi-smsi,vSCLG0Hfq0S1z6NMt7_QMA"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "akciger-nodul-izlem-yogunlugu-krkc",
@@ -759,7 +1206,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Dikkat gerektirir",
      "what": "Akciğer kanseri tanısı daha az yoğun izlem kolunda %1,5, daha yoğun kolda %1,4 oldu. Tanı anında 20 mm'den büyük kanser oranı %36,3'e karşı %27,7 idi; düzeltilmiş fark 7 puan (%95 GA −2,0 ile 15,9) bulundu. Önceden belirlenen 5 puanlık eşik nedeniyle daha seyrek izlemin 'daha kötü değil' olduğu gösterilemedi.",
@@ -767,7 +1215,23 @@
      "limits": "Kollardaki izleme uyum farklıydı; çalışma ikincil sonlanımlar için güçsüz kalmış olabilir; sonuç sağlık sistemine özgü olabilir.",
      "rel": [
       "kanser-tarama"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Akciğer kanseri en sık kanser: yılda 37.846 yeni olgu, 31.674 ölüm; her gün tütün kullananlar %28,3. İzlem aralığı kararı görüntüleme ve sevkle uygulanabilir.",
+      "kaynak": [
+       {
+        "ad": "GLOBOCAN Türkiye bilgi notu",
+        "url": "https://gco.iarc.who.int/media/globocan/factsheets/populations/792-turkiye-fact-sheet.pdf"
+       },
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "ev-kb-tele-titrasyon-tek-hap",
@@ -787,7 +1251,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Dikkat gerektirir",
      "what": "Ofis sistolik kan basıncı müdahale kolunda 9,7 mmHg, olağan bakımda 5,8 mmHg düştü (fark −3,9 mmHg; %95 GA −7,5 ile −0,3); diyastolik farkı −3,1 mmHg oldu. Kan basıncı kontrolüne ulaşma %73,3'e karşı %67,4 ile anlamlı farklı değildi. Yan etki nedeniyle ilacı bırakma müdahale kolunda daha sıktı (%8,3'e karşı %0,5).",
@@ -798,7 +1263,27 @@
       "thur-2025",
       "esc-ht-2024",
       "vital-bulgular-asc"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Hipertansiyon %31, kontrolsüz olanlar %44,2. Evde ölçüm ve tek tablet kombinasyonlar (çoğu SGK'ca ödenir) var; uzaktan doz ayarı için tanımlı bir hizmet kaynağı bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "DSÖ: Türkiye 2023 hane halkı araştırması",
+        "url": "https://www.who.int/europe/news/item/28-05-2025-turkiye-completes-national-household-survey-on-noncommunicable-disease-risk-factors"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "mifepriston-acil-kontrasepsiyon-cochrane",
@@ -818,7 +1303,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Dikkat gerektirir",
      "what": "Orta doz mifepriston (25–50 mg) levonorgestrele göre gebeliği azalttı (RR 0,67; %95 GA 0,49–0,91; orta kesinlik) ve yan etkiler daha az bildirildi (RR 0,55). Düşük doz (<25 mg) da levonorgestrelden daha etkiliydi (RR 0,73; %95 GA 0,59–0,90; yüksek kesinlik). Adetin gecikmesi mifepristonla daha sıktı (RR 1,29–1,52). Bakırlı RİA ile karşılaştırmada kanıt kesinliği çok düşüktü.",
@@ -826,7 +1312,22 @@
      "limits": "Çalışmaların büyük kısmı tek ülkeden; dozlar ve kullanım zamanı farklı; bakırlı RİA ile doğrudan karşılaştırma zayıf.",
      "rel": [
       "dsb-rehberi-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Acil kontrasepsiyon gereksinimi için açılabilen Türkiye verisi bulunamadı. Mifepriston TİTCK aktif ürün listesinde yok; levonorgestrel ve ulipristal var, SGK ödemiyor.",
+      "kaynak": [
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "mfgm-mama-bilissel-gelisim-rkc",
@@ -846,7 +1347,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 0
      },
      "effect": "Bilgi amaçlı",
      "what": "12. ayda bilişsel puanda gruplar arasında fark yoktu (fark 0,68; %95 GA −1,94 ile 3,31). İkincil sonlanımda 85'in altında bilişsel puan oranı zenginleştirilmiş mamayla daha düşük bulundu (%4,8'e karşı %11,5; düzeltilmiş RR 0,42). 24. aydaki dil puanı artışı bakım verenin eğitimine göre düzeltilince anlamlılığını yitirdi.",
@@ -855,7 +1357,18 @@
      "rel": [
       "emzirme-rehberi",
       "bce-izlem-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Türkiye'de mama kullanım sıklığı ve bu içerikli mamaların satışı için kaynak bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "pediatrik-ileri-bakim-planlamasi-cochrane",
@@ -875,7 +1388,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 0
      },
      "effect": "Bilgi amaçlı",
      "what": "Yaşam kalitesi, ailede depresyon, iletişim ve karar çatışması sonuçlarında ileri bakım planlamasının etkisi düşük ya da çok düşük kesinlikte kaldı; net bir yarar ya da zarar gösterilemedi.",
@@ -883,7 +1397,22 @@
      "limits": "Az sayıda ve küçük çalışma; sonlanım ölçütleri farklı; çoğu yüksek gelirli ülkeden.",
      "rel": [
       "esh-palyatif-yonetmelik"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Türkiye'de ileri bakım talimatlarını düzenleyen özel bir yasa yok, hukuki bağlayıcılığı belirsiz. Yaşamı sınırlayan hastalığı olan çocuklar için sıklık verisi bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "Advance directives and the Turkey context (2023)",
+        "url": "https://www.cambridge.org/core/product/71EB4C41E7A3B0FA52467C94F44F651E/core-reader"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     }
    ]
   },
@@ -911,7 +1440,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Dikkat gerektirir",
      "what": "Yaşam tarzı danışmanlığına ek olarak semaglutid ya da plasebo verildi. 68. haftada BKİ değişimi semaglutidle %−13,5, plaseboyla %+2,7 idi (fark −16,2 puan; %95 GA −19,4 ile −12,9). BKİ kategorisinde düşüş %79'a karşı %23 oldu; obezite eşiğinin (yaş-cinsiyete göre 95. persentil) altına inenler %38'e karşı %2 idi. 104. haftada fark −17,8 puan olarak sürdü. Gastrointestinal yan etkiler semaglutidle daha sıktı.",
@@ -921,7 +1451,30 @@
       "temd-obezite-2024",
       "who-glp1-obezite-2025",
       "bce-izlem-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2; çocuk verisi açılamadı. Semaglutid ruhsatlı ama SGK ödemiyor; 6–12 yaş için onaylı endikasyon bilgisi bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "Türkiye'de GLP-1 ilaçları: ruhsat ve SGK (30 Ekim 2026)",
+        "url": "https://halflifejournal.com/peptitler/glp-1-ilaclari-turkiye/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "surmount-adolescents-tirzepatid",
@@ -941,7 +1494,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Dikkat gerektirir",
      "what": "Obez ya da en az bir obeziteye bağlı komplikasyonu olan fazla kilolu ergenlere sağlıklı yaşam programına ek olarak tirzepatid (en yüksek tolere edilen doz 5, 10 ya da 15 mg) veya plasebo verildi. 72. haftada BKİ tirzepatidle %18,5 azaldı, plaseboyla %0,5 arttı (fark −19,0 puan; %95 GA −23,9 ile −14,1). BKİ'de en az %5 azalma %79,6'ya karşı %28,5 idi; 10 önemli ikincil sonlanımın tümü tirzepatid lehineydi. En sık yan etkiler hafif-orta gastrointestinal yakınmalardı.",
@@ -951,7 +1505,30 @@
       "temd-obezite-2024",
       "who-glp1-obezite-2025",
       "ergen-cep"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2. Tirzepatid ruhsatlı ama SGK ödemiyor; ergen endikasyonu bilgisi bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "Türkiye'de GLP-1 ilaçları: ruhsat ve SGK (30 Ekim 2026)",
+        "url": "https://halflifejournal.com/peptitler/glp-1-ilaclari-turkiye/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "cochrane-pr-koah-alevlenme",
@@ -971,7 +1548,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Pratiği değiştirebilir",
      "what": "Alevlenme sonrası en az egzersiz eğitimi içeren rehabilitasyon olağan bakımla karşılaştırıldı. Rehabilitasyon yeniden yatış riskini muhtemelen azaltıyor (OR 0,52; %95 GA 0,32–0,84; orta kesinlik). SGRQ toplam skorunda 9,05 puanlık iyileşme (minimal önemli fark 4 puan) ve 6 dakika yürüme mesafesinde 57,8 m artış yüksek kesinlikte gösterildi. Mortalite üzerindeki etki belirsiz (OR 0,84; %95 GA 0,49–1,43; düşük kesinlik).",
@@ -980,7 +1558,23 @@
      "rel": [
       "gold-2027",
       "gogus-evde-saglik"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Tahminen 4 milyon KOAH hastası. Pulmoner rehabilitasyon ülkemizde yapılıyor, ancak merkez sayısı yetersiz (Solunum Derneği, 2024).",
+      "kaynak": [
+       {
+        "ad": "Dünya KOAH Günü 2026 (haber)",
+        "url": "https://gazetememur.com/yasam/turkiyede-koah-hastalarinin-yuzde-90i-tani-almadan-yasiyor,nhmuCv-_yEOsUX2kjnNfyA"
+       },
+       {
+        "ad": "Solunum rehabilitasyonuna erişim çağrısı (14 Mart 2024)",
+        "url": "https://bianet.org/haber/solunum-derneginden-cagri-solunum-rehabilitasyonu-tedavisine-erisim-artmali-293088"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "bproad-kognisyon-dm",
@@ -1000,7 +1594,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "≥50 yaş, KB'si yüksek ve kardiyovasküler riski artmış tip 2 diyabetlilerde yoğun (<120 mmHg) ve standart (<140 mmHg) sistolik hedef karşılaştırıldı. Bir yılda ortalama sistolik KB 121,6'ya karşı 133,2 mmHg idi. Demans ya da hafif bilişsel bozukluk 100 kişi-yılda 3,69'a karşı 3,89 olayla farklı değildi (HR 0,96; %95 GA 0,86–1,06). MR alt grubunda yoğun kolda beyaz cevher lezyon artışı daha azdı.",
@@ -1011,7 +1606,23 @@
       "esc-ht-2024",
       "temd-dm-2026",
       "ada-soc-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Diyabet %16,5, hipertansiyon %31. Kan basıncı hedefi kararı mevcut ilaçlarla uygulanabilir.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "comeback-fiziksel-aktivite",
@@ -1031,7 +1642,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "800 m yürümekte güçlük çeken ancak evden yardımsız çıkabilen erişkinler 2 haftada bir telefonla fizyoterapist koçluğu, tek yönlü SMS ya da bekleme listesine ayrıldı. Altıncı ayda koçluk grubunda günlük adım bekleme listesine göre 931 (%95 GA 409–1452), SMS grubuna göre 571 fazlaydı. SMS grubu ile bekleme listesi arasında anlamlı fark yoktu (359 adım). Ciddi yan etki görülmedi.",
@@ -1040,7 +1652,18 @@
      "rel": [
       "yasli-degerlendirme-ah",
       "yasli-tani-tedavi"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Hareket kısıtlılığı sıklığı ve telefonla fizyoterapist koçluğu hizmeti için Türkiye kaynağı bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "cochrane-demir-destegi-cocuk",
@@ -1060,7 +1683,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Tek başına demir, plaseboya ya da girişimsizliğe göre demir eksikliği anemisini muhtemelen azaltıyor (RR 0,24; %95 GA 0,20–0,30; orta kesinlik). Boy ve kilo z skorları, öksürük, ateş ve solunum yolu hastalığı üzerine etkisi yok ya da çok az (yüksek kesinlik). Kusma ve ishalde fark düşük kesinlikte belirsiz; dışkı renginde koyulaşma artıyor.",
@@ -1069,7 +1693,19 @@
      "rel": [
       "d-vitamini-demir",
       "bce-izlem-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Çocuk ve ergenlerde demir eksikliği bölgeye göre %6,5–42 bildiriliyor. Demir Gibi Türkiye programıyla 4–12 ay bebeklere ücretsiz demir veriliyor.",
+      "kaynak": [
+       {
+        "ad": "Demir eksikliği ve Demir Gibi Türkiye (16 Ağustos 2024 haberi)",
+        "url": "https://www.cnnturk.com/saglik/galeri/demir-eksikliginin-beyne-etkisi-korkunc-zehir-gibi-hafizanin-sirri-bu-besinlerde-iste-demir-deposu-besinler-listesi-2141504"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "direnc-egzersizi-depresyon-ma",
@@ -1089,7 +1725,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "En az 3 haftalık direnç (kuvvet) egzersizi tüm karşılaştırmalarda küçük düzeyde antidepresan etkiyle ilişkiliydi (Δ=0,32; %95 GA 0,25–0,39). Etki inaktif kontrollere göre daha büyük (Δ=0,54), aerobik egzersiz, gevşeme ya da eğitim gibi aktif karşılaştırmalara göre daha küçük ama anlamlıydı (Δ=0,21). Ruhsal hastalığı olanlarda etki daha belirgindi (Δ=0,40).",
@@ -1097,7 +1734,19 @@
      "limits": "Çalışmalar arası yüksek heterojenlik; gizli randomizasyon olan çalışmalarda etki daha küçük; katılımcıların çoğu ruhsal hastalık tanısı olmayan ya da başka hastalığı olan bireyler.",
      "rel": [
       "nice-cks"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gündem: antidepresan satışı 2016'da 45,1 milyon kutudan 2025'te 71,5 milyon kutuya çıktı (Ocak 2026). Depresyon sıklığı için açılabilen ulusal veri bulunamadı. Egzersiz önerisi ilaç gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "Antidepresan satışları (23 Ocak 2026 haberi)",
+        "url": "https://turkishminute.com/2026/01/23/antidepressant-use-hits-record-high-in-turkey-as-economic-strain-deepens/"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "cochrane-zerdecal-osteoartrit",
@@ -1117,7 +1766,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Dikkat gerektirir",
      "what": "Üç aya kadar izlemde zerdeçal ağrıyı plaseboya göre 0–10 ölçeğinde 0,72 puan daha fazla azalttı; bu fark klinik anlamlılık eşiği olarak kabul edilen 1,5 puanın altında kaldı. Fonksiyon ve yaşam kalitesinde fark yoktu (düşük kesinlik). Hastanın bildirdiği tedavi başarısı 1000'de 107'ye karşı 191 idi (RR 1,78). Yan etkiler konusunda kanıt çok belirsiz.",
@@ -1125,7 +1775,18 @@
      "limits": "Kısa (≤3 ay) ve küçük çalışmalar; farklı formülasyonlar; yalnızca diz osteoartriti; yayın yanlılığı şüphesi.",
      "rel": [
       "nice-cks"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Diz osteoartriti sıklığı ve zerdeçal ürünlerinin kullanımı için Türkiye kaynağı bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     }
    ]
   },
@@ -1154,7 +1815,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Pratiği değiştirebilir",
      "what": "Primer korunma amacıyla statin kullanan, en az iki kronik hastalığı olan ≥70 yaş bireyler statini bırakma ya da sürdürme kollarına ayrıldı. Birincil sonlanım (ölümcül olmayan MI, iskemik inme ya da tüm nedenli ölüm) açısından 2 yıllık olaysız sağkalım farkı −2,0 hafta (%95 GA −3,7 ile −0,3) idi ve önceden belirlenen −5,2 haftalık sınırın içinde kaldı. Ham olay oranı bırakma kolunda %12,7, devam kolunda %9,2; ciddi advers olay %43,0'e karşı %39,8 idi.",
@@ -1164,7 +1826,23 @@
       "esc-lipid-2025",
       "acc-aha-lipid-2026",
       "yasli-degerlendirme-ah"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Erişkinlerin %29,1'inde LDL yüksek; statinler yaygın ve SGK'ca ödeniyor. Bırakma kararı hekimle hastanın birlikte verebileceği bir karar.",
+      "kaynak": [
+       {
+        "ad": "TKD dislipidemi meta-analizi 2018",
+        "url": "https://doi.org/10.5543/tkda.2018.23450"
+       },
+       {
+        "ad": "SUT 4.2.28 özeti",
+        "url": "https://www.ilacabak.com/sutilkegoster.php?Id=28"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "optimal-stroke-sks120",
@@ -1184,7 +1862,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Pratiği değiştirebilir",
      "what": "İzlemde ortalama sistolik basınç yoğun kolda 122,0, standart kolda 135,2 mmHg idi. Birincil bileşik sonlanım (KV ölüm, ölümcül olmayan MI ya da inme, kararsız angina veya kalp yetersizliği nedeniyle yatış) yoğun kolda %10,9, standart kolda %13,5 oldu (HR 0,79; %95 GA 0,67–0,94). Ciddi advers olaylar benzerdi; ancak bileşik böbrek sonlanımı (eGFR'de ≥%50 kalıcı düşüş ya da son dönem böbrek hastalığı) yoğun kolda daha sıktı.",
@@ -1194,7 +1873,27 @@
       "thur-2025",
       "esc-ht-2024",
       "hsgm-ht-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Hipertansiyon %31; ölümlerin %34,7'si dolaşım sistemi hastalıklarından. Hedefe mevcut, SGK'ca ödenen ilaçlarla ulaşılabilir.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "TÜİK ölüm nedenleri 2025 (haber özeti)",
+        "url": "https://tr.euronews.com/2026/06/25/turkiyede-en-yaygin-olum-sebepleri-aciklandi"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "optimal-diabetes-sks120",
@@ -1214,7 +1913,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Yüksek kardiyovasküler riskli, hipertansif tip 2 diyabetlilerde izlemde ortalama sistolik basınç yoğun kolda 121,8, standart kolda 135,4 mmHg idi. Birincil bileşik sonlanım %6,0'ya karşı %6,7 oldu (HR 0,90; %95 GA 0,77–1,06; p=0,20). Ciddi advers olaylar benzerdi (%14,9 ve %14,6).",
@@ -1225,7 +1925,23 @@
       "temd-dm-2026",
       "thur-2025",
       "esc-ht-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Diyabet %16,5, hipertansiyon %31. Hedef kararı mevcut ilaçlarla uygulanabilir.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "tek-tablet-ekip-ht",
@@ -1246,7 +1962,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Pratiği değiştirebilir",
      "what": "Müdahale kliniklerinde hekim-hemşire eğitimi, sağlık koçluğu, evde kan basıncı ölçümü ve geri bildirimle tek tablet kombinasyonlar kullanıldı. Sistolik basınç müdahale grubunda 19,1, standart bakımda 9,0 mmHg düştü (fark −10,1 mmHg; %95 GA −13,3 ile −6,9). 18. ayda <130/80 mmHg'ye ulaşma oranı %69,5'e karşı %29,2 idi; ciddi advers olaylar benzerdi (%7,9 ve %9,9).",
@@ -1256,7 +1973,27 @@
       "thur-2025",
       "hsgm-ht-2025",
       "esc-ht-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Hipertansiyon %31, kontrolsüz olanlar %44,2. Tek tablet ikili ve üçlü kombinasyonlar ruhsatlı, çoğu SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "DSÖ: Türkiye 2023 hane halkı araştırması",
+        "url": "https://www.who.int/europe/news/item/28-05-2025-turkiye-completes-national-household-survey-on-noncommunicable-disease-risk-factors"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "survodutid-cvot",
@@ -1276,7 +2013,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "BKİ ≥27 ve yerleşik KVH ya da risk faktörleri olan erişkinlerde birincil bileşik sonlanım survodutid kollarında %3,7, plaseboda %4,1 oldu (HR 0,89; %95 GA 0,67–1,18; non-inferiorite sağlandı). Bulantı %48–49'a karşı %12, kusma %32–34'e karşı %5 idi; gastrointestinal yan etki nedeniyle tedaviyi bırakma %19–21'e karşı %2 oldu.",
@@ -1285,7 +2023,23 @@
      "rel": [
       "temd-obezite-2024",
       "who-glp1-obezite-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2. Survodutid araştırma aşamasında, TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "orforglipron-uyku-apnesi",
@@ -1305,7 +2059,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "PAP kullanmayanlarda (çalışma 1) AHİ değişimi orforglipron ile −17,8, plaseboyla −4,5 oldu (fark −13,2; %95 GA −17,7 ile −8,7); PAP kullananlarda (çalışma 2) fark −12,0 (%95 GA −17,1 ile −6,9) idi. Yedi temel ikincil sonlanımın altısı (hipoksik yük, uykuyla ilişkili bozulma skoru dahil) orforglipron lehineydi. Gastrointestinal olaylar %68–71'e karşı %37 sıklıktaydı.",
@@ -1314,7 +2069,27 @@
      "rel": [
       "temd-obezite-2024",
       "who-glp1-obezite-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2; uyku apnesi için Türkiye verisi aranmadı. Orforglipron TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "Türkiye'de GLP-1 ilaçları: ruhsat ve SGK (30 Ekim 2026)",
+        "url": "https://halflifejournal.com/peptitler/glp-1-ilaclari-turkiye/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "cochrane-gebelik-d-vitamini-doz",
@@ -1334,7 +2109,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": ">600 IU/gün ile ≤600 IU/gün karşılaştırıldığında preeklampsi (RR 0,90; %95 GA 0,65–1,25), gestasyonel diyabet (RR 0,85; 0,52–1,40), preterm doğum (RR 1,02; 0,78–1,32) ve düşük doğum ağırlığı (RR 0,90; 0,71–1,14) açısından belirgin fark bulunmadı. ≥4000 IU/gün ile <4000 IU/gün karşılaştırmasında da sonuçlar benzerdi; kanıt kesinliği çoğunlukla düşüktü. Advers olay az bildirildi ve gruplar arasında fark görülmedi.",
@@ -1343,7 +2119,19 @@
      "rel": [
       "dob-rehberi-2026",
       "d-vitamini-demir"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gebelere D vitamini desteği 2011'den beri ulusal program (günde 1200 IU). Bulgu daha yüksek dozun ek yarar sağlamadığını gösteriyor.",
+      "kaynak": [
+       {
+        "ad": "Gebelere D Vitamini Destek Programı genelgesi (2011/34)",
+        "url": "https://www.lexpera.com.tr/mevzuat/genelgeler/gebelere-d-vitamini-destek-programi-2011-34"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "hpv-asi-sms-hekim-egitimi",
@@ -1364,7 +2152,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Klinikler 'paket' (HPV'yi diğer ergen aşılarıyla birlikte sunma), 'kanserden korunma odaklı' ya da ertelenmiş eğitim gruplarına; çocuklar da buna uygun SMS ya da mesajsız gruplara ayrıldı. Randomize grup karşılaştırmasında aşıya başlama ve tamamlama oranları farklı değildi. Mesajı fiilen alanlarda başlama (RR 1,17; %95 GA 1,08–1,26) ve tamamlama (RR 1,29; 1,06–1,56) daha yüksekti; ancak bu analiz randomizasyonu korumuyor.",
@@ -1372,7 +2161,27 @@
      "limits": "Tek eyalet; tüm kliniklerde zamanla belirgin artış olduğundan grup farkını saptamak güçleşti; 'mesajı alanlar' analizi gözlemsel nitelikte.",
      "rel": [
       "asi-takvimi"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Gündem: ücretsiz HPV aşısı sözü ve Kasım 2026 çağrısı. Aşı ulusal takvimde olmadığından aşı için hatırlatma sistemi yok; Bakanlık SMS'i yalnız kanser taramasında kullanıyor.",
+      "kaynak": [
+       {
+        "ad": "Ücretsiz HPV aşısı sözü (21 Ocak 2026 haberi)",
+        "url": "https://reflexhaber.com/bakanligin-ucretsiz-hpv-asisi-sozu-havada-kaldi"
+       },
+       {
+        "ad": "Bütçe görüşmesinde HPV aşısı çağrısı (16 Kasım 2026)",
+        "url": "https://www.trtv.net/2026/11/16/akpli-vekilden-ucretsiz-hpv-asisi-cagrisi/"
+       },
+       {
+        "ad": "Ulusal kanser tarama programı (16 Ağustos 2025 haberi)",
+        "url": "https://www.ntv.com.tr/turkiye/saglik-bakanligindan-yeni-uygulama-15-milyon-vatandasa-kanser-taramasi-smsi,vSCLG0Hfq0S1z6NMt7_QMA"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     }
    ]
   },
@@ -1401,7 +2210,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Stabil koroner hastalığı ve orta-ağır iskemisi olan hastalarda 11 yıllık tüm nedenli ölüm invaziv grupta %25,8, konservatif grupta %26,9 idi (düzeltilmiş HR 0,97; %95 GA 0,86–1,09). Kardiyovasküler ölüm (HR 0,88; %95 GA 0,75–1,02) ve kardiyovasküler olmayan ölüm de anlamlı farklı değildi; ortalama sağkalım farkı yalnızca 14 gün çıktı.",
@@ -1409,7 +2219,23 @@
      "limits": "Sol ana koroner darlığı, düşük EF ve yakın tarihli AKS olanlar çalışma dışıydı; konservatif kolda da zamanla revaskülarizasyon yapıldı (niyet-tedavi analizi).",
      "rel": [
       "esc-ccs-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Ölümlerin %34,7'si dolaşım sistemi hastalıklarından. İlaç öncelikli yaklaşım mevcut, SGK'ca ödenen ilaçlarla uygulanabilir.",
+      "kaynak": [
+       {
+        "ad": "TÜİK ölüm nedenleri 2025 (haber özeti)",
+        "url": "https://tr.euronews.com/2026/06/25/turkiyede-en-yaygin-olum-sebepleri-aciklandi"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "prepare-kidney-care",
@@ -1431,7 +2257,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "İleri böbrek yetmezliği olan kırılgan/çoklu hastalıklı yaşlılarda, diyaliz ve nakil kullanılmayan protokollü konservatif yönetime hazırlık ile diyalize hazırlık karşılaştırıldı. Kalite ayarlı yaşam yılı 1,354'e karşı 1,472 idi (düzeltilmiş fark −0,147; %95 GA −0,350 ile 0,056; p=0,16). Hastaneye yatış oranları benzerdi; diyaliz erişim komplikasyonları konservatif kolda daha azdı (IRR 0,41; %95 GA 0,19–0,88).",
@@ -1440,7 +2267,22 @@
      "rel": [
       "kdigo-ckd-2024",
       "esh-palyatif-yonetmelik"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Erişkinlerde kronik böbrek hastalığı %15,7 (CREDIT). Diyalizsiz konservatif yönetim programına ülkemizde erişimi gösteren kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "CREDIT çalışması (NDT 2011)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21051501/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "donuk-omuz-nma",
@@ -1462,13 +2304,25 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Dikkat gerektirir",
      "what": "Kısa dönemde ağrıyı olağan bakıma göre en fazla ekstrakorporeal şok dalga tedavisi azalttı (0–10 ölçekte ortalama fark −1,97; %95 GA −2,97 ile −0,97; orta kesinlik). Fleksiyonu en çok anestezi altında manipülasyon (steroidle 33°, tek başına 26°; orta kesinlik) artırdı. Diğer girişimlerin ve orta dönem etkilerin kanıtı düşük ya da çok düşük kesinlikteydi; güvenlik verileri yetersiz raporlanmıştı.",
      "practice": "Donuk omuzda tedaviler çoğunlukla kısa süreli yarar sağlıyor; hastaya hastalığın genellikle zamanla gerilediği ve tedavilerin etkisinin sınırlı olduğu anlatılmalı. Ağrı ve hareket kısıtlılığı sürüyorsa fizik tedavi ya da ortopedi sevkinde seçenekler bu kanıtla değerlendirilebilir.",
      "limits": "Çalışmaların yaklaşık %71'i yüksek yanlılık riskliydi; bazı karşılaştırmalarda ağ tutarsızlığı vardı; kanıt büyük ölçüde kısa dönemli.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Donuk omuz sıklığı ve şok dalga tedavisinin SGK kapsamı için Türkiye kaynağı bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "relax-perinatal-anksiyete",
@@ -1490,7 +2344,8 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Dikkat gerektirir",
      "what": "16–28. gebelik haftasında, tekrarlayıcı olumsuz düşünce puanı yüksek ve belirgin kaygı bozukluğu olmayan kadınlarda 12 oturumluk çevrimiçi yorumlama yanlılığı düzeltme programı, 8. haftada GAD-7 puanını olağan bakıma göre azalttı (düzeltilmiş fark −1,46; %95 GA −2,36 ile −0,57). Perinatal kaygı ve depresyon puanları da düştü; doğum sonrası dönemde GAD-7 (−0,99) ve EPDS (−1,28) farkı sürdü, işlevsellikte fark yoktu.",
@@ -1499,7 +2354,18 @@
      "rel": [
       "dob-rehberi-2026",
       "dsb-rehberi-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Perinatal anksiyete sıklığı ve Türkçe çevrimiçi bilişsel program için kaynak bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "yz-sohbet-botu-maternal",
@@ -1521,7 +2387,8 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "Gebe ya da 6 aydan küçük bebeği olan kadınlarda üretken yapay zekâ tabanlı annelik sağlığı sohbet botuna erişim, aylık çocuk kitabı gönderilen kontrol grubuna göre 12. ayda kaygı (GAD-7 farkı 0,10; %95 GA −0,77 ile 0,96) ve depresyon (PHQ-9 farkı −0,23; %95 GA −1,05 ile 0,59) puanlarını değiştirmedi. Acil başvuru, doğum sonu kontrol ve kontrasepsiyon kullanımı da farklı değildi.",
@@ -1530,7 +2397,17 @@
      "rel": [
       "dob-rehberi-2026",
       "dsb-rehberi-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Perinatal kaygı ve depresyon için Türkiye sıklık verisi bulunamadı. Sohbet botları herkese açık; bulgu olumsuz ve danışmanlıkta kullanılabilir.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "mobil-market-diyet",
@@ -1551,7 +2428,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "Düşük gelirli konut sitelerine haftalık gelen tam hizmetli gezici market, bekleme listesi kontrolüne göre diyet kalitesi puanını (HEI-2020) anlamlı değiştirmedi (fark 1,25; %95 GA −1,60 ile 4,10). Günlük sodyum alımı 397 mg daha düşüktü; meyve-sebze tüketimi, enerji alımı ve gıda güvencesi farklı değildi. Müdahale grubunun yalnızca %43'ü 5–6. aylarda marketten alışveriş yaptı.",
@@ -1559,7 +2437,22 @@
      "limits": "Yalnızca 12 küme; gruplar arasında başlangıçta farklılıklar vardı; düşük kullanım etkiyi seyreltmiş olabilir; ABD'ye özgü ortam.",
      "rel": [
       "temd-obezite-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2. Gezici market uygulamasına ülkemizde rastlanmadı; bulgu da olumsuz.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "altsye-pcr-bakteri",
@@ -1580,13 +2473,30 @@
       "kanit": 1,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Dikkat gerektirir",
      "what": "Hastaların %41'inde PCR ile bakteri saptandı. Medyan iyileşme süresi bakteri saptanan ve saptanmayanlarda aynıydı (7 gün); düzeltilmiş HR 1,13 (%95 GA 0,84–1,50). Antibiyotik reçetelenmesi bu ilişkiyi değiştirmedi. Öksürük, balgam ve nefes darlığı süreleri de farklı değildi; herhangi bir şiddetteki öksürük medyan 16 gün sürdü.",
      "practice": "Alt solunum yolu enfeksiyonunda nazofarenksten çoklu PCR paneli antibiyotik kararına ya da hastalığın seyrini öngörmeye yardım etmiyor. Antibiyotik kararı klinik değerlendirmeye dayanmalı. Hastaya öksürüğün 2–3 hafta sürebileceği anlatılmalı.",
      "limits": "Geriye dönük ikincil analiz; ana çalışmadaki hastaların bir kısmı dışarıda kaldı; sürüntü bakterisi alt solunum yolu etkenini tam yansıtmayabilir.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "0–6 yaşta son 6 ayda alt solunum yolu enfeksiyonu %6,9; ölümlerin %15,1'i solunum sistemi hastalıklarından. Bulgu olumsuz: test istememek her yerde uygulanabilir.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "TÜİK ölüm nedenleri 2025 (haber özeti)",
+        "url": "https://tr.euronews.com/2026/06/25/turkiyede-en-yaygin-olum-sebepleri-aciklandi"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     }
    ]
   },
@@ -1615,13 +2525,25 @@
       "kanit": 2,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 0
      },
      "effect": "Kullanımı sorgulatır",
      "what": "Orta bölüm aşil tendinopatisinde, tüm gruplara aynı egzersiz programı verilirken yüksek hacimli enjeksiyon 12. ayda ağrı ve işlev (VISA-A) bakımından sahte enjeksiyondan farklı değildi (steroidli −3,5; steroidsiz 4,0 puan). Steroidli enjeksiyon 6. haftada kısa süreli yarar sağladı, ancak 26. haftada steroidsiz enjeksiyona göre daha kötü sonuç verdi (−8,6 puan).",
      "practice": "Aşil tendinopatisinde temel tedavi egzersiz programı ve aktivite düzenlemesidir. Kısa süreli rahatlama için steroidli enjeksiyon istenirse, uzun dönemde sonucu kötüleştirebileceği hastayla konuşulmalıdır.",
      "limits": "Tek merkez (Avustralya), görece küçük örneklem; maliyet analizi ülke koşullarına özgü.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Aşil tendinopatisi sıklığı ve yüksek hacimli enjeksiyonun ülkemizde uygulanması için kaynak bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "fiix-ivf-iui-aciklanamayan-infertilite",
@@ -1641,13 +2563,26 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Danışmanlığı destekler",
      "what": "Açıklanamayan infertilitesi olan çiftlerde 7 ay içindeki kümülatif canlı doğum oranı, ovulasyon indüksiyonlu dört siklus IUI ile %31, tek tam IVF siklusu ile %55 oldu (fark −24 puan); IUI eşdeğer bulunmadı. Gerekirse ek IVF siklusları da dahil edildiğinde 20 ayda oranlar benzerdi (%70'e karşı %71). Ciddi yan etkiler IVF grubunda daha sıktı (14'e karşı 6 çift).",
      "practice": "Açıklanamayan infertilite nedeniyle yönlendirilen çiftlere, IVF'nin gebeliğe daha hızlı ulaştırabileceği ancak uzun dönemde toplam başarının benzer olduğu anlatılabilir; seçim zaman, maliyet ve risk tercihine göre yapılır.",
      "limits": "Pandemi kapanımları sırasında tedavideki çiftler birincil analizden çıkarıldı. Yeni Zelanda/Avustralya sağlık sistemi; maliyet ve erişim koşulları Türkiye'den farklı.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gündem: SGK'nın tüp bebek desteği 2026'da güncellendi; 23–40 yaşta üç denemeye kadar, katılım payıyla ödüyor. İnfertilite sıklığı için ulusal veri bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "SGK tüp bebek şartları (16 Nisan 2026 haberi)",
+        "url": "https://www.ensonhaber.com/saglik/sgk-tup-bebek-tedavi-destegi-2026-guncel-sartlari-ve-yuzdesi"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "cochrane-ergonomi-kol-boyun-omuz",
@@ -1668,13 +2603,26 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Ofis mobilyası düzenlemesi ve ergonomi eğitimi gibi müdahaleler, tedavi yokluğu, olağan bakım ya da plaseboya göre kısa dönemde ağrıda (SMD −0,23; düşük kesinlik), işlevde, iş göremezlikte ve iyileşmede belirgin fark yaratmadı. Egzersiz gibi aktif tedavilerle karşılaştırmada kanıt çok belirsizdi.",
      "practice": "İşe bağlı üst ekstremite yakınmalarında yalnızca ergonomik düzenleme önermek yeterli olmayabilir; egzersiz ve aktif kalma önerileriyle birlikte ele alınmalıdır.",
      "limits": "Çalışmalar heterojen ve küçük; kanıt kesinliği çoğunlukla düşük. Uzun dönem sonuç verisi sınırlı.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Boyun bölgesi sorunu %17,2, bel %24,6. Bulgu olumsuz; ek yapı gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "anaokulu-fiziksel-aktivite-politikasi",
@@ -1694,7 +2642,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 0
      },
      "effect": "Bilgi amaçlı",
      "what": "Stockholm'deki anaokullarında 3–5 yaş çocuklarda politika uygulanan ve uygulanmayan okullarda orta-şiddetli aktivite benzer şekilde arttı (günde 27'den 33 dakikaya; fark 0,3 dakika). Toplam aktivite ve adım sayısında da fark yoktu.",
@@ -1702,7 +2651,18 @@
      "limits": "İsveç'te, pandemi döneminde yapıldı; izlem 6 ay. Sonuç ivmeölçerle ölçülen aktivite; kilo ya da sağlık sonucu değil.",
      "rel": [
       "bce-izlem-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Okul öncesi çocuklarda fiziksel aktivite düzeyi ve benzer bir anaokulu politikası için Türkiye kaynağı bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "ciddi-ruhsal-hastalik-saglik-kontrolu",
@@ -1724,7 +2684,8 @@
       "kanit": 1,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Danışmanlığı destekler",
      "what": "Şizofreni ve bipolar bozukluğu olan kişiler, bakım verenler ve birinci basamak çalışanlarıyla yapılan nitel çalışmalarda beş tema öne çıktı: kontrolün amacının anlaşılması, bireysel ve hizmet kaynaklı engeller, görüşmenin niteliği, sonrasında davranış değişikliğinin zorluğu ve hizmet tasarımıyla ilgili kolaylaştırıcılar.",
@@ -1732,7 +2693,18 @@
      "limits": "Nitel kanıt; az sayıda çalışma, çoğu yüksek gelirli ülkelerden. Etkililik ölçülmedi.",
      "rel": [
       "periyodik-muayene"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Ağır ruhsal hastalığı olanlarda yıllık fiziksel sağlık kontrolü için Türkiye verisi ve tanımlı bir uygulama kaynağı bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "cocuk-evde-hastane-derleme",
@@ -1752,7 +2724,8 @@
       "kanit": 1,
       "poem": 0,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 0
      },
      "effect": "Bilgi amaçlı",
      "what": "Çocukların hastane düzeyinde bakımını evde alan programlarda yükseltme ve yeniden yatış oranları düşük, ciddi yan etkiler seyrek, bakım veren memnuniyeti yüksekti; maliyetler hastane yatışıyla benzer ya da daha düşüktü. Programların kabul ölçütleri, personel yapısı ve izlem yöntemleri büyük farklılık gösteriyordu.",
@@ -1760,7 +2733,18 @@
      "limits": "Kapsam derlemesi; çalışmaların çoğu gözlemsel ve tanımlar farklı. Klinik etkililik doğrudan karşılaştırılmadı.",
      "rel": [
       "esh-palyatif-yonetmelik"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Çocuklarda evde hastane modeli için Türkiye verisi ve uygulama kaynağı bulunamadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     }
    ]
   },
@@ -1790,7 +2774,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Dikkat",
      "what": "Kardiyovasküler hastalık, diyabet, kalp yetersizliği ya da KBH'si olan hastalarda yapılan çift kör RKÇ'lerde SGLT2 inhibitörü alanlarda hemoglobin kontrole göre 0,60 g/dL (%95 GA 0,55–0,66), hematokrit 2,36 puan arttı. Eritropoietin hafifçe yükseldi, transferrin satürasyonu hafifçe azaldı (fark −0,84 puan).",
@@ -1801,7 +2786,23 @@
       "temd-dm-2026",
       "ada-soc-2026",
       "esc-hf-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Diyabet %16,5. Empagliflozin ve dapagliflozin ruhsatlı ve SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "mira2-ablasyon-lng-riu",
@@ -1821,13 +2822,29 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Sevk kararını destekler",
      "what": "60 yaş altı, ağır menstrüel kanama nedeniyle endometrial ablasyon yapılan kadınlarda işlemden hemen sonra 52 mg LNG-RİA takılması 2 yıl içinde histerektomiyi %10'dan %4'e indirdi (RR 0,43; %95 GA 0,24–0,77). Ciddi yan etki oranı iki grupta benzerdi (%8).",
      "practice": "Ağır menstrüel kanama nedeniyle jinekolojiye yönlendirilen ve ablasyon planlanan hastaya, ablasyonla birlikte RİA takılmasının ileride ameliyat gereksinimini azaltabileceği anlatılabilir.",
      "limits": "Açık etiket; körleme yok. Hollanda'daki hastanelerde yapıldı. İzlem 2 yıl; daha uzun süreli sonuçlar bilinmiyor.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Ağır menstrüel kanama sıklığı için Türkiye verisi bulunamadı. Levonorgestrelli RİA ruhsatlı ve SGK'ca ödenen ürünü var; ablasyon sevkle yapılır.",
+      "kaynak": [
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "dehb-mortalite-ma",
@@ -1848,7 +2865,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Bilgi + dikkat",
      "what": "DEHB'li bireylerde tüm nedenlere bağlı ölüm riski arttı (HR 1,71; %95 GA 1,31–2,24). İntihar (HR 1,89), yaralanma (HR 1,55) ve doğal nedenlere bağlı ölüm (HR 1,27) de daha yüksekti. DEHB ilacı kullananlarda tüm nedenlere bağlı ölüm daha düşüktü (HR 0,75).",
@@ -1856,7 +2874,23 @@
      "limits": "Gözlemsel çalışmalar; karıştırıcı etkenler tam dışlanamaz. Çalışmalar arası heterojenlik yüksek. İlaçla ilişkili düşüş nedensellik göstermez.",
      "rel": [
       "ergen-cep"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "6–13 yaşta işlev kaybı yapan DEHB %12,4. Metilfenidat (kırmızı reçete) ve atomoksetin SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "EPICPAT-T (Nord J Psychiatry 2019)",
+        "url": "https://doi.org/10.1080/08039488.2019.1574892"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "qbsafe-diyabet-gorusme-kartlari",
@@ -1876,7 +2910,8 @@
       "kanit": 2,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "HbA1c'si %8'in üzerinde tip 2 diyabetlilerde hastanın muayene öncesi 14 karttan en fazla 3'ünü seçtiği gündem belirleme kiti, 6. ayda hastalığın yaşama müdahalesini (düzeltilmiş fark −3,9; %95 GA −10,4 ile 2,6) ve HbA1c'yi (−%0,2; %95 GA −0,9 ile 0,5) anlamlı değiştirmedi. Hekim memnuniyeti arttı, hasta memnuniyeti değişmedi.",
@@ -1885,7 +2920,19 @@
      "rel": [
       "temd-dm-2026",
       "ada-soc-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Diyabet %16,5. Görüşme kartı ilaç ya da cihaz gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "gaita-fit-postayla-tarama",
@@ -1905,7 +2952,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Dikkat",
      "what": "50–75 yaşında taraması güncel olmayan kişilere yıllık postayla FIT kiti, bilgilendirme ve telefon hatırlatması gönderilen kliniklerde 2. yılda tarama oranı %37,8'e karşı %27,0 idi (fark 10,8 puan). 3. yılda fark anlamlı değildi (%39,4'e karşı %36,5).",
@@ -1914,7 +2962,23 @@
      "rel": [
       "kanser-tarama",
       "uspstf"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Yılda 21.172 yeni kolorektal kanser, 10.630 ölüm. Ülkemizde kit postayla gönderilmiyor; test 50–70 yaşa ASM ve KETEM'de ücretsiz veriliyor.",
+      "kaynak": [
+       {
+        "ad": "GLOBOCAN Türkiye bilgi notu",
+        "url": "https://gco.iarc.who.int/media/globocan/factsheets/populations/792-turkiye-fact-sheet.pdf"
+       },
+       {
+        "ad": "Ulusal kanser tarama programı (16 Ağustos 2025 haberi)",
+        "url": "https://www.ntv.com.tr/turkiye/saglik-bakanligindan-yeni-uygulama-15-milyon-vatandasa-kanser-taramasi-smsi,vSCLG0Hfq0S1z6NMt7_QMA"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "video-kd-ileri-bakim-planlamasi",
@@ -1935,7 +2999,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Danışmanlığı destekler",
      "what": "65 yaş üstü ileri KBH'li hastalarda hemodiyaliz, periton diyalizi ve konservatif tedaviyi anlatan video ile hastanın kendi tercihlerini kaydettiği video beyan, 12 ayda ileri bakım planlaması kaydını artırdı (%56,6'ya karşı %40,0; fark 16,6 puan). Videodan sonra kararsız hasta oranı daha düşüktü (%13,2'ye karşı %41,3) ve konservatif tedaviyi tercih eden daha fazlaydı (%50,7'ye karşı %31,8).",
@@ -1944,7 +3009,23 @@
      "rel": [
       "kdigo-ckd-2024",
       "esh-palyatif-yonetmelik"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Kronik böbrek hastalığı %15,7. İleri bakım talimatlarının ülkemizde özel bir yasal çerçevesi yok.",
+      "kaynak": [
+       {
+        "ad": "CREDIT çalışması (NDT 2011)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21051501/"
+       },
+       {
+        "ad": "Advance directives and the Turkey context (2023)",
+        "url": "https://www.cambridge.org/core/product/71EB4C41E7A3B0FA52467C94F44F651E/core-reader"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "ergen-obezite-duygu-duzenleme",
@@ -1964,7 +3045,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Bilgi + dikkat",
      "what": "13–16 yaş, VKİ ≥85. persentil ergenlerde 6 aylık aile temelli tedaviye duygu düzenleme eklemek tedavi sonunda VKİ z skorunu değiştirmedi (fark 0,03). 12 ay sonra bu grupta kilo geri alımı daha azdı (VKİ z fark −0,09) ve duygusal yeme puanı daha düşüktü; klinik anlamlı kilo kaybı %22'ye karşı %4 idi.",
@@ -1973,7 +3055,22 @@
      "rel": [
       "temd-obezite-2024",
       "ergen-cep"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2; ergen verisi açılamadı. Aile temelli davranışsal tedavi programına erişim için kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "retatrutid-uyku-apnesi",
@@ -1993,7 +3090,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "VKİ ≥27 ve orta-ağır OSA'lı erişkinlerde 80. haftada retatrutid (9–12 mg) apne-hipopne indeksini diyabeti olmayanlarda plaseboya göre saatte yaklaşık 22–24, tip 2 diyabetlilerde 14–15 olay daha fazla azalttı. Vücut ağırlığı %12–22 azaldı (plasebo %5–6). En sık yan etkiler gastrointestinaldi.",
@@ -2002,7 +3100,27 @@
      "rel": [
       "who-glp1-obezite-2025",
       "temd-obezite-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2. Retatrutid araştırma aşamasında, TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "Türkiye'de GLP-1 ilaçları: ruhsat ve SGK (30 Ekim 2026)",
+        "url": "https://halflifejournal.com/peptitler/glp-1-ilaclari-turkiye/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     }
    ]
   },
@@ -2030,13 +3148,30 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Kullanımı sorgulatır",
      "what": "Primer ya da kronik insomni hastalarında tıbbi kendir ile plasebo karşılaştırmasında uyku kalitesi (SMD −0,49; çok düşük kesinlik), toplam uyku süresi (MD 7,68 dakika; çok düşük kesinlik) ve gündüz işlevinde anlamlı fark görülmedi. Tıbbi kendir alan hastalarda yan etkiler belirgin arttı (OR 11,25).",
      "practice": "Uykusuzluk için tıbbi kendir kullanan ya da soran hastaya klinik faydanın kanıtlanmadığı, yan etki riskinin ise arttığı söylenebilir. Klinisyen bu soruyla sıklıkla karşılaşabilir.",
      "limits": "Dahil edilen çalışmalar küçük ve kısa süreli; kanıt kesinliği çok düşük. Kronik kullanım ve farklı kannabinoid formülasyonları değerlendirilmemiş.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Gündem: tıbbi kenevir ürünlerinin eczanede reçeteyle satışı Temmuz 2025'te yasalaştı. Uykusuzluk sıklığı için Türkiye verisi aranmadı. TİTCK aktif ürün listesinde henüz kenevir ürünü yok.",
+      "kaynak": [
+       {
+        "ad": "Tıbbi kenevir yasası (21 Temmuz 2025 haberi)",
+        "url": "https://www.ensonhaber.com/gundem/tibbi-kenevirin-eczanelerde-satisi-yasalasti"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "anthem-uc-icotrokinra",
@@ -2056,13 +3191,29 @@
       "kanit": 2,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 0
      },
      "effect": "Yeni seçenek, dikkat",
      "what": "ANTHEM-UC çalışmasında oral ikotrokinra (IL-23 reseptör antagonisti), orta-ağır ülseratif kolitte 400 mg, 200 mg ve 100 mg dozlarında 12. haftada klinik yanıtı plaseboya göre belirgin artırdı (%63, %58, %55'e karşı %27). 400 mg'da klinik remisyon %30'a karşı %11.",
      "practice": "Ülseratif kolitte IL-23 yolunu ağızdan hedefleyen bir tedavi seçeneği yaklaşıyor olabilir; faz 3 sonuçları bekleniyor. Enjeksiyonla uygulanan biyolojik ilaçlara ağızdan bir alternatif hasta için kolaylık sağlayabilir.",
      "limits": "Faz 2b; küçük örneklem; yalnızca 12 haftalık veri. Faz 3 verisi olmadan klinik uygulamaya geçilemez.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Ülseratif kolit sıklığı için Türkiye verisi bulunamadı. İkotrokinra faz 2b aşamasında, ruhsatlı değil.",
+      "kaynak": [
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "impala-hiv-lalong",
@@ -2082,13 +3233,30 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "IMPALA çalışmasında viral baskılanması olan ama adherans sorunu yaşayan hastalarda 8 haftada bir IM kabotegravir+rilpivirin, 48. haftada viral yük <50 kopya/mL oranı bakımından günlük ağızdan dolutegravir temelli tedaviden geri kalmadı (non-inferiorite) (%91,0'a karşı %89,2). Onaylanmış virolojik başarısızlık enjektabl kolda %1,9, oral kolda %0 idi.",
      "practice": "Adherans desteği yetersiz kalan hastalarda uzun etkili enjektabl tedavi klinik bir seçenek olabilir. Türkiye'de HIV yönetimi uzman hekimin sorumluluğunda; ancak aile hekimi hasta eğitimi ve adherans izleminde rol alabilir.",
      "limits": "Açık etiket; Afrika popülasyonu; virolojik başarısızlık enjektabl kolda daha yüksek (anlamlı değil, ancak güç yetersiz olabilir). Türkiye'ye genellenebilirliği sınırlı.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "2025'te 7.762 yeni HIV tanısı, toplam 66.966 olgu (Kasım 2026); olguların yaklaşık yarısı geç tanı alıyor. Kabotegravir TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "KLİMİK 1 Aralık 2026 açıklaması (haber)",
+        "url": "https://tr.euronews.com/2026/12/06/turkiyede-hiv-vakalar-artiyor-gec-tani-baslica-sorun"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "start-orak-arginin",
@@ -2108,13 +3276,26 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Kullanımı sorgulatır",
      "what": "STArT çalışmasında IV arginin (200 mg/kg yükleme + 100 mg/kg/8 s) ile plasebo karşılaştırıldı; kriz çözüm süresi benzerdi (medyan 60,8'e karşı 65,8 saat, düzeltilmiş fark 7,2 saat; %95 GA −21,6–35,9). Opioid kullanımı, ağrı skoru ve hasta bildirimli sonuçlarda fark yoktu. Futilite nedeniyle erken durduruldu.",
      "practice": "Orak hücre ağrı krizinde arginin eklenmesi yararlı değil; önceki faz 2 bulguları bu büyük çalışmada doğrulanamadı.",
      "limits": "Yalnızca çocuklar (3–21 yaş); ABD çocuk hastanesi popülasyonu; futilite nedeniyle erken durdurulma istatistiksel güveni azaltır.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Orak hücre taşıyıcılığı bölgesel: Çukurova %10, Hatay %8, Mersin %6,1; ulusal hasta sayısı bulunamadı. Bulgu olumsuz ve arginin tedavisi ülkemizde kullanımda değil.",
+      "kaynak": [
+       {
+        "ad": "Hatay hemoglobinopati taraması (derleme verileriyle)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4115955"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "bmj-llm-calisma-raporlama",
@@ -2134,13 +3315,21 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Bilgi + dikkat",
      "what": "Sağlıkta büyük dil modeli (LLM) müdahaleleri değerlendiren klinik denemelerde CONSORT 2025'e ortalama uyum %44, CONSORT-AI'ya %59, TRIPOD-LLM'e %40 bulundu. Model sürümü, giriş öncesi işleme ve zarar raporlaması en sık eksik bildirilen alanlar.",
      "practice": "LLM araçlarına dayalı klinik karar desteği kullanılmadan önce metodolojik kalite sorgulanmalı; bu derleme yapay zeka destekli tıp araçlarına eleştirel bakmanın gerekçesini destekliyor.",
      "limits": "Yapay zeka alanı hızlı değişiyor; derlenmiş çalışmaların çoğu erken dönem. Raporlama kalitesi klinik etkinlikten farklı bir ölçüt.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Araştırma yöntemi üzerine bir çalışma; Türkiye'ye özgü bir sağlık sorunu ya da uygulama içermiyor.",
+      "kaynak": [],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "zips2-orak-cinko",
@@ -2161,13 +3350,30 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Bilgi amaçlı",
      "what": "ZIPS-2 çalışmasında Uganda'da orak hücre anemili 1–5 yaş çocuklarda günlük çinko sülfat 20 mg, 6 aylık takipte tüm nedenlere bağlı enfeksiyon oranını azalttı (hız oranı 0,62; %95 GA 0,45–0,86). Çinko grubunda 80, plasebo grubunda 124 enfeksiyon. Tüm katılımcılara hidroksüre verildi.",
      "practice": "Küçük, tek merkezli, Afrika'ya özgü. Tüm çocuklarda hidroksüre kullanıldığından pratik sonuç sınırlı. Çinko desteği düşük gelirli ortamlarda düşünülebilir; Türkiye bağlamı farklı.",
      "limits": "Tek merkez, küçük örneklem (n=100); yalnızca Uganda popülasyonu; tüm hastalara hidroksüre verilmesi genel popülasyona genellenebilirliği kısıtlar.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Orak hücre taşıyıcılığı bölgesel: Çukurova %10, Hatay %8, Mersin %6,1. Çinko preparatları ruhsatlı ve SGK'ca ödeniyor; çalışma Uganda'da yapıldı, enfeksiyon yükü farklı.",
+      "kaynak": [
+       {
+        "ad": "Hatay hemoglobinopati taraması (derleme verileriyle)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4115955"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "esteps-dusme",
@@ -2188,7 +3394,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "ABD'de 65 yaş ve üstü, 3 soruluk düşme riski taraması pozitif hastalarda elektronik sağlık kaydına gömülü karar desteği (kişiye uygun egzersiz reçetesi, isteğe bağlı fizyoterapi sevki, hasta materyalleri) olağan bakımla karşılaştırıldı. 100 hasta-yılında en az bir düşme hızı 19,3'e karşı 21,2 (hız oranı 0,91; %95 GA 0,88–0,95), düşmeye bağlı yaralanma 15,7'ye karşı 16,7 (hız oranı 0,94) oldu; mortalitede fark yoktu. Müdahale kolundaki hastaların yalnızca %22,1'ine egzersiz reçetesi yazıldı.",
@@ -2197,7 +3404,22 @@
      "rel": [
       "yasli-degerlendirme-ah",
       "yasli-tani-tedavi"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Yılda yaklaşık 255.000 kırılganlık kırığı (2019). Hekim yazılımına gömülü egzersiz önerisinin aile hekimliği bilgi sistemlerinde bulunduğuna dair kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "IOF Türkiye ülke profili 2023",
+        "url": "https://www.osteoporosis.foundation/sites/iofbonehealth/files/2023-09/2023_country_profile_turkey_turkish_final.pdf"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "asiri-aglayan-bebek-sr",
@@ -2218,7 +3440,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Danışmanlığı destekler",
      "what": "Bir yaşından küçük aşırı ağlayan bebeklerin ebeveynlerine yönelik müdahaleleri karşılaştıran çalışmaların derlemesinde, eğitim temelli müdahaleler ebeveyn stresini ya da kaygısını anlamlı azalttı. Bebeğe probiyotik verilen çalışmalarda ebeveynin yaşam kalitesi iyileşti, depresyonda fark görülmedi. Güvenlik verisi bulunamadı, ekonomik kanıt sınırlıydı.",
@@ -2226,7 +3449,22 @@
      "limits": "Birleştirilebilen çalışma az; yanlılık riski belirsiz–yüksek; müdahaleler ve sonuç ölçütleri heterojen.",
      "rel": [
       "bce-izlem-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Aşırı ağlayan bebek sıklığı için Türkiye verisi bulunamadı. Ebeveyn eğitimi yapı gerektirmiyor; probiyotikler eczanede var, SGK ödemiyor.",
+      "kaynak": [
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     }
    ]
   },
@@ -2254,7 +3492,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Pratiği destekler",
      "what": "ACP kılavuzu için yapılan derlemede plaseboya göre östrojen (progestojenle ya da progestojensiz), konjuge östrojen/bazedoksifen ve oksibutinin sıcak basmalarının hem sıklığını hem şiddetini azalttı. NK reseptör antagonistleri, SNRİ, SSRİ, gabapentin ve progestojenler sıklığı azalttı ama şiddeti azaltmadı. Östrojen etkisi doza bağlıydı, uygulama yolundan bağımsızdı. Östrojenler yüksek ekonomik değerli (yüksek kesinlik), fezolinetant düşük değerli bulundu.",
@@ -2263,7 +3502,23 @@
      "rel": [
       "nice",
       "nice-cks"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gündem: östrojen bantları aylardır eczanelere gelmiyor (haber, tarihi okunamadı). Sıklık verisi bulunamadı. Östradiol ve fezolinetant ruhsatlı; östradiolün SGK'ca ödenen ürünü var, fezolinetant ödenmiyor.",
+      "kaynak": [
+       {
+        "ad": "Östrojen preparatlarında arz sorunu (haber)",
+        "url": "https://www.birgun.net/haber/kadinlar-tedavide-bir-basina-birakildi-633949"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "aap-cocuk-iye-sr",
@@ -2283,7 +3538,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 1
      },
      "effect": "Pratiği değiştirebilir",
      "what": "Güncellenen AAP kılavuzuna temel olan derlemede 7 gün ya da daha kısa antibiyotik süresi tekrarlayan İYE riskini artırmadan yan etkileri azaltabilir bulundu. Ağızdan tedavi, parenteral ya da parenteralden ağıza geçişli tedavi kadar etkili görünüyor. VUR ya da mesane-bağırsak disfonksiyonu olan çocuklarda sürekli antibiyotik profilaksisi yeni enfeksiyon ve renal skar oranını belirgin değiştirmezken dirençli İYE'yi artırabilir. Belirtilerin başlangıcından sonraki 72 saat içinde değerlendirme daha az renal skarla ilişkili.",
@@ -2292,7 +3548,17 @@
      "rel": [
       "bce-izlem-2026",
       "nice-cks"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Çocuklarda idrar yolu enfeksiyonu sıklığı için Türkiye verisi bulunamadı. Ağızdan kısa süreli antibiyotik birinci basamakta uygulanabilir.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "ltc-sigara-tesvik",
@@ -2312,7 +3578,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Dikkat",
      "what": "ABD'de 4 sağlık sisteminde siyahi, Hispanik, kırsal ya da düşük gelirli içiciler sor-öner-yönlendir (olağan bakım), buna ek ücretsiz ilaç, ilaç + biyokimyasal doğrulanmış bırakmaya bağlı 600 dolara kadar ödül ya da bunlara ek mobil sağlık aracı kollarına randomize edildi. Doğrulanmış 6 aylık sürekli bırakma oranları sırasıyla %4,3, %5,1, %8,8 ve %7,2 idi. Ödül eklenmesi olağan bakıma göre bırakmayı 4,6 puan artırdı; ücretsiz ilaç tek başına fark yaratmadı.",
@@ -2322,7 +3589,23 @@
       "tahud-tutun-algoritma-2026",
       "who-tutun-birakma-2024",
       "tutun-kanunu-4207"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Her gün tütün kullananlar %28,3. Gündem: Temmuz 2026 kararıyla 1 milyon kişiye ücretsiz bırakma ilacı. Çalışmada işe yarayan para ödülü ülkemizde yok; ücretsiz ilaç tek başına etkisizdi.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "Ücretsiz sigara bırakma ilacı kararı (4 Temmuz 2026)",
+        "url": "https://www.takvim.com.tr/guncel/2026/07/04/sigarayi-birakmak-isteyenlere-ucretsiz-ilac-yeni-karar-resmi-gazetede"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "cover-dmard-asi",
@@ -2343,7 +3626,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 2
+      "etki": 2,
+      "tr": 1
      },
      "effect": "Pratiği değiştirebilir",
      "what": "RA, psoriatik artrit ya da aksiyel spondiloartriti olup anti-TNF, anti-IL-17, abatasept ya da JAK inhibitörü kullanan hastalar ek COVID-19 aşı dozundan sonra tedaviye devam etmeye ya da 2 hafta ara vermeye randomize edildi. 6. haftada spike IgG artışı iki kolda benzerdi (GMFR oranı 0,96; %95 GA 0,36–2,56). Ara verenlerde alevlenme riski arttı (OR 2,27; %95 GA 1,41–3,65), en belirgin JAK inhibitörü kullananlarda; alevlenmeler 6. haftada geriledi.",
@@ -2352,7 +3636,17 @@
      "rel": [
       "ekmud-eriskin-asi-2025",
       "asi-takvimi"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "İnflamatuvar artrit sıklığı için Türkiye verisi aranmadı. Bulgu (aşı sırasında ilacı kesmemek) ek yapı gerektirmiyor.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "fit-pozitif-kolonoskopi-sr",
@@ -2372,7 +3666,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Pratiği destekler",
      "what": "FIT/GGK sonucu pozitif olup kolonoskopiye gitmesi gereken 50–75 yaş hastalarda hasta yönlendirme (navigasyon) tamamlamayı artırdı (RR 1,24), hasta hatırlatmaları (RR 1,32), hekim hatırlatmaları (RR 1,36) ve gastroenteroloji konsültasyonuna otomatik sevk de (RR 1,68) etkiliydi. Kontrol gruplarında kolonoskopi tamamlama %47,8, müdahale gruplarında %69,1 idi.",
@@ -2381,7 +3676,23 @@
      "rel": [
       "kanser-tarama",
       "periyodik-muayene"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Yılda 21.172 yeni kolorektal kanser; gaitada gizli kan taraması ASM ve KETEM'de ücretsiz. Bakanlık tarama için SMS gönderiyor; hekim hatırlatması yapı gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "GLOBOCAN Türkiye bilgi notu",
+        "url": "https://gco.iarc.who.int/media/globocan/factsheets/populations/792-turkiye-fact-sheet.pdf"
+       },
+       {
+        "ad": "Ulusal kanser tarama programı (16 Ağustos 2025 haberi)",
+        "url": "https://www.ntv.com.tr/turkiye/saglik-bakanligindan-yeni-uygulama-15-milyon-vatandasa-kanser-taramasi-smsi,vSCLG0Hfq0S1z6NMt7_QMA"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "equal-acp",
@@ -2401,7 +3712,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Bilgi, dikkat",
      "what": "ABD'nin güneyinde ciddi hastalığı olan 65 yaş üstü siyahi ve beyaz hastalar, eğitimli sağlık çalışanı olmayan kolaylaştırıcıların yürüttüğü yapılandırılmış görüşme (Respecting Choices) ya da kendi kendine doldurulan bir belge (Five Wishes) uygulanan kliniklere randomize edildi. 12 ayda ileri bakım planlaması tamamlama siyahilerde %71'e karşı %62, beyazlarda %68'e karşı %78 oldu; iki gruptaki farklar anlamlı değildi. Toplamda katılımcıların %69'u planlamayı tamamladı, büyük kısmı aileyle yapılan konuşma biçimindeydi.",
@@ -2410,7 +3722,22 @@
      "rel": [
       "esh-palyatif-yonetmelik",
       "yasli-degerlendirme-ah"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "İleri bakım talimatlarının ülkemizde özel bir yasal çerçevesi yok. Hedef grup için Türkiye verisi aranmadı.",
+      "kaynak": [
+       {
+        "ad": "Advance directives and the Turkey context (2023)",
+        "url": "https://www.cambridge.org/core/product/71EB4C41E7A3B0FA52467C94F44F651E/core-reader"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "cochrane-ilac-tanitim",
@@ -2430,7 +3757,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Dikkat",
      "what": "İlaç firmalarının reklam ve eğitim etkinlikleriyle temas, reçetelerin uygunluğunun azalması ve sayısının artmasıyla ilişkiliydi. Hediye ve ödeme alan hekimlerde daha az uygun, daha çok ve muhtemelen daha pahalı reçete görüldü. Ücretsiz numunelerle ilgili kanıt çok belirsizdi. Firma temsilcisi ziyaretini ya da hediyeyi kısıtlayan kurumsal politikalar muhtemelen reçete uygunluğunu artırdı.",
@@ -2438,7 +3766,22 @@
      "limits": "Çalışmaların %88'i ABD'den; çoğu kesitsel ve karıştırıcı etkenler sınırlı kontrol edildi; meta-analiz yapılamadı; ilişki nedensellik göstermez.",
      "rel": [
       "ilaclarin-guvenliligi-yonetmeligi"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Tanıtımın reçeteye etkisi için Türkiye verisi bulunamadı. Yönetmelik hekime avantaj sağlanmasını yasaklıyor, toplantı desteğini sınırlıyor ve değer aktarımının bildirimini istiyor.",
+      "kaynak": [
+       {
+        "ad": "Beşerî Tıbbi Ürünlerin Tanıtım Faaliyetleri Yönetmeliği",
+        "url": "https://www.alomaliye.com/2015/07/03/beseri-tibbi-urunlerin-tanitim-faaliyetleri-hakkinda-yonetmelik-2/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "h2go-cocuk-obezite",
@@ -2458,7 +3801,8 @@
       "kanit": 2,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Bilgi",
      "what": "ABD'de 8–13 yaş çocuklar ve ebeveynleri için gençlik kulüplerinde personelin yürüttüğü 12 oturumluk program (şekerli içeceği azaltma, su tüketimini artırma) olağan programla karşılaştırıldı. Çocukların %17'si fazla kilolu, %37'si obezdi. 12. ayda BKİ z skoru değişiminde gruplar arası fark −0,19 (%95 GA −0,38 ile −0,01) bulundu; şekerli içecek ve su tüketiminde anlamlı fark görülmedi.",
@@ -2467,7 +3811,22 @@
      "rel": [
       "bce-izlem-2026",
       "temd-obezite-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2; çocuk verisi açılamadı. Benzer toplum temelli grup programı için kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "iatrojenik-menopoz-kv-sr",
@@ -2487,7 +3846,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Dikkat",
      "what": "İyatrojenik menopoz (ooforektomi, kemoterapi vb.) doğal menopoza ya da yaş eşli kontrollere göre tüm nedenlere bağlı ölüm (HR 1,08), KV olay (HR 1,25), koroner kalp hastalığı (HR 1,48) ve inme (HR 1,22) riskinde artışla ilişkiliydi. KV ve tüm nedenli ölüm artışı yalnızca 45 yaş öncesi menopozda görüldü. Menopoz yaşındaki her 5 yıllık artış bileşik riskte azalmayla ilişkiliydi (HR 0,89).",
@@ -2496,7 +3856,17 @@
      "rel": [
       "kvr-kilavuz-2025",
       "esc-lipid-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Cerrahi ya da tedaviye bağlı erken menopoz sıklığı için Türkiye verisi bulunamadı. Bulgu risk izlemi ve danışmanlıkta kullanılabilir.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     }
    ]
   },
@@ -2525,7 +3895,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Yeni seçenek, dikkat",
      "what": "KVH ya da KBH'si olan, HbA1c %7–10,5 ve BKİ ≥25 tip 2 diyabetliler günde tek doz oral orforglipron ya da insülin glarjine randomize edildi. Medyan 2 yılda 4 bileşenli MACE orforglipronla %4,2, glarjinle %5,0 oldu (HR 0,84; %95 GA 0,59–1,20) ve non-inferiorite gösterildi. Ciddi hipoglisemi %6,8'e karşı %19,2; gastrointestinal yan etkiler %62'ye karşı %14 idi.",
@@ -2534,7 +3905,27 @@
      "rel": [
       "temd-dm-2026",
       "ada-soc-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Diyabet %16,5. Orforglipron TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "Türkiye'de GLP-1 ilaçları: ruhsat ve SGK (30 Ekim 2026)",
+        "url": "https://halflifejournal.com/peptitler/glp-1-ilaclari-turkiye/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "triumph-1",
@@ -2555,7 +3946,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Dikkat çekici",
      "what": "GIP, GLP-1 ve glukagon reseptörlerine etkili haftalık retatrutid (4, 9, 12 mg) diyabeti olmayan obez erişkinlerde plaseboyla karşılaştırıldı. Vücut ağırlığı 9 mg ile %23,7, 12 mg ile %25,0, plaseboyla %3,9 azaldı. Diz osteoartriti alt grubunda WOMAC ağrı skoru, uyku apnesi alt grubunda apne-hipopne indeksi plaseboya göre anlamlı düştü.",
@@ -2563,7 +3955,27 @@
      "limits": "Üretici destekli; 80 haftalık izlem, KV sonlanım verisi yok; ağrı ve AHİ yalnızca alt gruplarda değerlendirildi.",
      "rel": [
       "temd-obezite-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "15 yaş üstünde obezite %20,2. Retatrutid araştırma aşamasında, TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "Türkiye'de GLP-1 ilaçları: ruhsat ve SGK (30 Ekim 2026)",
+        "url": "https://halflifejournal.com/peptitler/glp-1-ilaclari-turkiye/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "pacer",
@@ -2584,13 +3996,29 @@
       "kanit": 2,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Akut koroner sendrom dışlanıp acilden taburcu edilen, en az orta düzey kaygısı olan (GAD-7 ≥8 ya da panik tarama pozitif) hastalar birinci basamağa yönlendirme, akran destekli internet BDT ya da terapistle uzaktan BDT'ye ayrıldı. 12 ayda GAD-7 tüm kollarda düştü; internet BDT yönlendirmeye göre 1,22 puan daha fazla iyileşme sağladı, fark en çok ağır kaygıda belirgindi. Hastanın kendi bildirdiği iyileşme olasılığı iki BDT kolunda yaklaşık 3 kat yüksekti.",
      "practice": "Tekrarlayan düşük riskli göğüs ağrısı başvurularında kaygıyı GAD-7 ile taramak ve yapılandırılmış BDT'ye (uzaktan da olabilir) yönlendirmek mantıklı; yalnızca 'kalbiniz sağlam' güvencesi yetmeyebilir.",
      "limits": "ABD'de, yalnızca acil başvuruları; kollar arası fark küçük; depresyon ve yetiyitiminde fark yok.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Gündem: antidepresan satışı 2025'te 71,5 milyon kutuya çıktı (Ocak 2026). Türkçe internet tabanlı BDT programı için kaynak bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "Antidepresan satışları (23 Ocak 2026 haberi)",
+        "url": "https://turkishminute.com/2026/01/23/antidepressant-use-hits-record-high-in-turkey-as-economic-strain-deepens/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "triumph-2",
@@ -2610,7 +4038,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Bilgi + dikkat",
      "what": "BKİ ≥27 ve tip 2 diyabeti olan erişkinlerde haftalık retatrutid (4, 9, 12 mg) plaseboyla karşılaştırıldı. 80. haftada ağırlık değişimi sırasıyla %-11,9, -16,8, -18,8, plaseboyla -5,1 idi; glisemik kontrol de iyileşti. İshal ve bulantı belirgin arttı; hipotansiyon ve dizestezi retatrutid gruplarında daha sık görüldü.",
@@ -2620,7 +4049,27 @@
       "temd-obezite-2024",
       "temd-dm-2026",
       "ada-soc-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Diyabet %16,5, obezite %20,2. Retatrutid TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "resolve-hcv",
@@ -2640,13 +4089,33 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Tedavi kısalabilir",
      "what": "Hindistan'da daha önce tedavi almamış, sirozu olmayan HCV hastaları 8 ya da 12 hafta sofosbuvir-velpatasvire randomize edildi. Protokole uygun analizde kalıcı virolojik yanıt (SVR12) 8 haftada %98,8, 12 haftada %99,0 oldu; fark non-inferiorite sınırı içindeydi. İlaca bağlı ciddi yan etki ya da yan etki nedeniyle bırakma olmadı.",
      "practice": "HCV tedavisini sevk ettiğimiz uzmanlar başlatsa da, kısa tedavi uyumu kolaylaştırır; tarama ile saptanan hastaları tedaviye yönlendirmeyi daha da cazip kılar.",
      "limits": "Tek ülke, genç hasta grubu (medyan 35 yaş); siroz ve HIV/HBV koenfeksiyonu dışlandı; açık etiket.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Hepatit C sıklığı için açılabilen Türkiye verisi bulunamadı. Sofosbuvir-velpatasvir ülkemizde yok; sofosbuvir-velpatasvir-voksilaprevir ve sofosbuvir-ledipasvir SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "Türkiye'den çok merkezli hepatit C çalışması (Viruses 2025)",
+        "url": "https://www.mdpi.com/1999-4915/17/7/931"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "super-acl",
@@ -2667,13 +4136,24 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "ÖÇB rekonstrüksiyonundan 9–36 ay sonra diz yakınması süren 18–40 yaş erişkinler haftada iki kez fizyoterapist denetiminde egzersiz + eğitim ya da tek eğitim seansı + kendi kendine egzersiz kaynağına ayrıldı. 4. ayda KOOS skorundaki iyileşme denetimli grupta 4,8 puan daha fazlaydı; ağrıda başarı oranı %73'e karşı %40 idi. 12. ayda kontrol grubu da düzeldiği için fark daraldı; kıkırdak MR bulgularında fark yoktu.",
      "practice": "Ameliyat sonrası süren diz ağrısında öncelikli yaklaşım yapılandırılmış egzersiz; denetim kısa vadede hızlandırıyor ama kendi başına egzersiz de zamanla benzer noktaya ulaşabiliyor.",
      "limits": "Katılımcılar körlenmedi; tek ülke (Avustralya); 12 ay sonrası bilinmiyor.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Ön çapraz bağ yaralanması sıklığı için Türkiye verisi aranmadı. Denetimli egzersiz fizik tedavi sevkiyle yapılabilir.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "synchronize-2",
@@ -2693,7 +4173,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 1,
-      "etki": 0
+      "etki": 0,
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "BKİ ≥27 tip 2 diyabetlilerde haftalık survodutid 3,6 mg ve 6,0 mg plaseboyla karşılaştırıldı. 76. haftada ağırlık %8,2 ve %9,8 azaldı (plasebo %3,9); en az %5 kilo kaybı %57,6 ve %64,5'e karşı %35,1. HbA1c yaklaşık 0,8–0,9 puan düştü; Gİ yan etkiler hastaların dörtte üçünde görüldü.",
@@ -2702,7 +4183,27 @@
      "rel": [
       "temd-obezite-2024",
       "temd-dm-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Diyabet %16,5, obezite %20,2. Survodutid araştırma aşamasında, TİTCK aktif ürün listesinde yok.",
+      "kaynak": [
+       {
+        "ad": "TURDEP-II (Eur J Epidemiol 2013)",
+        "url": "https://doi.org/10.1007/s10654-013-9771-5"
+       },
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     }
    ]
   },
@@ -2731,7 +4232,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Pratiği değiştirebilir",
      "what": "Güney Kore'de CHA₂DS₂-VASc skoru erkekte 1, kadında 2 olan AF hastaları DOAK ya da antikoagülansız izleme randomize edildi. 24 ayda inme, sistemik emboli, majör kanama ve KV ölümden oluşan bileşik sonlanım DOAK grubunda %0,5, tedavisiz grupta %1,5 oldu. Majör kanama iki grupta benzerdi.",
@@ -2739,7 +4241,27 @@
      "limits": "Tek ülke, ortalama yaş 60, açık etiket; olay sayıları düşük.",
      "rel": [
       "esc-af-2024"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "AFTER çalışmasında AF hastalarının yarısı varfarin kullanıyordu, yalnız %41,3'ünde INR etkiliydi. DOAK'lar SGK'ca ödeniyor, ancak varfarin sonrası INR koşulu ve kardiyoloji ağırlıklı sağlık kurulu raporu gerekir.",
+      "kaynak": [
+       {
+        "ad": "AFTER çalışması (Türk Kardiyol Dern Arş 2013)",
+        "url": "https://search.trdizin.gov.tr/yayin/detay/161913"
+       },
+       {
+        "ad": "SUT 4.2.15 özeti",
+        "url": "https://www.ilacabak.com/sutilkegoster.php?Id=15"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "om85-orbex",
@@ -2760,7 +4282,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 2
      },
      "effect": "Kullanımı sorgulatır",
      "what": "Astım riski yüksek 6–18 aylık çocuklara 2 yıl boyunca her ay 10 gün OM-85 ya da plasebo verildi, ardından 3 yıl izlendi. İlk hışıltılı alt solunum yolu enfeksiyonuna kadar geçen sürede fark yoktu (OM-85 %21, plasebo %18).",
@@ -2769,7 +4292,23 @@
      "rel": [
       "gina-2026",
       "bce-izlem-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Çocuklarda astım %13,3, okul çağında son bir yılda hışıltı %10,7. OM-85 çocuk formu ruhsatlı, SGK ödemiyor; bulgu olumsuz.",
+      "kaynak": [
+       {
+        "ad": "Türk Toraks Derneği Astım Rehberi, 1. bölüm",
+        "url": "https://www.toraks.org.tr/uzman/kutuphane/indir/1184"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "preggnut",
@@ -2790,7 +4329,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 2
+      "etki": 2,
+      "tr": 1
      },
      "effect": "Danışmanlığı değiştirir",
      "what": "Ailesinde alerjik hastalık yükü yüksek bebek bekleyen gebeler, gebeliğin 23. haftasından doğum sonrası 4. aya kadar yumurta ve yer fıstığından zengin ya da standart diyete randomize edildi. Bir yaşında IgE aracılı yumurta/fıstık alerjisi sıklığı benzerdi (%7,8 ve %8,4).",
@@ -2798,7 +4338,17 @@
      "limits": "Avustralya popülasyonu; sonuç bir yaşla sınırlı.",
      "rel": [
       "dob-rehberi-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 1,
+      "gerekce": "Bebeklerde besin alerjisi sıklığı için Türkiye verisi aranmadı. Bulgu olumsuz; beslenme danışmanlığında doğrudan kullanılabilir.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun"
+      ]
+     }
     },
     {
      "id": "epos2",
@@ -2818,7 +4368,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Takipte: rehberler değişebilir",
      "what": "Yüksek riskli adenomu çıkarılan hastalarda ilk kontrol kolonoskopisi 3. ya da 5. yıla randomize edildi. 5 yıllık kolorektal kanser sıklığı iki grupta neredeyse aynıydı (%0,77 ve %0,82).",
@@ -2826,7 +4377,23 @@
      "limits": "Ara analiz; birincil sonlanım 10. yılda.",
      "rel": [
       "kanser-tarama"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Yılda 21.172 yeni kolorektal kanser. Kontrol kolonoskopisi aralığı sevk edilen merkezde uygulanabilir.",
+      "kaynak": [
+       {
+        "ad": "GLOBOCAN Türkiye bilgi notu",
+        "url": "https://gco.iarc.who.int/media/globocan/factsheets/populations/792-turkiye-fact-sheet.pdf"
+       },
+       {
+        "ad": "Ulusal kanser tarama programı (16 Ağustos 2025 haberi)",
+        "url": "https://www.ntv.com.tr/turkiye/saglik-bakanligindan-yeni-uygulama-15-milyon-vatandasa-kanser-taramasi-smsi,vSCLG0Hfq0S1z6NMt7_QMA"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "antidepressan-qtc",
@@ -2847,13 +4414,30 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "İlaç seçiminde dikkat",
      "what": "Plaseboya göre essitalopram QTc'yi ortalama 8,7 ms, amitriptilin 5,3 ms uzattı. Venlafaksin ve vortioksetin en düşük QTc artışıyla ilişkiliydi. 52 bini aşkın katılımcıda ilk haftalarda majör KV olay artışı görülmedi.",
      "practice": "Başlangıç QTc'si sınırda, hipokalemisi, ileri yaşı ya da QT uzatan başka ilacı olan hastada essitalopram ve amitriptilin yerine alternatif düşünülebilir; bu hastalarda EKG takibi mantıklı.",
      "limits": "Sonuçlar ilk 8 haftayla sınırlı; ilaçlar arasında bireysel değişkenlik yüksek.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "Gündem: antidepresan satışı 2025'te 71,5 milyon kutu. Essitalopram yaygın ve SGK'ca ödeniyor.",
+      "kaynak": [
+       {
+        "ad": "Antidepresan satışları (23 Ocak 2026 haberi)",
+        "url": "https://turkishminute.com/2026/01/23/antidepressant-use-hits-record-high-in-turkey-as-economic-strain-deepens/"
+       },
+       {
+        "ad": "TİTCK aktif ürün listesi ve SGK Ek-4/A (sitedeki ilaç verisi)",
+        "url": "https://kanuniah.tr/araclar.html"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "egzersiz-kemik",
@@ -2873,7 +4457,8 @@
       "kanit": 3,
       "poem": 0,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 2
      },
      "effect": "Danışmanlığı güçlendirir",
      "what": "Tempolu yürüyüş ya da koşu ile aerobik ve direnç egzersizlerinin birlikte yapılması kemik mineral yoğunluğunda en tutarlı faydayı sağladı. Klinik olarak anlamlı etki haftada yaklaşık 600 MET-dakika, yani 2–3 saat tempolu yürüyüş dolayında görüldü. Karma aerobik ve beden-zihin egzersizleri (ör. tai chi) kırık riskini de azaltabilir.",
@@ -2881,7 +4466,19 @@
      "limits": "Kanıt kesinliği düşük–orta; kırık sonuçları az sayıda çalışmaya dayanıyor.",
      "rel": [
       "temd-osteoporoz-2025"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 1,
+      "gerekce": "50 yaş üstü kadınların %33'ünde femur boynu osteoporozu; yılda yaklaşık 255.000 kırılganlık kırığı. Egzersiz önerisi yapı gerektirmiyor.",
+      "kaynak": [
+       {
+        "ad": "IOF Türkiye ülke profili 2023",
+        "url": "https://www.osteoporosis.foundation/sites/iofbonehealth/files/2023-09/2023_country_profile_turkey_turkish_final.pdf"
+       }
+      ],
+      "tarih": "2026-12-30"
+     }
     },
     {
      "id": "babybreathe",
@@ -2901,7 +4498,8 @@
       "kanit": 3,
       "poem": 1,
       "bb": 2,
-      "etki": 1
+      "etki": 1,
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "Görüşme, e-posta kutusu, mesaj ve uygulamadan oluşan destek programı doğum sonrası 12. ayda sigarasız kalma oranını istatistiksel olarak anlamlı artırmadı (%54,9 ve %49,9). Programı tam alanlarda fayda daha belirgindi.",
@@ -2909,7 +4507,22 @@
      "limits": "Kör değil; fayda gösteren analiz sonradan (post hoc) yapıldı.",
      "rel": [
       "dsb-rehberi-2026"
-     ]
+     ],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Kadınlarda her gün tütün kullanımı %15,5. Doğum sonu nüksü önleme programı ülkemizde tanımlı değil; bulgu da olumsuz.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "hallux-rigidus",
@@ -2930,13 +4543,25 @@
       "kanit": 2,
       "poem": 1,
       "bb": 1,
-      "etki": 1
+      "etki": 1,
+      "tr": 0
      },
      "effect": "Sevk kararını destekler",
      "what": "Bir yıldan uzun süredir yürürken ağrısı olan 40 yaş üstü hallux rigidus hastalarında birinci MTP eklem artrodezi, izleme göre 12. ayda yürüme ağrısını 10 üzerinden yaklaşık 5 puan daha fazla azalttı.",
      "practice": "Konservatif tedaviye rağmen yürüme ağrısı süren hastayı ortopediye yönlendirmek için makul kanıt.",
      "limits": "Tek merkez, küçük örneklem, izlem 1 yıl.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 0,
+      "uygulama": 0,
+      "gerekce": "Hallux rigidus sıklığı ve cerrahiye erişim için Türkiye kaynağı aranmadı.",
+      "kaynak": [],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "sorun",
+       "uygulama"
+      ]
+     }
     },
     {
      "id": "grup-vizit-agri",
@@ -2956,13 +4581,29 @@
       "kanit": 1,
       "poem": 0,
       "bb": 2,
-      "etki": 0
+      "etki": 0,
+      "tr": 1
      },
      "effect": "Bilgi / fikir",
      "what": "12 haftalık, klinik bakım, ağrı eğitimi, farkındalık ve hareket içeren grup vizitlerinde hastalar duygusal, bilgisel, değerlendirici ve somut destek aldıklarını anlattı; yalnızlık ve damgalanma hissi azaldı.",
      "practice": "Kronik ağrılı hastalar için ASM ya da hastane polikliniğinde grup eğitim oturumları düzenlemeye fikir verir.",
      "limits": "Nitel tasarım; etkinlik sonucu raporlamıyor.",
-     "rel": []
+     "rel": [],
+     "tr": {
+      "sorun": 1,
+      "uygulama": 0,
+      "gerekce": "Bel bölgesi sorunu %24,6, boyun %17,2. Birinci basamakta grup viziti için tanımlı bir uygulama kaynağı bulunamadı.",
+      "kaynak": [
+       {
+        "ad": "TÜİK Türkiye Sağlık Araştırması 2022",
+        "url": "https://www.alomaliye.com/2023/06/01/turkiye-saglik-arastirmasi-2022/"
+       }
+      ],
+      "tarih": "2026-12-30",
+      "eksik": [
+       "uygulama"
+      ]
+     }
     }
    ]
   }

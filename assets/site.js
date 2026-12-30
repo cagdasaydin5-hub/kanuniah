@@ -56,8 +56,8 @@
   }
 
   /* ---------- puan ---------- */
-  function total(s) { return (s.kanit || 0) + (s.poem || 0) + (s.bb || 0) + (s.etki || 0); }
-  function dots(s) { return Math.max(1, Math.round(total(s) * 5 / 8)); }
+  function total(s) { return (s.kanit || 0) + (s.poem || 0) + (s.bb || 0) + (s.etki || 0) + (s.tr || 0); }
+  function dots(s) { return Math.max(1, Math.round(total(s) * 5 / 10)); }
 
   /* ---------- rehber satırı ---------- */
   function guideRow(g) {
@@ -129,10 +129,28 @@
     var why = el("details", "why");
     why.appendChild(el("summary", null, "Önem puanı nasıl hesaplandı?"));
     var t = el("table"); var s = p.score;
-    [["Kanıt gücü", s.kanit, 3], ["Hasta odaklı sonuç", s.poem, 1], ["Birinci basamağa uygunluk", s.bb, 2], ["Pratiğe etkisi", s.etki, 2], ["Toplam", total(s), 8]].forEach(function (r) {
+    [["Kanıt gücü", s.kanit, 3], ["Hasta odaklı sonuç", s.poem, 1], ["Birinci basamağa uygunluk", s.bb, 2], ["Pratiğe etkisi", s.etki, 2], ["Türkiye'ye uygunluk", s.tr || 0, 2], ["Toplam", total(s), 10]].forEach(function (r) {
       var tr = el("tr"); tr.appendChild(el("td", null, r[0])); tr.appendChild(el("td", null, r[1] + " / " + r[2])); t.appendChild(tr);
     });
     why.appendChild(t);
+    if (p.tr) {
+      var eks = p.tr.eksik || [];
+      var yanit = function (k) { return eks.indexOf(k) >= 0 ? "veri bulunamadı" : (p.tr[k] ? "evet" : "hayır"); };
+      var box = el("div", "trnot");
+      box.appendChild(el("b", null, "Türkiye'ye uygunluk. "));
+      box.appendChild(document.createTextNode("Sorun bizde de önemli mi: " + yanit("sorun") + ". Burada uygulanabilir mi: " + yanit("uygulama") + ". " + p.tr.gerekce));
+      if (p.tr.kaynak && p.tr.kaynak.length) {
+        var ks = el("div", "trk");
+        ks.appendChild(document.createTextNode("Kaynak: "));
+        p.tr.kaynak.forEach(function (k, i) {
+          if (i) ks.appendChild(document.createTextNode(" · "));
+          ks.appendChild(ext(k.url, k.ad));
+        });
+        box.appendChild(ks);
+      }
+      if (p.tr.tarih) box.appendChild(el("div", "trk", "Bakılan tarih: " + fmt(p.tr.tarih)));
+      why.appendChild(box);
+    }
     body.appendChild(why);
     }
     var l = el("div", "links");
