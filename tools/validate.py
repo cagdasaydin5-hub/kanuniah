@@ -35,7 +35,7 @@ if M and R:
             if not isinstance(t, dict): err.append("makale %s: 'tr' (Türkiye'ye uygunluk) eksik" % p.get("id"))
             else:
                 if t.get("sorun") not in (0,1) or t.get("uygulama") not in (0,1): err.append("makale %s: tr.sorun ve tr.uygulama 0 ya da 1 olmalı" % p.get("id"))
-                elif s.get("tr") != (1 if t.get("eksik") else t["sorun"] + t["uygulama"]): err.append("makale %s: score.tr, tr.eksik doluysa 1, değilse tr.sorun + tr.uygulama olmalı" % p.get("id"))
+                elif s.get("tr") != (t["sorun"] + t["uygulama"] if not t.get("eksik") else (1 if len(set(t["eksik"])) == 2 or t["sorun"] + t["uygulama"] == 1 else 0)): err.append("makale %s: score.tr kurala uymuyor (eksik yoksa toplam; iki soru da eksikse ya da öbür yanıt evetse 1; öbür yanıt hayırsa 0)" % p.get("id"))
                 if not str(t.get("gerekce","")).strip(): err.append("makale %s: tr.gerekce boş" % p.get("id"))
                 if not DATE.match(str(t.get("tarih",""))): err.append("makale %s: tr.tarih YYYY-AA-GG olmalı" % p.get("id"))
                 for k in t.get("kaynak", []):
