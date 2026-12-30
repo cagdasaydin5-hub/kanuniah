@@ -302,7 +302,7 @@ PAGES["hakkinda.html"] = head("Hakkımızda · Trabzon Kanuni EAH Aile Hekimliğ
     <p>Kaynaklar her pazartesi sabahı taranır: Resmî Gazete ve Sağlık Bakanlığı duyuruları, Türk uzmanlık dernekleri ve uluslararası rehber kuruluşları, çekirdek tıp dergileri. Yeni bir sürüm ya da önemli bir çalışma bulunduğunda site güncellenir ve değişiklik ana sayfadaki günlüğe yazılır. İçerik klinik asistanlarınca gözden geçirilir.</p>
 
     <h2>Makalelerin önem puanı</h2>
-    <p>Her makale dört ölçütle puanlanır: kanıtın gücü, hastanın hissettiği bir sonucu ölçüp ölçmediği, birinci basamağa uygunluğu ve pratiği değiştirme olasılığı. Puanın dökümü her makalenin altında açıkça gösterilir.</p>
+    <p>Her makale beş ölçütle puanlanır: kanıtın gücü, hastanın hissettiği bir sonucu ölçüp ölçmediği, birinci basamağa uygunluğu, pratiği değiştirme olasılığı ve Türkiye'ye uygunluğu. Türkiye'ye uygunlukta iki soruya bakılır: sorun bizde de önemli mi (istatistik ya da güncel gündem) ve bulgu burada uygulanabilir mi (ruhsat, erişim; SGK ödemiyorsa ayrıca belirtilir). Kaynak bulunamayan soru puan almaz ve “veri bulunamadı” diye gösterilir. Puanın dökümü her makalenin altında açıkça gösterilir.</p>
 
     <h2>Sorumluluk</h2>
     <p>Bu sitedeki bilgiler hekim ve sağlık çalışanlarına yöneliktir; tanı ve tedavi kararı, hastayı değerlendiren hekime aittir. Hata ya da eksik fark ederseniz klinik asistanlarına bildirmeniz, sitenin doğruluğunu korumamıza yardım eder.</p>

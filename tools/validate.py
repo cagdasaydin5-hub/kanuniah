@@ -28,9 +28,21 @@ if M and R:
             for k in ("id","pmid","journal","date","title","title_en","design","score","effect","what","practice"):
                 if k not in p: err.append("makale %s: '%s' eksik" % (p.get("id"), k))
             s = p.get("score", {})
-            lim = {"kanit":(1,3),"poem":(0,1),"bb":(0,2),"etki":(0,2)}
+            lim = {"kanit":(1,3),"poem":(0,1),"bb":(0,2),"etki":(0,2),"tr":(0,2)}
             for k,(a,b) in lim.items():
                 if not isinstance(s.get(k), int) or not a <= s[k] <= b: err.append("makale %s: puan %s %d-%d arası olmalı" % (p.get("id"), k, a, b))
+            t = p.get("tr")
+            if not isinstance(t, dict): err.append("makale %s: 'tr' (Türkiye'ye uygunluk) eksik" % p.get("id"))
+            else:
+                if t.get("sorun") not in (0,1) or t.get("uygulama") not in (0,1): err.append("makale %s: tr.sorun ve tr.uygulama 0 ya da 1 olmalı" % p.get("id"))
+                elif s.get("tr") != t["sorun"] + t["uygulama"]: err.append("makale %s: score.tr, tr.sorun + tr.uygulama olmalı" % p.get("id"))
+                if not str(t.get("gerekce","")).strip(): err.append("makale %s: tr.gerekce boş" % p.get("id"))
+                if not DATE.match(str(t.get("tarih",""))): err.append("makale %s: tr.tarih YYYY-AA-GG olmalı" % p.get("id"))
+                for k in t.get("kaynak", []):
+                    if not str(k.get("url","")).startswith("https://") or not k.get("ad"): err.append("makale %s: tr.kaynak ad ve https url ister" % p.get("id"))
+                for q in t.get("eksik", []):
+                    if q not in ("sorun","uygulama") or t.get(q) != 0: err.append("makale %s: tr.eksik yalnız 0 puanlı 'sorun' ya da 'uygulama' olabilir" % p.get("id"))
+                if t.get("sorun") and not t.get("kaynak"): err.append("makale %s: tr.sorun 1 ise kaynak gerekir" % p.get("id"))
             for r in p.get("rel", []):
                 if r not in gids: err.append("makale %s: ilgili rehber bulunamadı: %s" % (p["id"], r))
 TM = j("temel-makaleler.json")
