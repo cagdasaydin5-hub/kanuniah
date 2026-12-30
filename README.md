@@ -49,12 +49,12 @@ Her ürün **yalnızca üreticinin resmi ürün sayfasında** doğrulanan değer
 
 Her makalenin `score` alanı beş bileşen taşır, toplam en fazla 10: `kanit` 1–3, `poem` 0–1, `bb` 0–2, `etki` 0–2, `tr` 0–2. Tanımlar `data/makaleler.json` içindeki `scoring.note` alanındadır; kartta nokta sayısı toplamın yarısıdır (en az 1).
 
-`tr` (Türkiye'ye uygunluk) iki sorunun toplamıdır ve makalenin `tr` nesnesinde gerekçesiyle tutulur:
+`tr` (Türkiye'ye uygunluk) iki sorunun toplamıdır (veri bulunamayan durum aşağıda) ve makalenin `tr` nesnesinde gerekçesiyle tutulur:
 
 - `sorun` (0/1): Sorun bizde de önemli mi? Türkiye istatistiği (TÜİK, Sağlık Bakanlığı, ulusal yaygınlık çalışmaları, GLOBOCAN) **ya da** tarihli güncel gündem (Bakanlık duyurusu, Meclis, SUT ve mevzuat değişikliği, dernek açıklaması). Gündem tek başına yeter; gerekçede "Gündem:" diye, tarihiyle yazılır. Hastane tanıtım bültenleri gündem sayılmaz.
 - `uygulama` (0/1): Burada uygulanabilir mi? İlaç ya da aşı TİTCK aktif ürün listesinde mi (`data/ilac-urun.json`), yöntem ülkemizde ASM'de ya da sevkle yapılabiliyor mu? SGK ödemese de önerilebildiği için ücretli olan 1 alır; "SGK ödemiyor" gerekçeye yazılır. Araştırma aşamasındaki ya da ruhsatsız ilaç, ülkemizde karşılığı olmayan sistem düzeyi girişim (postayla kit, para ödülü, yazılıma gömülü uyarı gibi) 0 alır. Olumsuz bulgu, sınanan şey ülkemizde kullanılıyorsa 1 alır.
 - `gerekce`: bir iki cümle, sayılarıyla. `kaynak`: `{ad, url}` listesi. `tarih`: kaynaklara bakılan gün.
-- Kaynak bulunamayan soru tahminle doldurulmaz: 0 verilir ve adı `eksik` listesine yazılır; kartta "veri bulunamadı" görünür. `sorun` 1 ise en az bir kaynak zorunludur.
+- Kaynak bulunamayan soru tahminle doldurulmaz: soru alanına 0 yazılır ve adı `eksik` listesine eklenir; kartta "veri bulunamadı" görünür. `eksik` listesi doluysa `score.tr` her durumda 1 olur (ortadaki nötr puan; öbür sorunun yanıtı evet de olsa hayır da olsa). `score.tr` 0 yalnızca iki sorunun yanıtı da kaynağa dayanan "hayır" ise verilir. `sorun` 1 ise en az bir kaynak zorunludur.
 
 `tools/validate.py` bu alanları denetler.
 

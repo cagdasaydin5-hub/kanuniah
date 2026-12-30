@@ -1,6 +1,6 @@
 {
  "scoring": {
-  "note": "Önem puanı beş bileşenin toplamıdır (en fazla 10). Kanıt gücü: 3 = çok merkezli büyük RKÇ ya da sistematik derleme/meta-analiz, 2 = tek merkezli ya da küçük RKÇ, 1 = gözlemsel ya da nitel çalışma. Hasta odaklı sonuç: 1 = mortalite, morbidite, ağrı, yaşam kalitesi gibi hastanın hissettiği bir sonuç; 0 = laboratuvar ya da ara (surrogate) sonuç. Birinci basamağa uygunluk: 0–2. Pratiğe etkisi: 2 = birinci basamakta bir kararı ya da danışmanlığı doğrudan değiştirebilir, 1 = mevcut yaklaşımı destekler ya da dikkat gerektirir, 0 = bilgi amaçlı. Türkiye'ye uygunluk: iki sorunun her biri 1 puan. Sorun bizde de önemli mi (Türkiye istatistiği ya da tarihli güncel gündem)? Burada uygulanabilir mi (ilaç ya da aşı ruhsatlı mı, yöntem ülkemizde yapılabiliyor mu; SGK ödemese de önerilebildiği için ücretli olan da sayılır, gerekçede belirtilir)? Kaynak bulunamayan soru 0 sayılır ve kartta “veri bulunamadı” diye gösterilir. Gerekçe, kaynaklar ve bakılan tarih her makalenin puan dökümünde yer alır."
+  "note": "Önem puanı beş bileşenin toplamıdır (en fazla 10). Kanıt gücü: 3 = çok merkezli büyük RKÇ ya da sistematik derleme/meta-analiz, 2 = tek merkezli ya da küçük RKÇ, 1 = gözlemsel ya da nitel çalışma. Hasta odaklı sonuç: 1 = mortalite, morbidite, ağrı, yaşam kalitesi gibi hastanın hissettiği bir sonuç; 0 = laboratuvar ya da ara (surrogate) sonuç. Birinci basamağa uygunluk: 0–2. Pratiğe etkisi: 2 = birinci basamakta bir kararı ya da danışmanlığı doğrudan değiştirebilir, 1 = mevcut yaklaşımı destekler ya da dikkat gerektirir, 0 = bilgi amaçlı. Türkiye'ye uygunluk: iki sorunun her biri 1 puan. Sorun bizde de önemli mi (Türkiye istatistiği ya da tarihli güncel gündem)? Burada uygulanabilir mi (ilaç ya da aşı ruhsatlı mı, yöntem ülkemizde yapılabiliyor mu; SGK ödemese de önerilebildiği için ücretli olan da sayılır, gerekçede belirtilir)? Sorulardan herhangi biri için kaynak bulunamazsa tahmin yürütülmez; kartta “veri bulunamadı” yazar ve Türkiye puanı ortadaki 1 olarak verilir. 0 yalnızca iki sorunun yanıtı da kaynağa dayanan “hayır” ise verilir. Gerekçe, kaynaklar ve bakılan tarih her makalenin puan dökümünde yer alır."
  },
  "issues": [
   {
@@ -189,7 +189,7 @@
       "poem": 0,
       "bb": 2,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Ekip çalışmasına fikir verir",
      "what": "Müdahale kliniklerinde elektronik kayıt, opioid yazılırken hastanın opioid geçmişini gösterdi, gerekçe yazmayı ve doz azaltma taahhüdünü istedi; kontrol klinikleri yalnız rehber eğitimi aldı. Opioid kullanmamış ya da yakın zamanda kullanmış hastalarda hekim başına haftalık dozun morfin eşdeğeri yaklaşık 11 mg azaldı (haftada 2 hidrokodon tabletine denk); uzun süreli yüksek doz kullananlarda azalma haftada yaklaşık 58 mg oldu. Etki, uyarılar kalktıktan sonraki 6 ayda da sürdü.",
@@ -1304,7 +1304,7 @@
       "poem": 1,
       "bb": 1,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Dikkat gerektirir",
      "what": "Orta doz mifepriston (25–50 mg) levonorgestrele göre gebeliği azalttı (RR 0,67; %95 GA 0,49–0,91; orta kesinlik) ve yan etkiler daha az bildirildi (RR 0,55). Düşük doz (<25 mg) da levonorgestrelden daha etkiliydi (RR 0,73; %95 GA 0,59–0,90; yüksek kesinlik). Adetin gecikmesi mifepristonla daha sıktı (RR 1,29–1,52). Bakırlı RİA ile karşılaştırmada kanıt kesinliği çok düşüktü.",
@@ -1348,7 +1348,7 @@
       "poem": 0,
       "bb": 1,
       "etki": 0,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "12. ayda bilişsel puanda gruplar arasında fark yoktu (fark 0,68; %95 GA −1,94 ile 3,31). İkincil sonlanımda 85'in altında bilişsel puan oranı zenginleştirilmiş mamayla daha düşük bulundu (%4,8'e karşı %11,5; düzeltilmiş RR 0,42). 24. aydaki dil puanı artışı bakım verenin eğitimine göre düzeltilince anlamlılığını yitirdi.",
@@ -1389,7 +1389,7 @@
       "poem": 1,
       "bb": 1,
       "etki": 0,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "Yaşam kalitesi, ailede depresyon, iletişim ve karar çatışması sonuçlarında ileri bakım planlamasının etkisi düşük ya da çok düşük kesinlikte kaldı; net bir yarar ya da zarar gösterilemedi.",
@@ -1643,7 +1643,7 @@
       "poem": 0,
       "bb": 2,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Mevcut yaklaşımı destekler",
      "what": "800 m yürümekte güçlük çeken ancak evden yardımsız çıkabilen erişkinler 2 haftada bir telefonla fizyoterapist koçluğu, tek yönlü SMS ya da bekleme listesine ayrıldı. Altıncı ayda koçluk grubunda günlük adım bekleme listesine göre 931 (%95 GA 409–1452), SMS grubuna göre 571 fazlaydı. SMS grubu ile bekleme listesi arasında anlamlı fark yoktu (359 adım). Ciddi yan etki görülmedi.",
@@ -1767,7 +1767,7 @@
       "poem": 1,
       "bb": 2,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Dikkat gerektirir",
      "what": "Üç aya kadar izlemde zerdeçal ağrıyı plaseboya göre 0–10 ölçeğinde 0,72 puan daha fazla azalttı; bu fark klinik anlamlılık eşiği olarak kabul edilen 1,5 puanın altında kaldı. Fonksiyon ve yaşam kalitesinde fark yoktu (düşük kesinlik). Hastanın bildirdiği tedavi başarısı 1000'de 107'ye karşı 191 idi (RR 1,78). Yan etkiler konusunda kanıt çok belirsiz.",
@@ -2305,7 +2305,7 @@
       "poem": 1,
       "bb": 2,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Dikkat gerektirir",
      "what": "Kısa dönemde ağrıyı olağan bakıma göre en fazla ekstrakorporeal şok dalga tedavisi azalttı (0–10 ölçekte ortalama fark −1,97; %95 GA −2,97 ile −0,97; orta kesinlik). Fleksiyonu en çok anestezi altında manipülasyon (steroidle 33°, tek başına 26°; orta kesinlik) artırdı. Diğer girişimlerin ve orta dönem etkilerin kanıtı düşük ya da çok düşük kesinlikteydi; güvenlik verileri yetersiz raporlanmıştı.",
@@ -2345,7 +2345,7 @@
       "poem": 1,
       "bb": 1,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Dikkat gerektirir",
      "what": "16–28. gebelik haftasında, tekrarlayıcı olumsuz düşünce puanı yüksek ve belirgin kaygı bozukluğu olmayan kadınlarda 12 oturumluk çevrimiçi yorumlama yanlılığı düzeltme programı, 8. haftada GAD-7 puanını olağan bakıma göre azalttı (düzeltilmiş fark −1,46; %95 GA −2,36 ile −0,57). Perinatal kaygı ve depresyon puanları da düştü; doğum sonrası dönemde GAD-7 (−0,99) ve EPDS (−1,28) farkı sürdü, işlevsellikte fark yoktu.",
@@ -2526,7 +2526,7 @@
       "poem": 1,
       "bb": 2,
       "etki": 2,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Kullanımı sorgulatır",
      "what": "Orta bölüm aşil tendinopatisinde, tüm gruplara aynı egzersiz programı verilirken yüksek hacimli enjeksiyon 12. ayda ağrı ve işlev (VISA-A) bakımından sahte enjeksiyondan farklı değildi (steroidli −3,5; steroidsiz 4,0 puan). Steroidli enjeksiyon 6. haftada kısa süreli yarar sağladı, ancak 26. haftada steroidsiz enjeksiyona göre daha kötü sonuç verdi (−8,6 puan).",
@@ -2643,7 +2643,7 @@
       "poem": 0,
       "bb": 1,
       "etki": 0,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "Stockholm'deki anaokullarında 3–5 yaş çocuklarda politika uygulanan ve uygulanmayan okullarda orta-şiddetli aktivite benzer şekilde arttı (günde 27'den 33 dakikaya; fark 0,3 dakika). Toplam aktivite ve adım sayısında da fark yoktu.",
@@ -2685,7 +2685,7 @@
       "poem": 0,
       "bb": 2,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Danışmanlığı destekler",
      "what": "Şizofreni ve bipolar bozukluğu olan kişiler, bakım verenler ve birinci basamak çalışanlarıyla yapılan nitel çalışmalarda beş tema öne çıktı: kontrolün amacının anlaşılması, bireysel ve hizmet kaynaklı engeller, görüşmenin niteliği, sonrasında davranış değişikliğinin zorluğu ve hizmet tasarımıyla ilgili kolaylaştırıcılar.",
@@ -2725,7 +2725,7 @@
       "poem": 0,
       "bb": 1,
       "etki": 0,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Bilgi amaçlı",
      "what": "Çocukların hastane düzeyinde bakımını evde alan programlarda yükseltme ve yeniden yatış oranları düşük, ciddi yan etkiler seyrek, bakım veren memnuniyeti yüksekti; maliyetler hastane yatışıyla benzer ya da daha düşüktü. Programların kabul ölçütleri, personel yapısı ve izlem yöntemleri büyük farklılık gösteriyordu.",
@@ -3192,7 +3192,7 @@
       "poem": 1,
       "bb": 2,
       "etki": 2,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Yeni seçenek, dikkat",
      "what": "ANTHEM-UC çalışmasında oral ikotrokinra (IL-23 reseptör antagonisti), orta-ağır ülseratif kolitte 400 mg, 200 mg ve 100 mg dozlarında 12. haftada klinik yanıtı plaseboya göre belirgin artırdı (%63, %58, %55'e karşı %27). 400 mg'da klinik remisyon %30'a karşı %11.",
@@ -3713,7 +3713,7 @@
       "poem": 0,
       "bb": 2,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Bilgi, dikkat",
      "what": "ABD'nin güneyinde ciddi hastalığı olan 65 yaş üstü siyahi ve beyaz hastalar, eğitimli sağlık çalışanı olmayan kolaylaştırıcıların yürüttüğü yapılandırılmış görüşme (Respecting Choices) ya da kendi kendine doldurulan bir belge (Five Wishes) uygulanan kliniklere randomize edildi. 12 ayda ileri bakım planlaması tamamlama siyahilerde %71'e karşı %62, beyazlarda %68'e karşı %78 oldu; iki gruptaki farklar anlamlı değildi. Toplamda katılımcıların %69'u planlamayı tamamladı, büyük kısmı aileyle yapılan konuşma biçimindeydi.",
@@ -4090,7 +4090,7 @@
       "poem": 0,
       "bb": 1,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Tedavi kısalabilir",
      "what": "Hindistan'da daha önce tedavi almamış, sirozu olmayan HCV hastaları 8 ya da 12 hafta sofosbuvir-velpatasvire randomize edildi. Protokole uygun analizde kalıcı virolojik yanıt (SVR12) 8 haftada %98,8, 12 haftada %99,0 oldu; fark non-inferiorite sınırı içindeydi. İlaca bağlı ciddi yan etki ya da yan etki nedeniyle bırakma olmadı.",
@@ -4544,7 +4544,7 @@
       "poem": 1,
       "bb": 1,
       "etki": 1,
-      "tr": 0
+      "tr": 1
      },
      "effect": "Sevk kararını destekler",
      "what": "Bir yıldan uzun süredir yürürken ağrısı olan 40 yaş üstü hallux rigidus hastalarında birinci MTP eklem artrodezi, izleme göre 12. ayda yürüme ağrısını 10 üzerinden yaklaşık 5 puan daha fazla azalttı.",
