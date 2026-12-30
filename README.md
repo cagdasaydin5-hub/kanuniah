@@ -224,6 +224,12 @@ Tıpta ve Diş Hekimliğinde Uzmanlık Eğitimi Yönetmeliği Md. 17/2-d, 19, 20
 - Kimin girdiği oturumda tutulur (`index.php`: `kullanici`, `ek`). Bu özellik gelmeden önce açılmış oturumlarda bilgi yoktur; sayfa bir kez çıkış yapıp yeniden girmeyi ister.
 - Beş yanlış mevcut şifre denemesinde oturum kapanır. Şifre değişince o hesabın başka cihazlardaki açık oturumları kendiliğinden kapanmaz (oturum süresi dolunca biter).
 
+## ESH giriş doğrulaması (`egitim/esh-giris.php`)
+
+- Evde Sağlık biriminin hastane içi uygulaması (ESH), asistanların kanuniah kullanıcı adı ve şifresiyle giriş yapmasını bu uçtan doğrular. ESH şifre saklamaz.
+- Yalnız `POST` (JSON `{k, s}`), yalnız HTTPS. Yanıt: `{ok:true, ad, isim, gorev}` ya da `{ok:false}`; geçici şifresi değiştirilmemiş hesapta `neden:"sifre"`, deneme sınırında `neden:"fren"`. Oturum açmaz, çerez yazmaz.
+- Sınır: 15 dakikada aynı adresten aynı kullanıcı için 8, toplam 60 yanlış deneme. Sayaç sunucuda `egitim/.htesh-deneme.php` dosyasındadır.
+
 ## Kalıcı giriş (`egitim/ortak.php`, "Kalıcı giriş" bölümü)
 
 - Giriş formundaki "Bu cihazda oturumu açık tut" (varsayılan işaretli) seçiliyse cihaz çıkış yapana kadar açık kalır; tüm hesap türlerinde geçerlidir. İşaretsiz girişte eskisi gibi tarayıcı kapanınca ya da ~24 dk kullanılmayınca oturum biter.
