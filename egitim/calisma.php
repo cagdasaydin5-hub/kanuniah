@@ -65,6 +65,12 @@ if ($d) {
     unset($g, $adlar);
     unset($d['guncelleme']);
 }
+// Bireysel asistan hesabı sayfayı kendi programıyla açar (admin ve hocanın kendi programı yok, herkes görünür).
+if ($d && asistan_sayilir()) {
+    $benK = pt_oturum_kisisi(pt_oku());
+    $benIsim = $benK['ad'] ?? trim((string)($_SESSION['isim'] ?? ''));
+    if ($benIsim !== '') $d['ben'] = cl_ben_bul($d['gunler'], $benIsim);
+}
 $veri = $d ? json_encode($d, JSON_UNESCAPED_UNICODE) : 'null';
 
 $yon = '';
@@ -80,7 +86,7 @@ sayfa('Çalışma listesi', '
   <div class="page-head">
     <div class="eyebrow"><a href="./">Eğitim</a> › Çalışma listesi</div>
     <h1>Çalışma listesi</h1>
-    ' . metin('calisma.ust', 'Asistanların çalıştığı birimler ve tarihleri. Bu ayın listesi görünür; geçmiş aylar Ay seçiminde arşivdedir. Adınızı seçin ya da bir gün seçip o günü görün. Listede adı geçmeyen asistanlar rotasyondadır.', 'satir', 'Üst açıklama', 'lede') . '
+    ' . metin('calisma.ust', 'Asistanların çalıştığı birimler ve tarihleri. Sayfa sizin programınızla açılır; başka birini Kişi, bir günü Gün seçiminden görebilirsiniz. Geçmiş aylar Ay seçiminde arşivdedir. Listede adı geçmeyen asistanlar rotasyondadır.', 'satir', 'Üst açıklama', 'lede') . '
   </div>' . $kutu . '
   <div class="bar">
     <div class="ak-filtre">

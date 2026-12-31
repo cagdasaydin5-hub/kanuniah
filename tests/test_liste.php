@@ -6,6 +6,7 @@ $egitim = dirname(__DIR__) . '/egitim';
 require $egitim . '/ortak.php';
 require $egitim . '/puantaj-motor.php';
 require $egitim . '/liste-motor.php';
+require $egitim . '/calisma-oku.php';
 function assert_true($c, $m) { if (!$c) { fwrite(STDERR, "FAIL: $m\n"); exit(1); } }
 
 // Yetki: admin, başasistan, puantaj, hoca görür; asistan ve ortak görmez
@@ -124,5 +125,14 @@ assert_true(cl_asistan_ad('Ayşe Nur Deneme') === 'Ayşe Nur DENEME', 'Asistan a
 $esle = cl_ad_eslestir([cl_asistan_ad('Ayşe Nur Deneme'), cl_asistan_ad('Can Örnek'), 'Can ÖRNEK']);
 assert_true($esle('AYŞE NUR DENEME') === 'Ayşe Nur DENEME', 'İkinci ad büyük harfe dönmez');
 assert_true($esle('CAN ÖRNEK') === 'Can ÖRNEK' && $esle('YOK KİŞİ') === 'Yok KİŞİ', 'Eşleşme ve eşleşmeyen ad');
+
+// Çalışma listesi kendi programıyla açılır: hesaptaki ad listedeki yazımla eşleşir
+$gl = ['2027-01-04' => ['İnönü ASM-1' => ['Ayşe Nur DENEME', 'Can ÖRNEK'], 'ESH' => ['Ayşe Kaya', 'Ayşe Kara']]];
+$b = cl_ben_bul($gl, 'Ayşe Nur Deneme');
+assert_true($b['durum'] === 'tek' && $b['ad'] === 'Ayşe Nur DENEME', 'Tam ad (büyük/küçük harf farkıyla) eşleşir');
+assert_true(cl_ben_bul($gl, 'Can Ali Örnek')['ad'] === 'Can ÖRNEK', 'Listedeki kısa yazım, hesaptaki uzun adla eşleşir');
+assert_true(cl_ben_bul($gl, 'Mehmet Yok')['durum'] === 'yok', 'Listede olmayan kişi: yok');
+$gl2 = ['2027-01-04' => ['ESH' => ['Ali Veli Kaya', 'Ali Veli Kara Kaya']]];
+assert_true(cl_ben_bul($gl2, 'Ali Kaya')['durum'] === 'cok' && cl_ben_bul($gl2, 'Ali Kaya')['ad'] === '', 'Birden çok eşleşmede kimse seçilmez');
 
 echo "Asistan listesi testleri geçti.\n";

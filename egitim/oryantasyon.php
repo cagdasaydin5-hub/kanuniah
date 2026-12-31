@@ -38,6 +38,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
         if ($is === 'sil' || $is === 'oto_haric') { $d['haric'][] = $id; $mesaj = 'Otomatik kayıt oryantasyondan çıkarıldı (aşağıdan geri alınabilir).'; }
         elseif ($is === 'oto_geri') $mesaj = 'Oryantasyon listesine geri alındı.';
         elseif (isset($_POST['sira'])) { $s = $_POST['sira']; $d['oto_ayar'][$id]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto'; $mesaj = 'Sıra kaydedildi.'; }
+        elseif (isset($_POST['bas'])) {
+            $b = (string)($_POST['bas_k'] ?? $_POST['bas']);
+            if ($b === '') { unset($d['oto_ayar'][$id]['bas']); $mesaj = 'Oryantasyon başlangıcı yeniden resmi başlangıçtan hesaplanıyor.'; }
+            elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $b) && strtotime($b)) {
+                // Hesaplanan Pazartesi seçildiyse elle kayıt tutulmaz (resmi başlangıç değişirse yine ona uyar)
+                $otoBas = '';
+                foreach (pt_oku()['asistanlar'] ?? [] as $a) if ('p-' . $a['id'] === $id && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($a['baslangic'] ?? ''))) {
+                    $r0 = $a['baslangic']; $otoBas = date('N', strtotime($r0)) == 1 ? $r0 : gun_ekle($r0, 8 - (int)date('N', strtotime($r0)));
+                }
+                if ($b === $otoBas) unset($d['oto_ayar'][$id]['bas']); else $d['oto_ayar'][$id]['bas'] = $b;
+                $mesaj = 'Oryantasyon başlangıcı kaydedildi: ' . kisa_aralik($b, gun_ekle($b, 4)) . ' haftası.';
+            }
+            else $mesaj = 'Geçerli bir tarih seçin.';
+        }
         if (!or_yaz($d)) $mesaj = 'Kaydedilemedi.';
     } elseif ($is === 'sira' || $is === 'sil') {
         $id = $_POST['id'] ?? '';
@@ -47,6 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && rol() === 'yonetici') {
                 if (isset($_POST['sira'])) {
                     $s = $_POST['sira'];
                     $d['kisiler'][$i]['sira'] = in_array($s, SIRALAR, true) ? $s : 'oto';
+                }
+                if (isset($_POST['bas'])) {
+                    $b = (string)($_POST['bas_k'] ?? $_POST['bas']);
+                    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $b) && strtotime($b)) $d['kisiler'][$i]['bas'] = $b;
                 }
                 if (isset($_POST['resmi'])) {
                     $resmi = $_POST['resmi'];
@@ -120,6 +138,62 @@ $siraMenu = function ($id, $secili) use ($kisaBlok) {
         . $butonlar . '</form></details>';
 };
 
+// Bireysel asistan hesabı: kendi programı sayfanın en üstünde (admin ve hocanın kendi programı yok)
+$benKutu = ''; $benPlanId = '';
+if (asistan_sayilir()) {
+    $benK = pt_oturum_kisisi($pd);
+    $benIsim = $benK['ad'] ?? trim((string)($_SESSION['isim'] ?? ''));
+    $p = $benIsim !== '' ? or_kisisel($plan, $bugun, $benIsim, $benK) : ['durum' => 'yok', 'haftalar' => [], 'esh' => null];
+    foreach ($plan as $k) if (($benK && ($k['id'] ?? '') === 'p-' . $benK['id']) || ($benIsim !== '' && kat_katla($k['ad']) === kat_katla($benIsim))) { $benPlanId = $k['id']; break; }
+    $satirlar = '';
+    foreach ($p['haftalar'] as [$no, $ad, $b, $son, $du]) {
+        $satirlar .= '<li class="' . $du . '"><span class="ak-tarih">' . e(kisa_aralik($b, $son)) . '</span><span class="ak-konu">' . $no . '. hafta · ' . e($ad) . '</span></li>';
+    }
+    if ($p['esh']) {
+        [$b, $son, $du] = $p['esh'];
+        $satirlar .= '<li class="' . $du . '"><span class="ak-tarih">' . e(kisa_aralik($b, $son)) . '</span><span class="ak-konu">Evde Sağlık · asistanlığın ilk ' . OR_ESH_AY . ' ayı</span></li>';
+    }
+    $simdi = null;
+    foreach ($p['haftalar'] as $h) if ($h[4] === 'simdi') $simdi = $h[0] . '. hafta: ' . $h[1];
+    if (!$simdi && $p['esh'] && $p['esh'][2] === 'simdi') $simdi = 'Evde Sağlık döneminiz';
+    $alt = '';
+    if ($p['durum'] === 'yok') {
+        $bas = 'Programınız hesaplanamadı';
+        $alt = 'Başlangıç tarihiniz kayıtlı değil. Puantaj sorumlusuna ya da yöneticiye bildirin; tarih girilince programınız burada görünür.';
+    } elseif ($p['durum'] === 'gelecek') {
+        $bas = 'Oryantasyonunuz ' . t($p['haftalar'][0][2] ?? $p['esh'][0]) . ' tarihinde başlıyor';
+    } elseif ($p['durum'] === 'bitti') {
+        $bas = 'Oryantasyonunuz ve ilk ' . OR_ESH_AY . ' aylık Evde Sağlık döneminiz tamamlandı';
+        $satirlar = '';
+        $alt = 'Bugün nerede çalıştığınızı Çalışma listesinde görebilirsiniz.';
+    } else {
+        $bas = $simdi ?? 'Oryantasyon';
+    }
+    $benKutu = '<section class="ak-kart or-ben"><div class="ak-kart-bas"><span class="eyebrow">Sizin programınız</span><b>' . e($bas) . '</b></div>'
+        . ($satirlar !== '' ? '<ul class="ak-liste cl-donem">' . $satirlar . '</ul>' : '')
+        . ($alt !== '' ? '<p class="ak-kart-alt">' . e($alt) . ($p['durum'] === 'bitti' ? ' <a class="chip" href="calisma.php">Çalışma listesi</a>' : '') . '</p>' : '')
+        . '</section>';
+}
+
+// Yönetici oryantasyonu doğrudan hafta seçerek kaydırır: ‹ › bir hafta, liste Pazartesi–Cuma haftaları; seçince kaydedilir.
+$haftaForm = function ($k) {
+    $bas = $k['bas'];
+    $pzt = hafta_basi($bas);
+    $secenek = '';
+    if ($pzt !== $bas) $secenek .= '<option value="' . e($bas) . '" selected>' . e(t($bas)) . '</option>';   // eski, Pazartesi olmayan elle tarih
+    for ($i = -6; $i <= 12; $i++) {
+        $h = gun_ekle($pzt, 7 * $i);
+        $son = gun_ekle($h, 4);
+        $etiket = kisa_aralik($h, $son);
+        if (substr($son, 0, 4) === date('Y')) $etiket = preg_replace('/ \d{4}$/', '', $etiket);   // bu yılın haftalarında yıl yazılmaz
+        $secenek .= '<option value="' . $h . '"' . ($h === $bas ? ' selected' : '') . '>' . e($etiket) . '</option>';
+    }
+    return '<form method="post" class="or-hafta-form"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><input type="hidden" name="is" value="sira">'
+        . '<button class="chip" name="bas_k" value="' . gun_ekle($pzt, -7) . '" aria-label="Bir hafta önceye al">‹</button>'
+        . '<select name="bas" aria-label="Oryantasyonun başladığı hafta" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">' . $secenek . '</select>'
+        . '<button class="chip" name="bas_k" value="' . gun_ekle($pzt, 7) . '" aria-label="Bir hafta sonraya al">›</button></form>';
+};
+
 // Kişi bazlı program satırları
 $suren = ''; $biten = ''; $uyari = [];
 foreach ($plan as $k) {
@@ -134,19 +208,24 @@ foreach ($plan as $k) {
     if ($k['asim']) $uyari[] = $k['ad'];
     $resmi_t = $k['resmi'] ?? $k['bas'];
     $oto = !empty($k['oto']);
+    $tarihForm = function ($ad, $deger, $etiket) use ($k) {
+        return '<form method="post" class="or-tarih-form"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><input type="hidden" name="is" value="sira"><input type="date" name="' . $ad . '" value="' . e($deger) . '" aria-label="' . e($etiket) . '" onchange="this.form.submit()"></form>';
+    };
     $resmiHucre = $oto
         ? '<td>' . e(t($resmi_t)) . '<br><small class="muted">puantajdan</small></td>'
-        : ($yon
-        ? '<td><div>' . e(t($resmi_t)) . '</div><form method="post" class="or-tarih-form"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><input type="hidden" name="is" value="sira"><input type="date" name="resmi" value="' . e($resmi_t) . '" aria-label="Resmi başlangıç tarihini değiştir" onchange="this.form.submit()"></form></td>'
-        : '<td>' . e(t($resmi_t)) . '</td>');
+        : ($yon ? '<td><div>' . e(t($resmi_t)) . '</div>' . $tarihForm('resmi', $resmi_t, 'Resmi başlangıç tarihini değiştir') . '</td>' : '<td>' . e(t($resmi_t)) . '</td>');
+    // Oryantasyon başlangıcı: otomatik gelenlerde resmi başlangıçtan sonraki ilk Pazartesi; yönetici değiştirebilir
+    $basHucre = '<td>' . ($yon ? $haftaForm($k) : e(t($k['bas'])))
+        . ($oto ? '<small class="muted">' . (!empty($k['bas_elle']) ? 'elle girildi' : 'otomatik') . '</small>' : '') . '</td>';
     $islem = $yon
         ? '<td class="or-islem">' . $siraMenu($k['id'], $k['sira']) . '</td>'
           . '<td class="or-sil"><form method="post"><input type="hidden" name="t" value="' . csrf() . '"><input type="hidden" name="id" value="' . e($k['id']) . '"><button class="chip sil" name="is" value="sil" onclick="return confirm(\'' . e(addslashes($k['ad'])) . ' programdan çıkarılsın mı?' . ($oto ? ' (Puantaj kaydı silinmez; geri alınabilir.)' : '') . '\')">' . ($oto ? 'Çıkar' : 'Sil') . '</button></form></td>'
         : '';
-    $satir = '<tr' . ($son < $bugun ? ' class="done"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($oto ? ' <span class="ak-et" title="Puantajdaki başlangıç tarihinden otomatik eklendi">otomatik</span>' : '') . ($k['asim'] ? ' <small class="or-uyari">(poliklinik sınırı aşılıyor)</small>' : '') . '</td>' . $resmiHucre . $hucre . $islem . '</tr>';
+    $cls = trim(($son < $bugun ? 'done' : '') . ($benPlanId !== '' && $k['id'] === $benPlanId ? ' ben' : ''));
+    $satir = '<tr' . ($cls !== '' ? ' class="' . $cls . '"' : '') . '><td><b>' . e($k['ad']) . '</b>' . ($oto ? ' <span class="ak-et" title="Puantajdaki başlangıç tarihinden otomatik eklendi">otomatik</span>' : '') . ($k['asim'] ? ' <small class="or-uyari">(poliklinik sınırı aşılıyor)</small>' : '') . '</td>' . $resmiHucre . $basHucre . $hucre . $islem . '</tr>';
     if ($son < $bugun) $biten = $satir . $biten; else $suren .= $satir;
 }
-$bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>1. hafta</th><th>2. hafta</th><th>3. hafta</th><th>4. hafta</th>' . ($yon ? '<th>Sıra</th><th></th>' : '') . '</tr></thead>';
+$bas = '<thead><tr><th>Ad</th><th>Resmi başlangıç</th><th>Oryantasyon başlangıcı</th><th>1. hafta</th><th>2. hafta</th><th>3. hafta</th><th>4. hafta</th>' . ($yon ? '<th>Sıra</th><th></th>' : '') . '</tr></thead>';
 $tablo = $suren !== '' ? '<div class="tablewrap or-progwrap"><table class="asi">' . $bas . '<tbody>' . $suren . '</tbody></table></div>' : '<p class="empty">Şu an oryantasyonda kimse yok.</p>';
 $eski = $biten !== '' ? '<details class="kat"><summary><b>Tamamlananlar</b></summary><div class="tablewrap or-progwrap"><table class="asi">' . $bas . '<tbody>' . $biten . '</tbody></table></div></details>' : '';
 
@@ -190,15 +269,6 @@ if ($yon && $otoAdaylar) {
     $otoPanel = '<details class="kat"' . ($satir !== '' ? ' open' : '') . '><summary><b>Puantajdan otomatik eklenenler</b><span class="c">' . count($otoAdaylar) . ' kişi</span></summary>'
         . '<p class="muted"><small>Puantaj kaydında başlangıç tarihi olan aktif asistanlar, başlangıçtan itibaren ilk 4 hafta oryantasyonda sayılır; süre bitince kendiliğinden tamamlananlara geçer. Çıkardığınız kişi puantajdan silinmez.</small></p>'
         . '<div class="tablewrap"><table class="asi"><thead><tr><th>Ad</th><th>Başlangıç</th><th>4. hafta sonu</th><th>Durum</th><th></th></tr></thead><tbody>' . $satir . $haricSatir . '</tbody></table></div></details>';
-}
-// Asistanın kendi haftası
-$benKutu = '';
-$benK = pt_oturum_kisisi($pd);
-$benIsim = $benK['ad'] ?? trim((string)($_SESSION['isim'] ?? ''));
-if ($benIsim !== '') {
-    $b = or_benim($plan, $bugun, $benIsim, $benK['id'] ?? '');
-    if ($b && $b['durum'] === 'simdi') $benKutu = '<p class="callout" role="status"><b>Oryantasyondasınız: ' . $b['hafta'] . '. hafta</b> · ' . e($b['ad']) . ' · ' . e($b['aralik']) . '<br><small>Oryantasyonunuz ' . e(t($b['bitis'])) . ' tarihinde sona erer.</small></p>';
-    elseif ($b && $b['durum'] === 'gelecek') $benKutu = '<p class="callout" role="status"><b>Oryantasyonunuz ' . e(t($b['bas'])) . ' tarihinde başlıyor.</b></p>';
 }
 $excelBtn = $plan ? '<a class="chip" href="?excel=1">Excel indir (.xlsx)</a>' : '';
 
