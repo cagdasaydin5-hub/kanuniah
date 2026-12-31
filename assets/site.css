@@ -481,6 +481,7 @@ h2.cl-alt{font-family:var(--serif);font-size:16px;margin:14px 0 6px}
 table.cl{min-width:0}
 table.cl td.cl-b{font-weight:600;white-space:nowrap}
 table.cl tr.ben td{background:var(--brass-soft)}
+.or-progwrap tr.ben td{background:var(--brass-soft)}
 .cl-donem li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:4px 0;border-top:1px solid var(--line)}
 .cl-donem li.gecmis{opacity:.55}
 .cl-donem li.simdi .ak-tarih{color:var(--pine)}
@@ -887,3 +888,7 @@ dialog.ana-ekran b{font-weight:600}
 @media (max-width:520px){.hero-sag .emin-silet{display:none}}
 .hero-sag .emin-logo{width:28px;height:28px}
 .hero-sag .emin-silet{width:44px;height:18px}
+.or-hafta-form{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+.or-hafta-form select{font:inherit;font-size:12.5px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-width:9.5em}
+.or-hafta-form .chip{padding:2px 8px}
+.or-hafta-form+small{display:block}

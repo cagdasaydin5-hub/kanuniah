@@ -44,6 +44,8 @@
     return AYLAR[AYLAR.length - 1];
   }
   var TAR = [], DOLU = [], birimler = [], sayac = {};
+  // Bireysel asistan hesabı: sayfa kişinin kendi programıyla açılır (d.ben sunucuda hesaptaki adla eşleştirilir)
+  var BEN = d.ben && d.ben.ad ? d.ben.ad : "", elleSecim = false, ilkKurulum = true;
 
   // Aynı adlı sütunlar "Ad#2" gibi ayrı anahtarlarla gelir; sayfada yalnızca ad gösterilir
   function etiket(b) { return b.replace(/#\d+$/, ""); }
@@ -75,10 +77,11 @@
       var gor = {};
       Object.keys(d.gunler[t]).forEach(function (b) { d.gunler[t][b].forEach(function (a) { if (!gor[a]) { gor[a] = 1; sayac[a] = (sayac[a] || 0) + 1; } }); });
     });
-    var secili = sel.value || depo("ak-kisi");
+    var secili = ilkKurulum ? (BEN || depo("ak-kisi")) : sel.value;
+    ilkKurulum = false;
     sel.textContent = "";
     var h = el("option", null, "Herkes"); h.value = ""; sel.appendChild(h);
-    Object.keys(sayac).sort(coll).forEach(function (k) { var o = el("option", null, k); o.value = k; sel.appendChild(o); });
+    Object.keys(sayac).sort(coll).forEach(function (k) { var o = el("option", null, k === BEN ? k + " (siz)" : k); o.value = k; sel.appendChild(o); });
     sel.value = secili && sayac[secili] ? secili : "";
     gunSel.textContent = "";
     var tum = el("option", null, "Tüm ay"); tum.value = ""; gunSel.appendChild(tum);
@@ -94,7 +97,7 @@
   function kisiCiz() {
     var kutu = document.getElementById("cl-kisi"), kisi = sel.value, t = gunSel.value || varsayilan();
     kutu.textContent = "";
-    if (!kisi) return;
+    if (!kisi) { if (d.ben && !elleSecim) benYok(kutu); return; }
     var k = el("section", "ak-kart");
     var bas = el("div", "ak-kart-bas");
     bas.appendChild(el("span", "eyebrow", t === BUGUN ? "Bugün" : tarih(t)));
@@ -114,8 +117,21 @@
       li.appendChild(el("span", p.yer === "Listede yok" ? "muted" : "ak-konu", p.yer));
       ul.appendChild(li);
     });
-    k.appendChild(el("h2", "cl-alt", kisi + " · dönemler"));
+    k.appendChild(el("h2", "cl-alt", (kisi === BEN ? "Sizin programınız" : kisi) + " · dönemler"));
     k.appendChild(ul);
+    kutu.appendChild(k);
+  }
+
+  // Kişinin adı bu ayın listesinde yoksa (rotasyon, farklı yazım ya da birden çok eşleşme) nedenini söyle
+  function benYok(kutu) {
+    var m = d.ben.durum === "cok" ? "Adınız listede birden çok kişiyle eşleşti; kendinizi Kişi seçiminden bulun."
+          : d.ben.durum === "yok" ? "Adınız (" + d.ben.isim + ") çalışma listesinde bulunamadı. Listede adı geçmeyen asistanlar rotasyondadır; adınız listede farklı yazılmışsa Kişi seçiminden bulabilirsiniz."
+          : "Adınız " + ayAd(aySel.value) + " listesinde geçmiyor. Listede adı geçmeyen asistanlar rotasyondadır.";
+    var k = el("section", "ak-kart");
+    var bas = el("div", "ak-kart-bas");
+    bas.appendChild(el("span", "eyebrow", "Sizin programınız"));
+    k.appendChild(bas);
+    k.appendChild(el("p", "ak-kart-alt", m));
     kutu.appendChild(k);
   }
 
@@ -205,7 +221,8 @@
     var i = TAR.indexOf(gunSel.value) + n;
     if (i >= 0 && i < TAR.length) { gunSel.value = TAR[i]; ciz(); }
   }
-  sel.addEventListener("change", function () { depo("ak-kisi", sel.value); ciz(); });
+  // Kendi programıyla açılan hesapta seçim saklanmaz: sayfa her açılışta yine kişinin kendisiyle başlar
+  sel.addEventListener("change", function () { elleSecim = true; if (!d.ben) depo("ak-kisi", sel.value); ciz(); });
   aySel.addEventListener("change", function () { ayKur(); ciz(); });
   gunSel.addEventListener("change", ciz);
   document.getElementById("cl-onceki").addEventListener("click", function () { kaydir(-1); });

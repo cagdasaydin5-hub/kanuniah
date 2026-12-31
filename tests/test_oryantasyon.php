@@ -86,4 +86,31 @@ $hz = []; foreach (or_oto_adaylar(['kisiler' => []], $d2, $bugun) as $o) $hz[$o[
 assert_true($hz['Çarşamba Başlayan']['bas'] === '2026-03-16' && $hz['Çarşamba Başlayan']['resmi'] === '2026-03-11', 'Çarşamba başlayanın programı sonraki Pazartesi, resmi tarih değişmez');
 assert_true($hz['Pazartesi Başlayan']['bas'] === '2026-03-09' && $hz['Pazar Başlayan']['bas'] === '2026-03-16', 'Pazartesi aynı gün, Pazar ertesi Pazartesi');
 foreach ($hz as $o) assert_true(date('N', strtotime($o['bas'])) == 1, 'Tüm otomatik programlar Pazartesi başlar: ' . $o['ad']);
+
+// Yönetici oryantasyon başlangıcını elle değiştirebilir; boşaltınca yeniden hesaplanır
+$d5 = ['kisiler' => [], 'oto_ayar' => ['p-' . $kid0 = pt_kisi_bul_veya_ekle($d2, 'Çarşamba Başlayan') => ['bas' => '2026-03-23']]];
+$o5 = array_values(array_filter(or_oto_adaylar($d5, $d2, $bugun), fn($o) => $o['ad'] === 'Çarşamba Başlayan'))[0];
+assert_true($o5['bas'] === '2026-03-23' && $o5['bas_elle'] === true && $o5['resmi'] === '2026-03-11', 'Elle girilen oryantasyon başlangıcı geçerli, resmi tarih değişmez');
+unset($d5['oto_ayar']['p-' . $kid0]['bas']);
+assert_true(array_values(array_filter(or_oto_adaylar($d5, $d2, $bugun), fn($o) => $o['ad'] === 'Çarşamba Başlayan'))[0]['bas'] === '2026-03-16', 'Boşaltılınca yeniden sonraki Pazartesi');
+
+// Kişinin sayfa başındaki programı: 4 hafta + ilk 4 ay Evde Sağlık
+$pd3 = pt_bos_veri();
+$kid = pt_kisi_bul_veya_ekle($pd3, 'Kendi Programı');
+foreach ($pd3['asistanlar'] as &$q) if ($q['id'] === $kid) { $q['baslangic'] = '2026-03-09'; $q['durum'] = 'aktif'; }
+unset($q);
+$kisi = array_values(array_filter($pd3['asistanlar'], fn($a) => $a['id'] === $kid))[0];
+$pl4 = planla(or_birlesik(['kisiler' => []], $pd3, '2026-03-18'));
+$p = or_kisisel($pl4, '2026-03-18', 'Kendi Programı', $kisi);
+assert_true(count($p['haftalar']) === 4 && $p['haftalar'][1][4] === 'simdi' && $p['durum'] === 'simdi', 'Oryantasyondaki kişi: 4 hafta, 2. hafta şimdi');
+assert_true($p['esh'] && $p['esh'][0] === '2026-04-06' && $p['esh'][1] === '2026-07-08', 'Evde Sağlık oryantasyondan sonra başlar, resmi başlangıçtan 4 ay sürer');
+$p = or_kisisel($pl4, '2026-05-20', 'Kendi Programı', $kisi);
+assert_true($p['esh'][2] === 'simdi' && $p['durum'] === 'simdi', 'Planda yoksa bile (90 gün geçti) Evde Sağlık dönemi başlangıçtan hesaplanır');
+$p = or_kisisel([], '2026-12-31', 'Kendi Programı', $kisi);
+assert_true($p['durum'] === 'bitti' && $p['esh'][2] === 'gecmis', 'İlk 4 ay geçtiyse tamamlandı');
+$p = or_kisisel([], '2026-12-31', 'Tarihsiz', ['id' => 'x', 'ad' => 'Tarihsiz', 'baslangic' => '']);
+assert_true($p['durum'] === 'yok', 'Başlangıç tarihi yoksa program hesaplanamaz');
+$p = or_kisisel($pl4, '2026-03-01', 'Kendi Programı', $kisi);
+assert_true($p['durum'] === 'gelecek' && $p['haftalar'][0][4] === 'gelecek', 'Henüz başlamamış');
+
 echo "Oryantasyon otomatik liste testleri geçti.\n";

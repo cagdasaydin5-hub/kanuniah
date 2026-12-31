@@ -298,11 +298,14 @@ function or_oto_adaylar($d, $pd, $bugun) {
         // Program takvim haftasına oturur: hafta ortasında başlayanın 1. haftası, başlangıcından sonraki ilk Pazartesi'dir
         // (Pazartesi başlayan o gün başlar); böylece tüm kişilerin haftaları aynı tarihlere denk gelir.
         $bas = date('N', strtotime($resmi)) == 1 ? $resmi : gun_ekle($resmi, 8 - (int)date('N', strtotime($resmi)));
+        // Yönetici oryantasyon başlangıcını elle değiştirdiyse o geçerli (boşaltılırsa yeniden hesaplanır)
+        $elleBas = (string)($ayar['p-' . $a['id']]['bas'] ?? '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $elleBas) && strtotime($elleBas)) $bas = $elleBas;
         if ($bas < $alt || $bas > $ust) continue;
         if (isset($elle[kat_katla($a['ad'] ?? '')])) continue;
         $id = 'p-' . $a['id'];
         $sira = (string)($ayar[$id]['sira'] ?? 'oto');
-        $out[] = ['id' => $id, 'ad' => (string)$a['ad'], 'resmi' => $resmi, 'bas' => $bas, 'sira' => in_array($sira, SIRALAR, true) ? $sira : 'oto',
+        $out[] = ['id' => $id, 'ad' => (string)$a['ad'], 'resmi' => $resmi, 'bas' => $bas, 'bas_elle' => $elleBas !== '' && $bas === $elleBas, 'sira' => in_array($sira, SIRALAR, true) ? $sira : 'oto',
                   'oto' => true, 'haric' => isset($haric[$id])];
     }
     return $out;
@@ -327,4 +330,46 @@ function or_benim($plan, $bugun, $ad, $kullaniciId = '') {
         return ['durum' => 'bitti', 'bas' => $k['bas'], 'bitis' => $bitis, 'oto' => !empty($k['oto'])];
     }
     return null;
+}
+
+// Uyum eğitiminden sonra Evde Sağlık'ta geçen ilk dönem: resmi başlangıçtan bu kadar ay (oryantasyon.php "Kısaca işleyiş").
+const OR_ESH_AY = 4;
+function ay_ekle($ymd, $n) { return date('Y-m-d', strtotime(sprintf('%s %+d month', $ymd, $n))); }
+
+// Oturumdaki asistanın oryantasyon sayfasında en üstte göreceği programı:
+//   ['haftalar' => [[no, blok adı, baş, son, durum gecmis|simdi|gelecek], …] (planda yoksa boş),
+//    'esh' => [baş, son, durum] ya da null, 'resmi' => resmi başlangıç ya da '', 'durum' => simdi|gelecek|bitti|yok]
+// Planda olmayan (4 haftası çoktan bitmiş) kişi için yalnızca puantajdaki başlangıçtan Evde Sağlık dönemi çıkarılır.
+function or_kisisel($plan, $bugun, $ad, $kisi = null) {
+    $kid = (string)($kisi['id'] ?? '');
+    $hedef = kat_katla($ad);
+    $k = null;
+    foreach ($plan as $x) {
+        if (($kid !== '' && ($x['id'] ?? '') === 'p-' . $kid) || ($hedef !== '  ' && kat_katla($x['ad']) === $hedef)) { $k = $x; break; }
+    }
+    $resmi = (string)($k['resmi'] ?? ($kisi['baslangic'] ?? ''));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $resmi)) $resmi = '';
+    $durum = function ($b, $s) use ($bugun) { return $s < $bugun ? 'gecmis' : ($b <= $bugun ? 'simdi' : 'gelecek'); };
+    $haftalar = [];
+    $orSon = '';
+    if ($k) {
+        foreach (hafta_hafta($k['bas'], $k['hesap']) as $i => [$kod, $b, $s]) {
+            $haftalar[] = [$i + 1, BLOK[$kod]['ad'], $b, is_sonu($s), $durum($b, $s)];
+            $orSon = $s;
+        }
+    } elseif ($resmi !== '') {
+        $orSon = gun_ekle($resmi, OR_GUN - 1);
+    }
+    $esh = null;
+    if ($resmi !== '') {
+        $eb = gun_ekle($orSon, 1);
+        while (date('N', strtotime($eb)) > 5) $eb = gun_ekle($eb, 1);
+        $es = gun_ekle(ay_ekle($resmi, OR_ESH_AY), -1);
+        if ($eb <= $es) $esh = [$eb, is_sonu($es), $durum($eb, $es)];
+    }
+    if (!$k && !$esh) return ['haftalar' => [], 'esh' => null, 'resmi' => $resmi, 'durum' => 'yok'];
+    $ilk = $haftalar ? $haftalar[0][2] : ($esh[0] ?? $bugun);
+    $son = $esh ? $esh[1] : ($haftalar ? end($haftalar)[3] : $bugun);
+    return ['haftalar' => $haftalar, 'esh' => $esh, 'resmi' => $resmi,
+            'durum' => $bugun < $ilk ? 'gelecek' : ($bugun > $son ? 'bitti' : 'simdi')];
 }

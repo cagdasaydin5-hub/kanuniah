@@ -117,3 +117,18 @@ function cl_ad_eslestir($bilinen) {
         return count($aday) === 1 ? $aday[0] : cl_ad_bicim($ad);
     };
 }
+
+// Oturumdaki kişinin listedeki adı: ['isim' => hesaptaki ad, 'ad' => listedeki yazım ya da '', 'durum' => 'tek'|'yok'|'cok'].
+// Eşleşme li_ayni_kisi ile (kısa yazımın tüm sözcükleri uzun adda); birden çok farklı adla eşleşirse kimse seçilmez.
+function cl_ben_bul($gunler, $isim) {
+    require_once __DIR__ . '/liste-motor.php';
+    $adlar = [];
+    foreach ($gunler as $g) foreach ($g as $liste) foreach ((array)$liste as $a) $adlar[$a] = true;
+    $tam = []; $uyan = [];
+    foreach (array_keys($adlar) as $a) {
+        if (kat_katla($a) === kat_katla($isim)) $tam[] = $a;
+        elseif (li_ayni_kisi($isim, $a)) $uyan[] = $a;
+    }
+    $aday = $tam ?: $uyan;
+    return ['isim' => $isim, 'ad' => count($aday) === 1 ? $aday[0] : '', 'durum' => count($aday) === 1 ? 'tek' : ($aday ? 'cok' : 'yok')];
+}
