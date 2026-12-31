@@ -302,6 +302,14 @@ function pt_oturum_kisisi($d) {
 // Yalnızca yeni alanlar eklenir: kayıt 'profil' alanı, rotasyon kayıtları 'kaynak' => 'profil' ile işaretlenir.
 // Puantaj sorumlusunun daha önce girdiği başlangıç tarihi ve rotasyon kayıtlarına dokunulmaz (formda salt okunur görünür).
 const PT_PROFIL_NEREDE = ['klinik' => 'Klinikte', 'rotasyon' => 'Rotasyonda', 'asm' => 'Eğitim ASM\'de'];
+// Asistanlığın ilk 4 ayı Evde Sağlık'ta (klinikte) geçer, bu sürede rotasyon yazılmaz (oryantasyon.php'deki kural).
+// Profil formu bu süredeki asistana rotasyon ve "şu an nerede" sorularını göstermez; yer "Klinikte" sayılır.
+const PT_ROTASYONSUZ_AY = 4;
+function pt_rotasyon_oncesi($baslangic, $bugun = null) {
+    if (!pt_tarih_gecerli($baslangic)) return false;
+    $bugun = $bugun ?? date('Y-m-d');
+    return date('Y-m-d', strtotime($baslangic . ' +' . PT_ROTASYONSUZ_AY . ' months')) > $bugun;
+}
 const PT_PROFIL_LOG_SINIR = 3000;
 
 // Profil "dolu" sayılması için T.C. kimlik no da girilmiş olmalı: formu TC eklenmeden önce doldurmuş asistanlara da bir kez sorulur.
@@ -513,6 +521,8 @@ function pt_profil_uygula(&$d, $kid, $g, $kim) {
     }
 
     // Şu an nerede (+ rotasyondaysa başlangıç/bitiş) + Eğitim ASM birimi + telefon (yalnızca profilde saklanır)
+    // İlk 4 aydaki asistana "şu an nerede" sorulmaz: klinikte sayılır.
+    if ((string)($g['nerede'] ?? '') === '' && pt_rotasyon_oncesi((string)($a['baslangic'] ?? ''))) $g['nerede'] = 'klinik';
     [$nh, $nv] = pt_nerede_dogrula($g);
     if ($nh !== null) return $hata($nh);
     ['nerede' => $nerede, 'nerede_rot' => $nrot, 'asm_birim' => $asm] = $nv;
