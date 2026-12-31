@@ -877,7 +877,7 @@ dialog.ana-ekran b{font-weight:600}
 
 /* Dış bağlantı: Emin Hoca'nın sitesi (ana sayfa başlığı) */
 .siluet .emin{margin:10px 0 12px}
-@media (min-width:900px){.siluet .emin{position:absolute;z-index:2;top:12px;right:max(24px,calc((100vw - 1100px)/2));margin:0;box-shadow:0 4px 18px rgba(0,0,0,.35)}}
+@media (min-width:900px){.siluet .emin{position:absolute;z-index:2;top:0;right:max(24px,calc((100vw - 1100px)/2));margin:0;box-shadow:0 4px 18px rgba(0,0,0,.35)}}
 .siluet .emin{display:inline-flex;align-items:center;gap:12px;width:fit-content;padding:7px 16px 7px 8px;border:1px solid var(--bordo-cizgi);border-radius:999px;background:var(--bordo-3);color:var(--acik-metin);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
 .siluet .emin:hover,.siluet .emin:focus-visible{background:var(--bordo-4);border-color:var(--mavi);transform:translateY(-1px)}
 .siluet .emin:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
@@ -891,3 +891,4 @@ dialog.ana-ekran b{font-weight:600}
 .siluet .emin-silet{width:64px;height:26px}
 .siluet .emin{margin-left:18px}
 @media (min-width:900px){.siluet .emin{margin-left:0}}
+@media (min-width:900px) and (max-width:1100px){.siluet .emin{padding:4px 14px 4px 6px}.siluet .emin-logo{width:32px;height:32px}.siluet .emin-silet{display:none}}
