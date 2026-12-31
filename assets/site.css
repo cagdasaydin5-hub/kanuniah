@@ -874,3 +874,15 @@ dialog.ana-ekran b{font-weight:600}
 /* Giriş düğmesi: Eğitim bir kez açıldıysa (sayfa başındaki betik "girisli" koyar) ilk çizimde "Eğitim" yazar */
 .gl-var,.girisli .gl-yok{display:none}
 .girisli .gl-var{display:inline}
+
+/* Dış bağlantı: Emin Hoca'nın sitesi (alt bilgi) */
+footer.site .dis-baglanti{display:flex;padding-block:10px 18px}
+footer.site .emin{display:inline-flex;width:fit-content;align-items:center;gap:14px;padding:10px 18px 10px 12px;border:1px solid var(--bordo-cizgi);border-radius:999px;background:var(--bordo-3);color:var(--acik-metin);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+footer.site .emin:hover,footer.site .emin:focus-visible{background:var(--bordo-4);border-color:var(--mavi);transform:translateY(-1px)}
+footer.site .emin:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+footer.site .emin-logo{flex:none}
+footer.site .emin-metin{display:flex;flex-direction:column;line-height:1.25}
+footer.site .emin-metin b{font-family:'Fraunces',serif;font-weight:500;font-size:16px}
+footer.site .emin-metin small{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mavi)}
+footer.site .emin-ekg{flex:none}
+@media (max-width:520px){footer.site .emin-ekg{display:none}}
