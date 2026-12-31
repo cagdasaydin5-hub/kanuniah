@@ -19,7 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($hesap && password_verify($s, $hesap['hash'])) {
         session_regenerate_id(true);
         oturum_yaz($hesap);
-        unset($_SESSION['profil_tamam'], $_SESSION['profil_gec'], $_SESSION['ay_tamam'], $_SESSION['ay_gec']);
+        unset($_SESSION['profil_tamam'], $_SESSION['profil_gec'], $_SESSION['ay_tamam'], $_SESSION['ay_gec'], $_SESSION['ilk_sifre_dogrulandi']);
+        // Başlangıç şifresini az önce yazdı: ilk şifre belirlemede mevcut şifre bir daha sorulmaz (sifre.php)
+        if (sifre_degismeli()) $_SESSION['ilk_sifre_dogrulandi'] = time();
         // "Bu cihazda oturumu açık tut" işaretliyse cihaz çıkış yapana kadar açık kalır.
         if (!empty($_POST['h'])) kalici_ver(); else kalici_sil();
         header('Location: ' . (sifre_degismeli() ? 'sifre.php' : (profil_gerekli() ? 'profil.php' : (ay_sorusu_gerekli() ? 'ay-soru.php' : './'))));

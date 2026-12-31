@@ -1,5 +1,8 @@
 <?php
 // Giriş yapan kişi kendi hesabının şifresini değiştirir (mevcut şifresini bilerek).
+// İlk girişte (ya da sıfırlanan şifreyle girişte) başlangıç şifresini az önce giriş ekranında yazdığı için mevcut şifre
+// bir daha sorulmaz; bu yalnızca o girişten sonraki 1 saat için geçerlidir. Açık bir oturumda yönetici "şifresini
+// değiştirsin" derse ya da gönüllü değişiklikte mevcut şifre yine sorulur (başıboş kalmış oturum ele geçirilmesin).
 // Kişiye özgü hesaplar içindir: panelden açılan ek asistan / ek yönetici hesapları ve ana yönetici.
 // Ortak asistan hesabı (.htsifre.php) birçok kişice kullanıldığı için buradan değişmez; onu yönetici panelden değiştirir.
 require __DIR__ . '/ortak.php';
@@ -10,6 +13,8 @@ const SIFRE_ENCOK = 72;      // bcrypt 72 bayttan sonrasını yok sayar
 const SIFRE_DENEME = 5;      // bu kadar yanlış mevcut şifreden sonra oturum kapanır
 
 $zorunlu = sifre_degismeli();
+const SIFRE_ILK_SURE = 3600;
+$eskiSorma = $zorunlu && !empty($_SESSION['ilk_sifre_dogrulandi']) && time() - (int)$_SESSION['ilk_sifre_dogrulandi'] < SIFRE_ILK_SURE;
 
 function sifre_sayfa($govde, $zorunlu = false) {
     $alt = $zorunlu
@@ -37,7 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     };
     $eski = (string)($_POST['m'] ?? ''); $yeni = (string)($_POST['s'] ?? '');
-    if (!password_verify($eski, $hesap['hash'])) {
+    if ($eskiSorma) {
+        if (password_verify($yeni, $hesap['hash'])) $don('Yeni şifre size verilen başlangıç şifresinden farklı olmalı.');
+    } elseif (!password_verify($eski, $hesap['hash'])) {
         sleep(1);
         $_SESSION['sifre_deneme'] = ($_SESSION['sifre_deneme'] ?? 0) + 1;
         if ($_SESSION['sifre_deneme'] >= SIFRE_DENEME) { oturum_kapat(); header('Location: ./'); exit; }
@@ -45,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (strlen($yeni) < SIFRE_ENAZ || strlen($yeni) > SIFRE_ENCOK) $don('Yeni şifre en az ' . SIFRE_ENAZ . ', en çok ' . SIFRE_ENCOK . ' karakter olmalı.');
     if ($yeni !== (string)($_POST['s2'] ?? '')) $don('Yeni şifre iki kez aynı yazılmalı.');
-    if ($yeni === $eski) $don('Yeni şifre mevcut şifreden farklı olmalı.');
+    if (!$eskiSorma && $yeni === $eski) $don('Yeni şifre mevcut şifreden farklı olmalı.');
     if (strcasecmp($yeni, $hesap['ad']) === 0) $don('Şifre kullanıcı adıyla aynı olamaz.');
 
     if ($hesap['ek']) {
@@ -54,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ok = hesap_yaz($hesap['dosya'], $hesap['ad'], $yeni);
     }
     if (!$ok) $don('Şifre kaydedilemedi.');
-    unset($_SESSION['sifre_deneme']);
+    unset($_SESSION['sifre_deneme'], $_SESSION['ilk_sifre_dogrulandi']);
     session_regenerate_id(true);
     oturum_tazele();
     kalici_yenile();     // hesabın diğer cihazlardaki kalıcı girişleri düşer; bu cihaz açık kalır
@@ -71,9 +78,7 @@ unset($_SESSION['sifre_mesaj']);
 $kutu = $mesaj === '' ? '' : ($tamam
     ? '<p class="callout" role="status">' . e($mesaj) . '</p>'
     : '<p class="giris-hata" role="alert">' . e($mesaj) . '</p>');
-$zorunluNot = $zorunlu
-    ? '<p class="callout">Devam etmeden önce yalnızca sizin bildiğiniz, en az ' . SIFRE_ENAZ . ' karakterli yeni bir şifre belirleyin.</p>'
-    : '';
+$zorunluNot = '';   // açıklama başlıkta var; ilk girişte ekran kısa kalsın
 $yetkiAd = YETKI_ADLARI[$hesap['yetki'] ?? ''] ?? '';
 
 sifre_sayfa($zorunluNot . ($tamam ? $kutu : '') . '
@@ -81,8 +86,8 @@ sifre_sayfa($zorunluNot . ($tamam ? $kutu : '') . '
     <input type="hidden" name="t" value="' . csrf() . '">
     <p class="sub">Hesap: <b>' . e($hesap['ad']) . '</b>' . (!empty($hesap['isim']) ? ' (' . e($hesap['isim']) . ')' : '') . ($yetkiAd ? ' · ' . e($yetkiAd) : '') . '</p>' . ($tamam ? '' : $kutu) . '
     <input type="text" name="k" value="' . e($hesap['ad']) . '" autocomplete="username" hidden readonly>
-    <label>' . ($zorunlu ? 'Size verilen başlangıç şifresi' : 'Mevcut şifre') . '<input name="m" type="password" autocomplete="current-password" required autofocus></label>
-    <label>Yeni şifre (en az ' . SIFRE_ENAZ . ' karakter)<input name="s" type="password" autocomplete="new-password" minlength="' . SIFRE_ENAZ . '" maxlength="' . SIFRE_ENCOK . '" required></label>
+    ' . ($eskiSorma ? '' : '<label>' . ($zorunlu ? 'Size verilen başlangıç şifresi' : 'Mevcut şifre') . '<input name="m" type="password" autocomplete="current-password" required autofocus></label>') . '
+    <label>Yeni şifre (en az ' . SIFRE_ENAZ . ' karakter)<input name="s" type="password" autocomplete="new-password" minlength="' . SIFRE_ENAZ . '" maxlength="' . SIFRE_ENCOK . '" required' . ($eskiSorma ? ' autofocus' : '') . '></label>
     <label>Yeni şifre (tekrar)<input name="s2" type="password" autocomplete="new-password" minlength="' . SIFRE_ENAZ . '" maxlength="' . SIFRE_ENCOK . '" required></label>
     <button type="submit" class="btn">' . ($zorunlu ? 'Yeni şifreyi kaydet ve devam et' : 'Şifreyi değiştir') . '</button>
   </form>', $zorunlu);

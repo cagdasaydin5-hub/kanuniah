@@ -196,6 +196,8 @@ foreach (['10000000146', '11111111110', '12345678950'] as $iyi) assert_true(pt_t
 foreach (['10000000145', '10000000156', '00000000000', '1234567890', '123456789012', '1000000014a', '', '01234567890'] as $kotu) assert_true(!pt_tc_gecerli($kotu), "Geçersiz TC: $kotu");
 assert_true(pt_tc_norm('100 000 001 46') === '10000000146', 'TC biçimlendirmesi temizlenir');
 
+// İlk 4 ay rotasyon sorulmaz; yer klinik sayılır
+assert_true(pt_rotasyon_oncesi('2026-11-15', '2026-12-31') && !pt_rotasyon_oncesi('2026-08-31', '2026-12-31') && !pt_rotasyon_oncesi('', '2026-12-31'), 'İlk 4 ay sınırı');
 echo "Tüm PHP puantaj, rotasyon, yetki ve oryantasyon testleri geçti.\n";
 
 // ---- Aylık "neredesiniz" + rotasyon beyanı ----
