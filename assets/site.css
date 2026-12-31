@@ -874,3 +874,20 @@ dialog.ana-ekran b{font-weight:600}
 /* Giriş düğmesi: Eğitim bir kez açıldıysa (sayfa başındaki betik "girisli" koyar) ilk çizimde "Eğitim" yazar */
 .gl-var,.girisli .gl-yok{display:none}
 .girisli .gl-var{display:inline}
+
+/* Dış bağlantı: Emin Hoca'nın sitesi (ana sayfa başlığı) */
+.siluet .emin{margin:10px 0 12px}
+@media (min-width:900px){.siluet .emin{position:absolute;z-index:2;top:12px;right:max(24px,calc((100vw - 1100px)/2));margin:0;box-shadow:0 4px 18px rgba(0,0,0,.35)}}
+.siluet .emin{display:inline-flex;align-items:center;gap:12px;width:fit-content;padding:7px 16px 7px 8px;border:1px solid var(--bordo-cizgi);border-radius:999px;background:var(--bordo-3);color:var(--acik-metin);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+.siluet .emin:hover,.siluet .emin:focus-visible{background:var(--bordo-4);border-color:var(--mavi);transform:translateY(-1px)}
+.siluet .emin:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+.siluet .emin-logo{flex:none}
+.siluet .emin-metin{display:flex;flex-direction:column;line-height:1.25}
+.siluet .emin-metin b{font-family:'Fraunces',serif;font-weight:500;font-size:15px}
+.siluet .emin-metin small{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mavi)}
+.siluet .emin-silet{flex:none}
+@media (max-width:520px){.siluet .emin-silet{display:none}}
+.siluet .emin-logo{width:40px;height:40px}
+.siluet .emin-silet{width:64px;height:26px}
+.siluet .emin{margin-left:18px}
+@media (min-width:900px){.siluet .emin{margin-left:0}}
