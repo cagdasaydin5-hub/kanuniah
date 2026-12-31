@@ -878,14 +878,12 @@ dialog.ana-ekran b{font-weight:600}
 /* Dış bağlantı: Emin Hoca'nın sitesi (ana sayfa başlığı) */
 .hero-sag{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 @media (min-width:700px){.hero-sag{flex-direction:row;align-items:center;gap:18px}}
-.hero-sag .emin{display:inline-flex;align-items:center;gap:12px;width:fit-content;padding:7px 16px 7px 8px;border:1px solid var(--bordo-cizgi);border-radius:999px;background:var(--bordo-3);color:var(--acik-metin);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+.hero-sag .emin{display:inline-flex;align-items:center;gap:10px;width:fit-content;padding:5px 14px 5px 5px;border:1px solid var(--bordo-cizgi);border-radius:999px;background:var(--bordo-3);color:var(--acik-metin);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
 .hero-sag .emin:hover,.hero-sag .emin:focus-visible{background:var(--bordo-4);border-color:var(--mavi);transform:translateY(-1px)}
 .hero-sag .emin:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
 .hero-sag .emin-logo{flex:none}
-.hero-sag .emin-metin{display:flex;flex-direction:column;line-height:1.25}
-.hero-sag .emin-metin b{font-family:'Fraunces',serif;font-weight:500;font-size:15px}
-.hero-sag .emin-metin small{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mavi)}
+.hero-sag .emin-metin{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.02em;color:var(--mavi)}
 .hero-sag .emin-silet{flex:none}
 @media (max-width:520px){.hero-sag .emin-silet{display:none}}
-.hero-sag .emin-logo{width:40px;height:40px}
-.hero-sag .emin-silet{width:64px;height:26px}
+.hero-sag .emin-logo{width:28px;height:28px}
+.hero-sag .emin-silet{width:44px;height:18px}
